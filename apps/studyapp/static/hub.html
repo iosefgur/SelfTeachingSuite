@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Study App — my courses</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f6fdf'/%3E%3Cpath d='M8 10h16M8 16h16M8 22h10' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/" id="brand">Study App</a>
+      <nav aria-label="Main">
+        <a href="#/" id="switch" hidden>Switch student</a>
+      </nav>
+      <button class="btn small ghost" id="quit" type="button" title="Stop the Study App (your progress is saved)">Close app</button>
+      <button class="icon-btn" id="theme" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">◐</button>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1" aria-live="polite"></main>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="/static/hub.js"></script>
+</body>
+</html>

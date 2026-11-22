@@ -1,0 +1,12 @@
+{
+  "topic": "demo-graph-basics",
+  "period_days": 7,
+  "level": "beginner",
+  "daily_minutes": 30,
+  "subtopics": [
+    {"id": "ST01", "title": "Graphs: vertices and edges", "prerequisites": [], "weight": 3, "minutes": 15, "sources": [], "lessons": ["L01"]},
+    {"id": "ST02", "title": "Degree and the handshake lemma", "prerequisites": ["ST01"], "weight": 2, "minutes": 15, "sources": [], "lessons": ["L01", "L01R"]},
+    {"id": "ST03", "title": "Paths, cycles and connectivity", "prerequisites": ["ST01"], "weight": 3, "minutes": 15, "sources": [], "lessons": ["L02"]},
+    {"id": "ST04", "title": "Trees", "prerequisites": ["ST03"], "weight": 2, "minutes": 15, "sources": [], "lessons": ["L02"]}
+  ]
+}

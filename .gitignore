@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Books and text extracted from them: copyrighted and large, they stay local only
+library/
+topics/*/sources/_extract/
+
+# Per-machine data: the Study App databases (content is rebuilt by
+# `python -m apps.studyapp import`; they also hold students' answers),
+# students' progress folders and the launcher's memory of who studies what
+topics/*/suite/*.db
+topics/*/suite/*.db-journal
+topics/*/suite/*.db-wal
+topics/*/suite/*.db-shm
+topics/*/students/
+topics/launcher.json
+
+# Local Claude Code settings
+.claude/settings.local.json
