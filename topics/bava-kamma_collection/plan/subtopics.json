@@ -1,0 +1,24 @@
+{
+  "topic": "bava-kamma",
+  "period_days": 2,
+  "level": "learner who reads Gemara with help",
+  "daily_minutes": 90,
+  "subtopics": [
+    {"id": "ST01", "title": "כלי קריאה: מונחים בארמית, ראשי תיבות, מבנה הסוגיה וקריאת רש\"י ותוספות", "prerequisites": [],
+     "weight": 2, "minutes": 10, "sources": ["S001", "S002", "S003", "S004"], "lessons": ["L01"]},
+    {"id": "ST02", "title": "רקע ופתיחת הדף: משנת \"מרובה\" ו\"ידו, גגו, חצירו וקרפיפו\"", "prerequisites": ["ST01"],
+     "weight": 1, "minutes": 8, "sources": ["S005", "S006", "S001", "S003"], "lessons": ["L01"]},
+    {"id": "ST03", "title": "דין רב: \"קרן כעין שגנב, כפל וד' וה' כשעת העמדה בדין\" ומקורו \"גניבה וחיים\"", "prerequisites": ["ST02"],
+     "weight": 3, "minutes": 10, "sources": ["S001", "S006", "S003"], "lessons": ["L01"]},
+    {"id": "ST04", "title": "קושיות רב ששת: \"כחושה והשמינה\" ו\"שמינה והכחישה\"", "prerequisites": ["ST03"],
+     "weight": 3, "minutes": 12, "sources": ["S001", "S002", "S003"], "lessons": ["L01"]},
+    {"id": "ST05", "title": "יוקרא וזולא ושיטת רבה ב\"חביתא דחמרא\"", "prerequisites": ["ST04"],
+     "weight": 3, "minutes": 10, "sources": ["S001", "S002", "S003"], "lessons": ["L01"]},
+    {"id": "ST06", "title": "ברייתא דרבי חנינא: טוען טענת גנב בפקדון — חומש, אשם וכפל (ר' יעקב, חכמים, רשב\"י) והראיה לרב", "prerequisites": ["ST05"],
+     "weight": 3, "minutes": 14, "sources": ["S001", "S002", "S003", "S006"], "lessons": ["L01"]},
+    {"id": "ST07", "title": "תירוץ רבא (\"חמישיות הרבה\") ודרשת \"ואת אשמו\" (את / וי\"ו)", "prerequisites": ["ST06"],
+     "weight": 2, "minutes": 12, "sources": ["S001", "S002", "S003"], "lessons": ["L01"]},
+    {"id": "ST08", "title": "רבי אילעא: \"טלה ונעשה איל\", שינוי קונה, שינוי השם ובית שמאי", "prerequisites": ["ST03"],
+     "weight": 2, "minutes": 14, "sources": ["S001", "S002", "S003", "S007"], "lessons": ["L01"]}
+  ]
+}
