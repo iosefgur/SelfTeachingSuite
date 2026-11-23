@@ -1,136 +1,97 @@
 # Project: Research & Self-Teaching Suite
 
-## Purpose
-An agent-driven pipeline that turns any topic into a personal course:
-**research → curriculum → adaptive teaching → measured progress.**
-Three agents cooperate through files on disk (never through hidden memory), so
-every step is inspectable, resumable and repeatable for many students.
+Agent-driven pipeline that turns any topic into a personal course:
+**research → curriculum → adaptive teaching → measured progress.** Agents cooperate
+through files on disk (never hidden memory), so every step is inspectable and resumable.
+Current state, decisions and open bugs: `docs/progress.md`.
 
 | Agent | Role | Writes to |
 |---|---|---|
-| `topic-researcher` | Collects information from books (`library/`) and web sites, summarizes each source | `topics/<topic>_collection/sources/`, `index.md` |
-| `topic-analyst` | Reads the collection, asks the researcher for gaps, designs the teaching plan, lessons and exams for a 7–30 day period | `topics/<topic>_collection/plan/`, `research_requests.md` |
-| `topic-study-programmer` | Builds/maintains the browser Study App: imports a topic's plan into a SQLite teaching suite, serves lessons/questions/exams to the student, auto-grades closed questions, stores results and progress | `apps/studyapp/`, `topics/<topic>_collection/suite/` |
-| `topic-teacher` | Teaches a student interactively (in the Study App or in chat): theory + questionnaires + exams, grades answers, tracks per-subtopic correctness, schedules repetitions | `topics/<topic>_collection/students/<student>/` (+ suite DB via `studyapp` CLI) |
+| `topic-researcher` | Collects and summarizes books (`library/`) and web sources | `topics/<t>_collection/sources/`, `index.md` |
+| `topic-analyst` | Designs the 7–30 day plan, lessons and exams; asks the researcher for gaps | `plan/`, `research_requests.md` |
+| `topic-study-programmer` | Browser Study App: import, serve, auto-grade, track progress | `apps/studyapp/`, `<t>_collection/suite/` |
+| `topic-teacher` | Teaches a student (app or chat mode), grades, schedules repetitions | `<t>_collection/students/<student>/` |
+| `topic-android-programmer` | Android app (Capacitor, offline) + file-based sharing via a shared Google Drive folder (no Google API) | `apps/studyapp-android/`, `apps/studyapp/` (publish/sync only) |
 
-Skills (in `.claude/skills/`) hold the formats and rules each agent must follow:
-- `source-research`: finding, vetting and summarizing sources; the source summary template
-- `curriculum-design`: subtopic map, teaching plan, lesson and exam formats, pacing for 7–30 days
-- `adaptive-teaching`: the live session flow, question types, grading rubric, repetition rules
-- `progress-tracking`: answer log / progress schemas and the `tools/progress.py` CLI
-- `study-app`: Study App architecture, DB schema, importer, API, browser screens, grading flow, `studyapp` CLI, tests
+Skills in `.claude/skills/` hold the formats and rules: `source-research`,
+`curriculum-design`, `adaptive-teaching`, `progress-tracking` (`tools/progress.py`),
+`study-app` (architecture, schema, API, screens, CLI, tests), `android-app`
+(Drive folder layout, event-log protocol, sharing flow, build).
 
-## Folder Layout (canonical — do not invent other locations)
+## Folder layout (canonical — do not invent other locations)
 ```
-library/                         # user-supplied books/papers (PDF, EPUB→txt, MD). Read-only for agents.
-apps/studyapp/                   # Study App code — generic for all topics (topic-study-programmer)
-tools/progress.py                # single implementation of progress metrics (used by app and agents)
-study.cmd                        # the Study App for students: double-click → browser start page → pick course → continue
+library/                      # user-supplied books (read-only for agents)
+apps/studyapp/                # desktop Study App (Python/FastAPI/SQLite + vanilla JS UI)
+apps/studyapp-android/        # Android app (Capacitor/TypeScript; reuses the web UI)
+tools/progress.py             # the single implementation of progress metrics
+study.cmd                     # students: double-click → browser start page → course
+docs/progress.md              # project status / handover notes
 topics/
-  launcher.json                  # launcher memory: each student's selected courses (no progress data)
-  <topic-slug>_collection/       # topic-slug: lowercase-hyphenated, e.g. graph-theory_collection
-    index.md                     # source catalog + subtopic coverage matrix (researcher)
-    research_requests.md         # analyst → researcher queue (open / done)
-    sources/
-      S001-<short-slug>.md       # one summary per book/site/paper (researcher)
-    plan/
-      subtopics.json             # machine-readable subtopic map (analyst) — IDs ST01, ST02…
-      teaching_plan.md           # day-by-day schedule for the chosen period (analyst)
-      lessons/L01-<slug>.md      # theory + examples + practice questions (analyst)
-      exams/
-        Q-L01.md                 # per-lesson quiz with answer key
-        W1-review.md             # weekly review exam
-        final.md                 # final exam
-    suite/
-      study.db                   # Study App database: imported content + all students' sessions/answers
-      import_report.md           # import counts and content problems (topic-study-programmer)
-    students/
-      <student-name>/            # student-name: as given, lowercased, spaces→hyphens
-        profile.md               # goals, level, preferences, schedule start date
-        answers.jsonl            # EVERY graded answer, append-only (teacher via tools/progress.py)
-        progress.json            # derived per-subtopic stats (tools/progress.py — never hand-edit)
-        progress_report.md       # human-readable progress summary, refreshed each session
-        sessions/
-          YYYY-MM-DD-sNN.md      # what was taught, asked, answered, and decided
+  launcher.json               # each student's selected courses (no progress data)
+  <slug>_collection/          # slug: lowercase-hyphenated
+    index.md, research_requests.md
+    sources/S###-<slug>.md    # one summary per source
+    plan/subtopics.json (ST##), teaching_plan.md, lessons/L##-<slug>.md,
+         exams/{Q-L##, W#-review, final}.md
+    suite/study.db, import_report.md, drive.json
+    students/<name>/profile.md, answers.jsonl (append-only), progress.json (derived),
+                    progress_report.md, sessions/YYYY-MM-DD-sNN.md
 ```
 
-## Workflow / How to Run
-The main session is the **orchestrator**. Subagents cannot talk to each other
-directly; they hand off through files and the orchestrator relays.
+## Workflow (the main session orchestrates; subagents hand off through files)
+1. **Research** → `topic-researcher` (books in `library/` first; then web).
+2. **Plan** "Build an N-day course" (7–30) → `topic-analyst`; fulfil `research_requests.md`
+   with the researcher; max 3 rounds. Proven pipeline: researcher (+1 gap round) → analyst
+   design (subtopics.json, teaching_plan.md, lesson_specs.md) → parallel lesson writers →
+   exam writer → `validate --run-code` → `import`.
+3. **Build/refresh the suite** → `python -m apps.studyapp import --topic <slug>`; problems in
+   `suite/import_report.md` go back to the analyst.
+4. **Teach** — app mode (default): students run `study.cmd`; the teacher grades open answers
+   (`pending` / `grade`), posts notes (`note`), checks `status`. Chat mode: run
+   `claude --agent topic-teacher` as the main session (needs a live conversation).
+5. **Remediate** subtopics still `struggling` after 2+ sessions → analyst writes remedial material.
 
-1. **Research** — "Research <topic>"
-   → spawn `topic-researcher` with topic, depth, and any books in `library/`.
-2. **Plan** — "Build a <N>-day course on <topic>" (N between 7 and 30)
-   → spawn `topic-analyst`. If it writes open items into `research_requests.md`,
-     spawn `topic-researcher` to fulfil them, then re-run `topic-analyst`.
-     Loop at most **3 rounds**, then plan with what exists and note gaps.
-3. **Build the suite** — "Build the study app for <topic>"
-   → spawn `topic-study-programmer` (`build` the first time, then
-     `import <topic>` whenever `plan/` changes). Content problems in
-     `suite/import_report.md` go back to `topic-analyst`.
-4. **Teach** — "Teach <student> <topic>" (interactive). Two modes:
-   - **App mode (default):** the student double-clicks `study.cmd` (or the
-     desktop shortcut from `study.cmd --shortcut`). One app serves every course:
-     the browser opens on a start page where the student picks their name, then a
-     course from *Your courses* (day, lessons done, mastery, reviews due) or starts
-     another one; *All courses* in a course's top bar switches course. The teacher can
-     also run `python -m apps.studyapp serve --topic <slug> --open`, where the
-     student enters a name to *start* or picks it to *continue*. The
-     student reads lessons and answers questions/exams in the browser; the
-     teacher grades open answers (`studyapp pending` / `grade`), posts
-     re-teaching notes (`studyapp note`) and reviews progress (`studyapp status`).
-   - **Chat mode:** the teacher presents everything in the conversation and
-     logs with `tools/progress.py`.
-   Teaching needs a live conversation, which a background subagent cannot
-   have, so run the teacher as the main session: `claude --agent topic-teacher`
-   (or load `adaptive-teaching` and follow `.claude/agents/topic-teacher.md`).
-5. **Remediate** — when a student's report shows subtopics `struggling` after
-   2+ sessions, spawn `topic-analyst` to write extra remedial lessons/questions
-   for those subtopic IDs (and, if material is thin, a research request).
-
-Study App (run from the project root; `pip install -r apps/studyapp/requirements.txt`):
+## Commands (project root; `pip install -r apps/studyapp/requirements.txt`)
 ```bash
-study.cmd  [--shortcut | --student <name> --topic <slug>]  # the Study App, all courses (= python -m apps.studyapp app)
-python -m apps.studyapp init-demo                                 # sample topic demo-graph-basics
-python -m apps.studyapp import  --topic <slug>                    # plan/ → suite/study.db
-python -m apps.studyapp serve   --topic <slug> --open             # http://127.0.0.1:8765/
+study.cmd [--shortcut | --student <name> --topic <slug>]          # all courses (= python -m apps.studyapp app)
+python -m apps.studyapp import   --topic <slug>                     # plan/ → suite/study.db
+python -m apps.studyapp validate --topic <slug> [--files ...] [--run-code]
+python -m apps.studyapp serve    --topic <slug> --open [--no-run]   # one course, http://127.0.0.1:8765/
 python -m apps.studyapp status | pending | grade | note | export --topic <slug> ...
-pytest apps/studyapp/tests                                        # must pass after any app change
+python -m apps.studyapp publish    --topic <slug> --drive <folder>  # courses/<slug>.study.zip for phones
+python -m apps.studyapp sync-drive --drive <folder> [--inbox <dir>] # import progress, write feedback/
+python tools/progress.py log|update|due|lesson-done <student_dir> ...
+pytest apps/studyapp/tests                                          # must pass after any app change
+cd apps/studyapp-android && npm test                                # phone core + parity tests
+cd apps/studyapp-android && npm run build:dev && npx cap sync android && android\gradlew.bat assembleDebug
 ```
+Teacher guide for phone sharing: `apps/studyapp/DRIVE_SHARING.md`.
 
-Progress CLI (Python 3.10+, stdlib only):
-```bash
-python tools/progress.py log    <student_dir> --subtopic ST03 --question L02-Q4 --score 1 --difficulty 2 --type mcq --lesson L02 --session 3 --answer "..."
-python tools/progress.py update <student_dir>      # recompute progress.json + progress_report.md
-python tools/progress.py due    <student_dir>      # what to repeat next, highest priority first
-python tools/progress.py lesson-done <student_dir> L02
-```
+## Authoring formats the importer depends on (also for non-English courses)
+Keep in English: `## Check questions`, `## Questions`, `## Answer Key`, `- key:` field names,
+mcq options on one line `A) … B) … C) … D)`, the schedule header
+`| Day | Type | Lessons | Subtopics | Exam |` with day types new/review/buffer/exam,
+and `True`/`False` keys. Code questions: `language`, `starter`, `expected`, `solution`
+(complete program; `expected` deterministic; verified by `validate --run-code`).
 
-## Critical Rules (DO NOT VIOLATE)
-1. **Cite everything.** Every fact in a lesson must trace to a source ID (`[S004]`).
-   No source → mark it `[unsourced]` and add a research request; never invent citations.
-2. **Copyright.** Summaries are in our own words; quotes ≤ 2 sentences per source
-   section, always attributed. Never copy whole chapters or pages.
-3. **Every answer is logged** through `tools/progress.py log` *before* giving
-   feedback that moves on. `progress.json` is derived — never edit it by hand.
-4. **Repetition is driven by correctness.** The fewer answers correct on a
-   subtopic, the more repetitions it gets (see `progress-tracking` skill:
-   `repetitions_required = ceil(5 × (1 − recent_accuracy))`, 0 when mastered).
-   Due repetitions are taught *before* new material in every session.
-5. **Answer keys stay hidden** from the student until they have answered.
-6. **One student folder per student**; never mix answer logs between students
-   or topics.
-7. **Stable IDs.** Subtopic (`ST##`), lesson (`L##`), question (`L##-Q#`, `W1-Q#`,
-   `F-Q#`) and source (`S###`) IDs never change once created; add new ones
-   instead of renumbering.
-8. Keep files Markdown/JSON, UTF-8, readable by humans first.
-9. **Study App safety.** Answer keys and grading notes never reach the
-   browser before the answer (or the whole exam) is submitted. The server
-   binds to `127.0.0.1` only. Re-importing content never deletes student data.
-   The **Run** button executes student code locally (temp dir, timeouts,
-   same-origin requests only); keep the Host/Origin guard in place, and
-   `serve --no-run` turns execution off.
-10. **One source of metrics.** The app records answers through
-    `record_answer()`, which writes the DB *and* mirrors to the student's
-    `answers.jsonl` and runs `tools/progress.py` — app, agents and reports
-    always show the same numbers.
+## Critical rules (DO NOT VIOLATE)
+1. **Cite everything** (`[S004]`); no source → `[unsourced]` + research request, never tested.
+2. **Copyright:** summaries in our own words, quotes ≤ 2 sentences, never whole chapters;
+   never copy a book's problem statements or solutions. Public-domain texts may be quoted.
+3. **Every answer is logged** (`tools/progress.py log` or the app's `record_answer()`)
+   before moving on; `progress.json` is derived — never hand-edit.
+4. **Repetition driven by correctness:** `repetitions_required = ceil(5 × (1 − recent_accuracy))`,
+   0 when mastered; due repetitions come before new material.
+5. **Answer keys stay hidden** until the student has answered (or submitted the exam).
+6. **One folder per student**; never mix logs between students or topics.
+7. **Stable IDs** (`ST##`, `L##`, `L##-Q#`, `W1-Q#`, `F-Q#`, `S###`): add, never renumber.
+8. Markdown/JSON, UTF-8, human-readable first.
+9. **Study App safety:** server binds 127.0.0.1 with the Host/Origin guard; Run executes
+   student code locally (temp dir, timeouts); `--no-run` disables it; re-import never
+   deletes student data.
+10. **One source of metrics:** app, agents and phone use the same formulas
+    (`tools/progress.py`; TypeScript port held to it by golden parity tests).
+11. **Drive sharing:** never a shared writable database; one writer per file — students
+    write only their own progress files into `inbox/`, the PC writes `courses/`,
+    `students/`, `teacher/`, `feedback/`. The event schema (v1) changes only on both
+    sides together, with tests.

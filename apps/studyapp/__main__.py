@@ -9,6 +9,14 @@
   python -m apps.studyapp export  --topic <slug> --student <name>
   python -m apps.studyapp start   [--student <name>] [--topic <slug>] [--last]   # student launcher (study.cmd)
   python -m apps.studyapp init-demo                      # copy the sample plan to topics/demo-graph-basics_collection
+  python -m apps.studyapp publish    --topic <slug> --drive <StudySuite folder>   # course package for the phones
+  python -m apps.studyapp sync-drive --drive <StudySuite folder> [--topic <slug>] [--inbox <dir>]
+                                                         # import inbox/ exports, merge, write feedback/
+
+Drive sharing (apps/studyapp/DRIVE_SHARING.md): <StudySuite folder> is a plain local folder — with
+Google Drive for desktop, the mirrored Drive folder; no Google API is used. After `sync-drive`,
+`grade` and `note` also append grade/note events to <folder>/teacher/<slug>/ (the folder is
+remembered in suite/drive.json); the next `sync-drive` turns them into feedback/ files for the phones.
 """
 from __future__ import annotations
 
@@ -238,6 +246,9 @@ def cmd_grade(topic: Topic, answer_id: int, score: float, feedback: str) -> int:
     conn = open_db(topic)
     a = pb.grade_answer(conn, topic, answer_id, score=score, feedback=feedback, grader="teacher")
     print(f"Graded answer {answer_id}: score {a['score']:g} ({a['question_id']}, {a['subtopic_id']}); mirrored to the student folder.")
+    from .drive import on_grade
+    if on_grade(topic, conn, answer_id):
+        print("Grade event appended to the Drive folder (teacher/grades.jsonl).")
     return 0
 
 
@@ -258,6 +269,62 @@ def cmd_note(topic: Topic, student: str, subtopic: str | None, file: str | None,
             conn.execute("INSERT INTO session_items (session_id, seq, kind, ref_id, origin) VALUES (?,?,?,?,?)",
                          (active["id"], seq, "tutor_note", str(nid), "tutor"))
     print(f"Note {nid} queued for {s['name']}{' (shown next in the active session)' if active else ' (shown at the next session)'}.")
+    from .drive import on_note
+    if on_note(topic, s["slug"], nid, subtopic, body):
+        print("Note event appended to the Drive folder (teacher/notes.jsonl).")
+    return 0
+
+
+def cmd_publish(topic: Topic, drive: str) -> int:
+    from .drive import publish
+    try:
+        r = publish(topic, Path(drive))
+    except FileNotFoundError as e:
+        sys.exit(str(e))
+    verb = "Unchanged" if r["status"] == "unchanged" else "Published"
+    print(f"{verb} {topic.slug} \"{r['title']}\" version {r['version']} (sha256 {r['sha256'][:12]}…, schema {r['schema_version']})"
+          f" → {r['path']}")
+    print(f"Course file for the phones: {r['study_zip']}{' (unchanged)' if r['study_zip_status'] == 'unchanged' else ''}")
+    return 0
+
+
+def cmd_sync_drive(drive: str, slug: str | None, inbox: list[str] | None = None) -> int:
+    from .drive import ingest_inbox, sync_drive
+    try:
+        rows = ingest_inbox(Path(drive), [Path(p) for p in inbox or []])
+        if rows:
+            ok = [r for r in rows if r["status"] == "imported"]
+            print(f"Inbox: {len(rows)} progress file(s) — {len(ok)} imported, "
+                  f"{sum(r['status'] == 'unchanged' for r in rows)} already imported, "
+                  f"{sum(r['status'] == 'rejected' for r in rows)} rejected")
+            for r in rows:
+                if r["status"] == "imported":
+                    logs = ", ".join(f"{n} {k}" for k, n in sorted(r["logs"].items()))
+                    print(f"   imported {Path(r['file']).name}: {', '.join(r['students'])} ({r['events']} events; logs: {logs})")
+                elif r["status"] == "rejected":
+                    print(f"   REJECTED {r['file']}: {r['reason']}")
+        else:
+            print("Inbox: no progress files found.")
+        res = sync_drive(Path(drive), [slug] if slug else None)
+    except FileNotFoundError as e:
+        sys.exit(str(e))
+    if not res:
+        print("No published courses in this Drive folder.")
+    for s, c in res.items():
+        if isinstance(c, str):
+            print(f"{s}: skipped — {c}")
+            continue
+        print(f"{s}: {c['students']} student(s) ({c['students_new']} new), {c['files']} event file(s), {c['events']} events "
+              f"({c['duplicates']} duplicate, {c['invalid_lines']} invalid, {c['truncated_lines']} truncated line(s) skipped)")
+        print(f"   new: {c['answers_new']} answers, {c['sessions_new']} sessions, {c['lessons_new']} lessons done, "
+              f"{c['exams_new']} exams, {c['hints_new']} hints; {c['grades_applied']} teacher grade(s) applied")
+        if c["unknown_questions"]:
+            print(f"   WARNING {c['unknown_questions']} answer(s) for questions not in the local suite — re-import / re-publish?")
+        print(f"   totals: {c['answers']} scored answers mirrored, {c['pending']} waiting for grading (see `pending`)")
+        if c["feedback_written"]:
+            print(f"   feedback written for {', '.join(c['feedback_written'])} → {Path(drive) / 'feedback'}")
+        elif c["feedback_unchanged"]:
+            print(f"   feedback: {c['feedback_unchanged']} file(s) already up to date")
     return 0
 
 
@@ -317,6 +384,13 @@ def main(argv: list[str] | None = None) -> int:
     p = topic_arg(sub.add_parser("export", help="re-mirror DB answers to the student folder"))
     p.add_argument("--student", required=True)
     sub.add_parser("init-demo", help="install the sample topic and import it")
+    p = topic_arg(sub.add_parser("publish", help="publish the course package to the shared Drive folder"))
+    p.add_argument("--drive", required=True, help="the StudySuite folder (Google Drive for desktop path)")
+    p = sub.add_parser("sync-drive", help="merge the phones' event files from the Drive folder into the topic DBs")
+    p.add_argument("--drive", required=True, help="the StudySuite folder (Google Drive for desktop path)")
+    p.add_argument("--topic", help="only this course (default: every published course present locally)")
+    p.add_argument("--inbox", action="append", metavar="DIR",
+                   help="also import progress exports (*.progress.zip) from this folder, e.g. Downloads (repeatable)")
     p = sub.add_parser("app", help="the Study App for students: every course, chosen in the browser (study.cmd)")
     p.add_argument("--student", help="with --topic: open this student's course straight away")
     p.add_argument("--topic", help="with --student: the course to open")
@@ -335,6 +409,8 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "app":
         from .hub import cmd_app
         return cmd_app(open_browser=not a.no_open, run_enabled=not a.no_run, student=a.student, topic=a.topic)
+    if a.cmd == "sync-drive":
+        return cmd_sync_drive(a.drive, a.topic, a.inbox)
     if a.cmd == "start":
         from .launcher import cmd_start
         return cmd_start(a.student, a.topic, a.last, open_browser=not a.no_open, run_enabled=not a.no_run)
@@ -355,6 +431,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_note(topic, a.student, a.subtopic, a.file, a.text)
     if a.cmd == "export":
         return cmd_export(topic, a.student)
+    if a.cmd == "publish":
+        return cmd_publish(topic, a.drive)
     return 1
 
 

@@ -130,12 +130,15 @@ def mirror(conn, topic: Topic, slug: str) -> dict:
            WHERE st.slug = ? AND a.score IS NOT NULL AND a.mirrored = 0
            ORDER BY a.answered_at, a.id""", (slug,)).fetchall()
     for r in rows:
-        P.append_answer(sd, {
+        rec = {
             "ts": r["answered_at"], "session": r["session_number"] or 0, "lesson": r["lesson_id"] or r["exam_lesson"] or "",
             "subtopic": r["subtopic_id"], "question_id": r["question_id"], "type": r["type"], "difficulty": r["difficulty"],
             "score": r["score"], "answer": r["response"][:500], "feedback": (r["feedback"] or "")[:300],
             "source": "studyapp", "answer_id": r["id"],
-        })
+        }
+        if r["event_id"]:           # merged from a phone by `sync-drive` (apps/studyapp/drive.py)
+            rec.update(source="drive", event_id=r["event_id"])
+        P.append_answer(sd, rec)
     if rows:
         with conn:
             conn.executemany("UPDATE answers SET mirrored = 1 WHERE id = ?", [(r["id"],) for r in rows])

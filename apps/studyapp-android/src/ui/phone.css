@@ -1,0 +1,14 @@
+/* Phone-only additions to the desktop app.css (copied to www/static/phone.css). */
+html { -webkit-text-size-adjust: 100%; }
+body { padding-bottom: env(safe-area-inset-bottom); }
+.topbar { padding-top: env(safe-area-inset-top); }
+.topbar-inner { gap: 8px 12px; min-height: 52px; }
+.codectl .lbl { display: none; }
+.course h3 { margin-top: 0; }
+.courses { display: grid; gap: 12px; }
+code { overflow-wrap: anywhere; }
+.unsent { background: var(--warn-soft); color: var(--text); border-radius: 8px; padding: 6px 10px; }
+.share-steps { margin: 6px 0 10px; padding-left: 1.3em; }
+.share-steps li { margin: 2px 0; }
+.result-ok { color: var(--ok); }
+.result-bad { color: var(--bad); }

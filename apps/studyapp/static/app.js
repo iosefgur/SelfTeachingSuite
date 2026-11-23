@@ -25,6 +25,9 @@ const dots = d => `<span class="dots" aria-label="difficulty ${d} of 3">${"●".
 async function api(path, opts = {}) {
   const init = { headers: { "Content-Type": "application/json" }, ...opts };
   if (init.body && typeof init.body !== "string") init.body = JSON.stringify(init.body);
+  // The Android app (apps/studyapp-android) answers in the page instead of a server:
+  // same paths and JSON, resolves to the data or throws Error(detail).
+  if (window.STUDYAPP_TRANSPORT) return window.STUDYAPP_TRANSPORT(path, init);
   const r = await fetch(BASE + path, init);
   let data = null;
   try { data = await r.json(); } catch (_) { /* empty body */ }
@@ -127,6 +130,17 @@ function go(hash) {
     });
     el.textContent = "";
     el.appendChild(frag);
+    if (isCode(el)) {
+      el.classList.add("numbered");
+      el.style.setProperty("--lnw", String(lines.length).length + "ch");
+    }
+  }
+  // Line numbers go on source code (so compiler messages like "main.cpp(12)" can be
+  // matched up), not on program output or plain text blocks.
+  function isCode(el) {
+    if (el.matches("pre.src")) return true;
+    const cls = [...el.classList].find(c => c.startsWith("language-"));
+    return !!cls && !/^language-(text|txt|plain|output|console|none)$/i.test(cls);
   }
   const blocks = (node) => node.querySelectorAll?.(".content pre > code, .content pre:not(:has(> code)), pre.out") || [];
   const main = document.getElementById("main");
@@ -138,6 +152,165 @@ function go(hash) {
     }
   }).observe(main, { childList: true, subtree: true });
   blocks(document).forEach(hangLines);
+})();
+
+/* ---------------------------------------------------------------- right-to-left text */
+// Hebrew (or Arabic) lessons: every text block takes its direction from its own first
+// letter (dir="auto"), so a Hebrew paragraph reads right-to-left while English text and
+// code blocks in the same page stay left-to-right. Answer boxes do the same as you type.
+(function rtl() {
+  const SEL = ".content :is(p, li, ul, ol, h1, h2, h3, h4, h5, h6, blockquote, td, th, dd, dt, summary, figcaption), " +
+    ".content > :is(p, h1, h2, h3), main :is(h1, h2, h3, .eyebrow, .feedback .title, label), " +
+    ".option .content, input[type=text], textarea:not(.code)";
+  // dir="auto" on a container ignores children that have their own dir, so containers
+  // (blockquote, lists) would stay LTR: set the direction explicitly from the first
+  // strong letter instead. Typing boxes keep dir="auto" so they follow what is typed.
+  const RTL = /[֐-ࣿיִ-﷿ﹰ-﻿]/, LTR = /[A-Za-zÀ-ɏͰ-ϿЀ-ӿ]/;
+  const strong = (text) => {
+    for (const ch of text) { if (RTL.test(ch)) return "rtl"; if (LTR.test(ch)) return "ltr"; }
+    return null;
+  };
+  const set = (el) => {
+    if (el.matches("input, textarea")) { el.setAttribute("dir", "auto"); return; }
+    const d = strong(el.textContent);
+    if (d) el.setAttribute("dir", d);
+  };
+  const mark = (node) => {
+    if (node.nodeType !== 1) return;
+    if (node.matches(SEL)) set(node);
+    node.querySelectorAll(SEL).forEach(set);
+  };
+  const main = document.getElementById("main");
+  new MutationObserver(rs => { for (const r of rs) r.addedNodes.forEach(mark); }).observe(main, { childList: true, subtree: true });
+  mark(main);
+})();
+
+/* ---------------------------------------------------------------- read aloud */
+// "🔊 Listen" on every card with lesson or question text: reads the text (never code)
+// paragraph by paragraph with the browser's speech voices — a Hebrew voice for Hebrew
+// paragraphs, English for English — and highlights the paragraph being read.
+(function readAloud() {
+  // The Android app provides a native text-to-speech adapter with the same interface
+  // (window.STUDYAPP_TTS: getVoices/speak/cancel/pause/resume/paused + Utterance).
+  const tts = window.STUDYAPP_TTS;
+  if (!tts && !("speechSynthesis" in window)) return;
+  const synth = tts || window.speechSynthesis;
+  const Utterance = tts ? tts.Utterance : window.SpeechSynthesisUtterance;
+  const load = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+  const save = (k, v) => { try { localStorage.setItem(k, v); } catch (_) { /* ignore */ } };
+  let voices = synth.getVoices();
+  synth.addEventListener?.("voiceschanged", () => { voices = synth.getVoices(); });
+  const LANGS = { he: "Hebrew", ar: "Arabic", ru: "Russian", en: "English" };
+  const langOf = (t) => /[֐-׿]/.test(t) ? "he" : /[؀-ۿ]/.test(t) ? "ar"
+    : /[Ѐ-ӿ]/.test(t) && !/[A-Za-z]/.test(t) ? "ru" : "en";
+  const voiceFor = (lang) => {
+    const ok = voices.filter(v => v.lang.toLowerCase().replace("_", "-").startsWith(lang === "he" ? "he" : lang)
+      || (lang === "he" && v.lang.toLowerCase().startsWith("iw")));
+    return ok.find(v => /natural|online/i.test(v.name)) || ok[0] || null;
+  };
+  // Readable blocks in reading order; code, editors and Run output are skipped.
+  const CAND = ".content :is(p, li, h1, h2, h3, h4, h5, h6, td, th, dt, dd, figcaption), :scope > :is(h1, h2, h3), .option";
+  const SKIP = "pre, code.numbered, .runbox, .editor, .tryit-box, .listen, textarea, .qnav";
+  function blocks(card) {
+    const all = [...card.querySelectorAll(CAND)].filter(el => !el.closest(SKIP));
+    return all.filter(el => !all.some(o => o !== el && el.contains(o)));   // innermost blocks only
+  }
+  function textOf(el) {
+    const c = el.cloneNode(true);
+    c.querySelectorAll("pre, .numbered, button, input, .lnref").forEach(n => n.remove());
+    return c.textContent
+      .replace(/\[S\d{3}[^\]]*\]/g, "")          // source citations
+      .replace(/[▶✓✗🔊•]/g, " ")
+      .replace(/\s+/g, " ").trim();
+  }
+  // Chrome/Edge stop long utterances: speak sentence-sized pieces.
+  const pieces = (t) => (t.match(/[^.!?:;׃]+[.!?:;׃]*\s*/g) || [t]).reduce((acc, s) => {
+    if (acc.length && (acc[acc.length - 1] + s).length < 220) acc[acc.length - 1] += s; else acc.push(s);
+    return acc;
+  }, []).map(s => s.trim()).filter(Boolean);
+
+  let active = null;     // { card, bar, queue, i, el }
+  const missingWarned = new Set();
+  function stop() {
+    if (!active) return;
+    synth.cancel();
+    active.el?.classList.remove("reading");
+    setBar(active.bar, "idle");
+    active = null;
+  }
+  function setBar(bar, st) {
+    const play = bar.querySelector("[data-play]"), stopBtn = bar.querySelector("[data-stop]");
+    play.textContent = st === "playing" ? "⏸ Pause" : st === "paused" ? "▶ Resume" : "🔊 Listen";
+    play.setAttribute("aria-pressed", String(st === "playing"));
+    stopBtn.hidden = st === "idle";
+  }
+  function speakNext() {
+    if (!active) return;
+    const a = active;
+    if (a.i >= a.queue.length) { stop(); return; }
+    const { el, text, lang } = a.queue[a.i++];
+    if (a.el !== el) { a.el?.classList.remove("reading"); el.classList.add("reading"); el.scrollIntoView({ block: "nearest", behavior: "smooth" }); a.el = el; }
+    const u = new Utterance(text);
+    u.lang = { he: "he-IL", ar: "ar-SA", ru: "ru-RU", en: "en-US" }[lang];
+    const v = voiceFor(lang);
+    if (v) u.voice = v;
+    else if (!missingWarned.has(lang)) {
+      missingWarned.add(lang);
+      toast(tts && tts.missingVoice ? tts.missingVoice(LANGS[lang])
+        : `No ${LANGS[lang]} voice on this computer — open the app in Microsoft Edge (online voices) or add one in Windows Settings › Time & language › Speech.`);
+    }
+    u.rate = Number(load("studyapp-tts-rate") || 1);
+    u.onend = () => { if (active === a) speakNext(); };
+    u.onerror = (e) => { if (active === a && e.error !== "interrupted" && e.error !== "canceled") speakNext(); };
+    synth.speak(u);
+  }
+  function start(card, bar) {
+    stop();
+    const queue = [];
+    for (const el of blocks(card)) {
+      const t = textOf(el);
+      if (!t) continue;
+      for (const p of pieces(t)) queue.push({ el, text: p, lang: langOf(p) });
+    }
+    if (!queue.length) { toast("Nothing to read on this card."); return; }
+    active = { card, bar, queue, i: 0, el: null };
+    setBar(bar, "playing");
+    speakNext();
+  }
+  function addBar(card) {
+    if (card.querySelector(":scope > .listen") || !card.querySelector(".content")) return;
+    const bar = document.createElement("div");
+    bar.className = "listen";
+    const rate = load("studyapp-tts-rate") || "1";
+    bar.innerHTML = `<button type="button" class="btn small" data-play aria-pressed="false">🔊 Listen</button>
+      <button type="button" class="btn small ghost" data-stop hidden>■ Stop</button>
+      <select data-rate aria-label="Reading speed">${["0.75", "1", "1.25", "1.5"].map(r =>
+        `<option value="${r}" ${r === rate ? "selected" : ""}>${r}×</option>`).join("")}</select>`;
+    card.prepend(bar);
+    bar.querySelector("[data-play]").addEventListener("click", () => {
+      if (!active || active.card !== card) return start(card, bar);
+      if (synth.paused) { synth.resume(); setBar(bar, "playing"); }
+      else { synth.pause(); setBar(bar, "paused"); }
+    });
+    bar.querySelector("[data-stop]").addEventListener("click", stop);
+    bar.querySelector("[data-rate]").addEventListener("change", e => save("studyapp-tts-rate", e.target.value));
+  }
+  const scan = (node) => {
+    if (node.nodeType !== 1) return;
+    if (node.matches("article.card")) addBar(node);
+    node.querySelectorAll("article.card").forEach(addBar);
+  };
+  const main = document.getElementById("main");
+  new MutationObserver(rs => {
+    for (const r of rs) {
+      r.addedNodes.forEach(scan);
+      if (r.target.matches?.("article.card")) addBar(r.target);   // .content added later into a card
+    }
+    if (active && !document.contains(active.card)) stop();          // left the page
+  }).observe(main, { childList: true, subtree: true });
+  window.addEventListener("hashchange", stop);
+  window.addEventListener("pagehide", () => synth.cancel());
+  scan(main);
 })();
 
 /* ---------------------------------------------------------------- hub links */
@@ -356,11 +529,14 @@ const LANG_LABEL = { cpp: "C++", c: "C", python: "Python" };
 
 function codeArea(id, value, label = "Your code") {
   return `<div class="field"><label for="${id}">${esc(label)}</label>
-    <textarea id="${id}" class="code" spellcheck="false" autocapitalize="off" autocomplete="off">${esc(value)}</textarea>
-    <p class="small muted" style="margin:4px 0 0">Tab indents · Esc then Tab leaves the editor · Ctrl+Enter runs</p></div>`;
+    <div class="editor"><div class="gutter" aria-hidden="true"></div>
+      <textarea id="${id}" class="code" spellcheck="false" autocapitalize="off" autocomplete="off">${esc(value)}</textarea></div>
+    <p class="small muted edhint"><span>Tab indents · Esc then Tab leaves the editor · Ctrl+Enter runs</span>
+      <span data-pos>Ln 1, Col 1</span></p></div>`;
 }
 
 function wireEditor(ta, onRun) {
+  lineGutter(ta);
   ta.addEventListener("keydown", e => {
     if (e.key === "Escape") { ta.dataset.tabOut = "1"; return; }
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); onRun && onRun(); return; }
@@ -376,6 +552,107 @@ function wireEditor(ta, onRun) {
   });
 }
 
+/* Line numbers beside the editor. Each gutter row gets the height its line really takes,
+   so numbers stay aligned when long lines wrap (top-bar "Wrap") or the code size changes. */
+function lineGutter(ta) {
+  const ed = ta.closest(".editor");
+  const g = ed && ed.querySelector(".gutter");
+  if (!g || ta.dataset.gutter) return;
+  ta.dataset.gutter = "1";
+  const mirror = document.createElement("div");
+  mirror.className = "code-mirror";
+  mirror.setAttribute("aria-hidden", "true");
+  ed.appendChild(mirror);
+  const pos = ta.closest(".field")?.querySelector("[data-pos]");
+  const wrapOn = () => document.documentElement.dataset.codewrap === "on";
+  let raf = 0, count = 0, cur = 0;
+  function update() {
+    raf = 0;
+    const lines = ta.value.split("\n");
+    const cs = getComputedStyle(ta);
+    let heights = null;
+    if (wrapOn()) {
+      mirror.style.width = ta.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + "px";
+      for (const k of ["fontFamily", "fontSize", "lineHeight", "letterSpacing", "tabSize"]) mirror.style[k] = cs[k];
+      mirror.replaceChildren(...lines.map(l => { const d = document.createElement("div"); d.textContent = l || " "; return d; }));
+      heights = [...mirror.children].map(d => d.getBoundingClientRect().height);
+      mirror.replaceChildren();
+    }
+    g.style.paddingTop = cs.paddingTop;
+    g.style.setProperty("--lnw", String(lines.length).length + "ch");
+    g.replaceChildren(...lines.map((_, n) => {
+      const d = document.createElement("div");
+      d.textContent = n + 1;
+      if (heights) d.style.height = heights[n] + "px";
+      return d;
+    }));
+    count = lines.length; cur = 0;
+    caret();
+    g.scrollTop = ta.scrollTop;
+  }
+  function caret() {
+    const i = ta.selectionStart;
+    const ln = ta.value.slice(0, i).split("\n").length;
+    const col = i - ta.value.lastIndexOf("\n", i - 1);
+    if (pos) pos.textContent = `Ln ${ln}, Col ${col}`;
+    if (cur !== ln) { g.children[cur - 1]?.classList.remove("cur"); g.children[ln - 1]?.classList.add("cur"); cur = ln; }
+  }
+  const schedule = () => { if (!raf) raf = requestAnimationFrame(update); };
+  ta.addEventListener("input", () => {
+    if (wrapOn() || ta.value.split("\n").length !== count) schedule(); else caret();
+  });
+  ta.addEventListener("scroll", () => { g.scrollTop = ta.scrollTop; });
+  for (const ev of ["keyup", "click", "select", "focus"]) ta.addEventListener(ev, caret);
+  new ResizeObserver(schedule).observe(ta);
+  new MutationObserver(schedule).observe(document.documentElement, { attributes: true, attributeFilter: ["style", "data-codewrap"] });
+  ta.jumpTo = n => {
+    const lines = ta.value.split("\n");
+    n = Math.max(1, Math.min(n, lines.length));
+    const start = lines.slice(0, n - 1).reduce((a, l) => a + l.length + 1, 0);
+    const row = g.children[n - 1];
+    if (row) {
+      ta.scrollTop = Math.max(0, row.offsetTop - parseFloat(g.style.paddingTop || 0) - ta.clientHeight / 3);
+      g.scrollTop = ta.scrollTop;
+      const r = row.getBoundingClientRect();     // bring that line to the middle of the window
+      window.scrollBy({ top: r.top - window.innerHeight / 2, behavior: "smooth" });
+    }
+    if (!ta.disabled) { ta.focus({ preventScroll: true }); ta.setSelectionRange(start, start + lines[n - 1].length); caret(); }
+    flash(row);
+  };
+  update();
+}
+
+function flash(el) {
+  if (!el) return;
+  el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+}
+
+/* "main.cpp(12,5)" (MSVC), "main.cpp:12:5" (GCC/Clang) and Python's 'File "main.py", line 12'
+   become links that jump to that line in the editor (or in the code shown above). */
+function linkDiagnostics(text) {
+  const re = /main\.(?:cpp|c)\((\d+)(?:,\d+)?\)|main\.(?:cpp|c|py):(\d+)(?::\d+)?|File "(?:[^"]*[\\/])?main\.py", line (\d+)/g;
+  let html = "", last = 0;
+  for (const m of text.matchAll(re)) {
+    const line = m[1] || m[2] || m[3];
+    html += esc(text.slice(last, m.index)) + `<a href="#" class="lnref" data-line="${line}" title="Go to line ${line}">${esc(m[0])}</a>`;
+    last = m.index + m[0].length;
+  }
+  return html + esc(text.slice(last));
+}
+
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest("a.lnref");
+  if (!a) return;
+  e.preventDefault();
+  const n = Number(a.dataset.line);
+  const scope = a.closest(".tryit-box") || a.closest("section, article, .card") || document;
+  const ta = scope.querySelector(".editor textarea.code");
+  if (ta && ta.jumpTo) { ta.jumpTo(n); return; }
+  const code = scope.querySelector(".numbered");
+  const row = code && code.querySelectorAll(":scope > .ln")[n - 1];
+  if (row) { row.closest("details")?.setAttribute("open", ""); row.scrollIntoView({ block: "center", behavior: "smooth" }); flash(row); }
+});
+
 function runResultHtml(r, title = "") {
   const status = {
     ok: ["ok", "Ran successfully"], compile_error: ["bad", "Compile error"],
@@ -383,13 +660,15 @@ function runResultHtml(r, title = "") {
     unavailable: ["pending", "Can't run"], rejected: ["bad", "Rejected"],
   }[r.status] || ["pending", r.status];
   const block = (label, text) => (text && text.trim() ? `<div class="small"><strong>${label}</strong></div><pre class="out">${esc(text)}</pre>` : "");
+  // compiler messages / tracebacks keep their clickable line links (data-hang: not re-split into line spans)
+  const diag = (label, text) => (text && text.trim() ? `<div class="small"><strong>${label}</strong></div><pre class="out" data-hang="1">${linkDiagnostics(text)}</pre>` : "");
   const match = r.matches_expected === true ? `<p class="small"><strong>✓ Output matches the expected output.</strong></p>`
     : r.matches_expected === false ? `<p class="small"><strong>✗ Output differs from the expected output.</strong></p>` : "";
   return `<div class="feedback ${status[0]} runres">
     <div class="title">${title ? esc(title) + " — " : ""}${esc(status[1])}</div>
     <div class="small muted">${esc(r.compiler || "")}${r.duration_ms ? ` · ${r.duration_ms} ms` : ""}</div>
-    ${match}${block(r.status === "compile_error" ? "Compiler" : "Compiler warnings", r.compile_output)}
-    ${block("Output", r.stdout)}${block("Errors", r.stderr)}
+    ${match}${diag(r.status === "compile_error" ? "Compiler" : "Compiler warnings", r.compile_output)}
+    ${block("Output", r.stdout)}${diag("Errors", r.stderr)}
     ${r.status === "ok" && !(r.stdout || "").trim() ? `<p class="small muted">(no output)</p>` : ""}</div>`;
 }
 
@@ -521,7 +800,7 @@ function showResult(r, next) {
       ${r.answer_html ? `<div class="content"><strong>${r.status === "pending" ? "Model answer" : "Answer"}:</strong> ${r.answer_html}</div>` : ""}
       ${r.explanation_html ? `<div class="content small muted">${r.explanation_html}</div>` : ""}
       ${r.expected_output ? `<div class="small"><strong>Expected output</strong></div><pre class="out">${esc(r.expected_output)}</pre>` : ""}
-      ${r.solution_code ? `<details><summary class="small"><strong>Reference solution</strong></summary><pre class="out">${esc(r.solution_code)}</pre></details>` : ""}
+      ${r.solution_code ? `<details><summary class="small"><strong>Reference solution</strong></summary><pre class="out src">${esc(r.solution_code)}</pre></details>` : ""}
     </div>
     ${r.run_result ? runResultHtml(r.run_result, "Your submitted code") : ""}
     ${r.reteach ? `<div class="notice">Let's look at this from another angle — extra explanation was added next.</div>` : ""}
@@ -610,7 +889,7 @@ function renderResults(res, onContinue) {
     </article>
     ${res.items.map((it, i) => `<section class="card"><div class="eyebrow">Question ${i + 1}</div>
       <div class="content">${it.prompt_html}</div>
-      ${it.language ? `<div class="small"><strong>Your code:</strong></div><pre class="out">${esc(it.response) || "(no answer)"}</pre>`
+      ${it.language ? `<div class="small"><strong>Your code:</strong></div><pre class="out${it.response ? " src" : ""}">${esc(it.response) || "(no answer)"}</pre>`
         : `<p class="small"><strong>Your answer:</strong> ${esc(it.response) || "<em>(no answer)</em>"}</p>`}
       ${it.run_result ? runResultHtml(it.run_result, "Your code") : ""}
       <div class="feedback ${scoreClass(it.score)}"><div class="title">${scoreLabel(it.score)}</div>
@@ -618,7 +897,7 @@ function renderResults(res, onContinue) {
         <div class="content"><strong>Answer:</strong> ${it.answer_html}</div>
         ${it.explanation_html ? `<div class="content small muted">${it.explanation_html}</div>` : ""}
         ${it.expected_output ? `<div class="small"><strong>Expected output</strong></div><pre class="out">${esc(it.expected_output)}</pre>` : ""}
-        ${it.solution_code ? `<details><summary class="small"><strong>Reference solution</strong></summary><pre class="out">${esc(it.solution_code)}</pre></details>` : ""}</div></section>`).join("")}`);
+        ${it.solution_code ? `<details><summary class="small"><strong>Reference solution</strong></summary><pre class="out src">${esc(it.solution_code)}</pre></details>` : ""}</div></section>`).join("")}`);
   document.getElementById("cont2")?.addEventListener("click", onContinue);
 }
 

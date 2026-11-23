@@ -1,0 +1,9180 @@
+[
+ {
+  "name": "no answers",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-23",
+  "updated": "2026-11-23T12:34:56",
+  "expected": {
+   "updated": "2026-11-23T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 0,
+    "mastery_pct": 0.0,
+    "coverage_pct": 0.0,
+    "overall_accuracy": null
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    }
+   }
+  },
+  "due": []
+ },
+ {
+  "name": "no subtopics, no answers",
+  "subtopics": [],
+  "answers": [],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-23",
+  "updated": "2026-11-23T12:34:56",
+  "expected": {
+   "updated": "2026-11-23T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 0,
+    "mastery_pct": 0.0,
+    "coverage_pct": 0.0,
+    "overall_accuracy": null
+   },
+   "subtopics": {}
+  },
+  "due": []
+ },
+ {
+  "name": "single right",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-20T10:00:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0,
+    "difficulty": 2
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-23",
+  "updated": "2026-11-23T12:34:56",
+  "expected": {
+   "updated": "2026-11-23T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 1,
+    "mastery_pct": 0.0,
+    "coverage_pct": 25.0,
+    "overall_accuracy": 1.0
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 1,
+     "correct": 1.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.75,
+     "level": "proficient",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-20",
+     "next_review": "2026-11-23",
+     "due": true
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    }
+   }
+  },
+  "due": [
+   [
+    "ST01",
+    {
+     "title": "One",
+     "weight": 3,
+     "attempts": 1,
+     "correct": 1.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.75,
+     "level": "proficient",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-20",
+     "next_review": "2026-11-23",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "single wrong due today",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-23T10:00:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.0,
+    "difficulty": 2
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-23",
+  "updated": "2026-11-23T12:34:56",
+  "expected": {
+   "updated": "2026-11-23T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 1,
+    "mastery_pct": 0.0,
+    "coverage_pct": 25.0,
+    "overall_accuracy": 0.0
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.25,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-23",
+     "next_review": "2026-11-23",
+     "due": true
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    }
+   }
+  },
+  "due": [
+   [
+    "ST02",
+    {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.25,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-23",
+     "next_review": "2026-11-23",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "hint half scores",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-20T10:00:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-20T10:01:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-20T10:02:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-20T10:03:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.5,
+    "difficulty": 1
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-23",
+  "updated": "2026-11-23T12:34:56",
+  "expected": {
+   "updated": "2026-11-23T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 4,
+    "mastery_pct": 0.0,
+    "coverage_pct": 25.0,
+    "overall_accuracy": 0.5
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 4,
+     "correct": 2.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-20",
+     "next_review": "2026-11-21",
+     "due": true
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    }
+   }
+  },
+  "due": [
+   [
+    "ST01",
+    {
+     "title": "One",
+     "weight": 3,
+     "attempts": 4,
+     "correct": 2.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-20",
+     "next_review": "2026-11-21",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "mastered at 5 attempts",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-10T08:00:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-11T08:00:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-12T08:00:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-13T08:00:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-14T08:00:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-21",
+  "updated": "2026-11-21T12:34:56",
+  "expected": {
+   "updated": "2026-11-21T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 5,
+    "mastery_pct": 33.3,
+    "coverage_pct": 25.0,
+    "overall_accuracy": 1.0
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 5,
+     "correct": 5.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.941,
+     "level": "mastered",
+     "repetitions_required": 0,
+     "last_attempt": "2026-11-14",
+     "next_review": "2026-11-21",
+     "due": true
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    }
+   }
+  },
+  "due": [
+   [
+    "ST03",
+    {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 5,
+     "correct": 5.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.941,
+     "level": "mastered",
+     "repetitions_required": 0,
+     "last_attempt": "2026-11-14",
+     "next_review": "2026-11-21",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "4 attempts not yet mastered",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-10T08:00:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-11T08:00:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-12T08:00:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-13T08:00:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-21",
+  "updated": "2026-11-21T12:34:56",
+  "expected": {
+   "updated": "2026-11-21T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 4,
+    "mastery_pct": 0.0,
+    "coverage_pct": 25.0,
+    "overall_accuracy": 1.0
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 4,
+     "correct": 4.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.929,
+     "level": "proficient",
+     "repetitions_required": 1,
+     "last_attempt": "2026-11-13",
+     "next_review": "2026-11-16",
+     "due": true
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    }
+   }
+  },
+  "due": [
+   [
+    "ST03",
+    {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 4,
+     "correct": 4.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.929,
+     "level": "proficient",
+     "repetitions_required": 1,
+     "last_attempt": "2026-11-13",
+     "next_review": "2026-11-16",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "window drops old answers",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-01T08:00:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-01T08:01:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-01T08:02:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-01T08:03:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-01T08:04:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-01T08:05:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-02T08:00:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-02T08:01:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-02T08:02:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-02T08:03:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-02T08:04:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-02T08:05:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-02T08:06:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-02T08:07:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-02T08:08:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-02T08:09:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0,
+    "difficulty": 2
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-09",
+  "updated": "2026-11-09T12:34:56",
+  "expected": {
+   "updated": "2026-11-09T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 16,
+    "mastery_pct": 33.3,
+    "coverage_pct": 25.0,
+    "overall_accuracy": 0.625
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 16,
+     "correct": 10.0,
+     "overall_accuracy": 0.625,
+     "recent_accuracy": 0.955,
+     "level": "mastered",
+     "repetitions_required": 0,
+     "last_attempt": "2026-11-02",
+     "next_review": "2026-11-09",
+     "due": true
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    }
+   }
+  },
+  "due": [
+   [
+    "ST01",
+    {
+     "title": "One",
+     "weight": 3,
+     "attempts": 16,
+     "correct": 10.0,
+     "overall_accuracy": 0.625,
+     "recent_accuracy": 0.955,
+     "level": "mastered",
+     "repetitions_required": 0,
+     "last_attempt": "2026-11-02",
+     "next_review": "2026-11-09",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "intervals today=2026-11-10",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-10T23:59:59",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-10T09:00:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-10T10:00:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-10T11:00:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-10T12:00:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T12:01:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T12:02:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T12:03:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T12:04:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T12:05:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T13:00:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.0,
+    "difficulty": 3
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-10",
+  "updated": "2026-11-10T12:34:56",
+  "expected": {
+   "updated": "2026-11-10T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 11,
+    "mastery_pct": 33.3,
+    "coverage_pct": 100.0,
+    "overall_accuracy": 0.818
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 2,
+     "correct": 1.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.6,
+     "level": "developing",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-11",
+     "due": false
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 2,
+     "correct": 2.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.833,
+     "level": "proficient",
+     "repetitions_required": 1,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-13",
+     "due": false
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 6,
+     "correct": 6.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.95,
+     "level": "mastered",
+     "repetitions_required": 0,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-17",
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.2,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-10",
+     "due": true
+    }
+   }
+  },
+  "due": [
+   [
+    "ST04",
+    {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.2,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-10",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "intervals today=2026-11-11",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-10T23:59:59",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-10T09:00:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-10T10:00:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-10T11:00:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-10T12:00:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T12:01:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T12:02:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T12:03:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T12:04:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T12:05:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T13:00:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.0,
+    "difficulty": 3
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-11",
+  "updated": "2026-11-11T12:34:56",
+  "expected": {
+   "updated": "2026-11-11T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 11,
+    "mastery_pct": 33.3,
+    "coverage_pct": 100.0,
+    "overall_accuracy": 0.818
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 2,
+     "correct": 1.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.6,
+     "level": "developing",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-11",
+     "due": true
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 2,
+     "correct": 2.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.833,
+     "level": "proficient",
+     "repetitions_required": 1,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-13",
+     "due": false
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 6,
+     "correct": 6.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.95,
+     "level": "mastered",
+     "repetitions_required": 0,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-17",
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.2,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-10",
+     "due": true
+    }
+   }
+  },
+  "due": [
+   [
+    "ST04",
+    {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.2,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-10",
+     "due": true
+    }
+   ],
+   [
+    "ST01",
+    {
+     "title": "One",
+     "weight": 3,
+     "attempts": 2,
+     "correct": 1.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.6,
+     "level": "developing",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-11",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "intervals today=2026-11-12",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-10T23:59:59",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-10T09:00:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-10T10:00:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-10T11:00:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-10T12:00:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T12:01:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T12:02:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T12:03:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T12:04:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T12:05:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T13:00:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.0,
+    "difficulty": 3
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-12",
+  "updated": "2026-11-12T12:34:56",
+  "expected": {
+   "updated": "2026-11-12T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 11,
+    "mastery_pct": 33.3,
+    "coverage_pct": 100.0,
+    "overall_accuracy": 0.818
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 2,
+     "correct": 1.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.6,
+     "level": "developing",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-11",
+     "due": true
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 2,
+     "correct": 2.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.833,
+     "level": "proficient",
+     "repetitions_required": 1,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-13",
+     "due": false
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 6,
+     "correct": 6.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.95,
+     "level": "mastered",
+     "repetitions_required": 0,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-17",
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.2,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-10",
+     "due": true
+    }
+   }
+  },
+  "due": [
+   [
+    "ST04",
+    {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.2,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-10",
+     "due": true
+    }
+   ],
+   [
+    "ST01",
+    {
+     "title": "One",
+     "weight": 3,
+     "attempts": 2,
+     "correct": 1.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.6,
+     "level": "developing",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-11",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "intervals today=2026-11-13",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-10T23:59:59",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-10T09:00:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-10T10:00:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-10T11:00:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-10T12:00:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T12:01:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T12:02:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T12:03:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T12:04:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T12:05:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T13:00:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.0,
+    "difficulty": 3
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-13",
+  "updated": "2026-11-13T12:34:56",
+  "expected": {
+   "updated": "2026-11-13T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 11,
+    "mastery_pct": 33.3,
+    "coverage_pct": 100.0,
+    "overall_accuracy": 0.818
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 2,
+     "correct": 1.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.6,
+     "level": "developing",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-11",
+     "due": true
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 2,
+     "correct": 2.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.833,
+     "level": "proficient",
+     "repetitions_required": 1,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-13",
+     "due": true
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 6,
+     "correct": 6.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.95,
+     "level": "mastered",
+     "repetitions_required": 0,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-17",
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.2,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-10",
+     "due": true
+    }
+   }
+  },
+  "due": [
+   [
+    "ST04",
+    {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.2,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-10",
+     "due": true
+    }
+   ],
+   [
+    "ST01",
+    {
+     "title": "One",
+     "weight": 3,
+     "attempts": 2,
+     "correct": 1.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.6,
+     "level": "developing",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-11",
+     "due": true
+    }
+   ],
+   [
+    "ST02",
+    {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 2,
+     "correct": 2.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.833,
+     "level": "proficient",
+     "repetitions_required": 1,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-13",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "intervals today=2026-11-17",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-10T23:59:59",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-10T09:00:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-10T10:00:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-10T11:00:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-10T12:00:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T12:01:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T12:02:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T12:03:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T12:04:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T12:05:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T13:00:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.0,
+    "difficulty": 3
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-17",
+  "updated": "2026-11-17T12:34:56",
+  "expected": {
+   "updated": "2026-11-17T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 11,
+    "mastery_pct": 33.3,
+    "coverage_pct": 100.0,
+    "overall_accuracy": 0.818
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 2,
+     "correct": 1.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.6,
+     "level": "developing",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-11",
+     "due": true
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 2,
+     "correct": 2.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.833,
+     "level": "proficient",
+     "repetitions_required": 1,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-13",
+     "due": true
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 6,
+     "correct": 6.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.95,
+     "level": "mastered",
+     "repetitions_required": 0,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-17",
+     "due": true
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.2,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-10",
+     "due": true
+    }
+   }
+  },
+  "due": [
+   [
+    "ST04",
+    {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.2,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-10",
+     "due": true
+    }
+   ],
+   [
+    "ST01",
+    {
+     "title": "One",
+     "weight": 3,
+     "attempts": 2,
+     "correct": 1.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.6,
+     "level": "developing",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-11",
+     "due": true
+    }
+   ],
+   [
+    "ST02",
+    {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 2,
+     "correct": 2.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.833,
+     "level": "proficient",
+     "repetitions_required": 1,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-13",
+     "due": true
+    }
+   ],
+   [
+    "ST03",
+    {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 6,
+     "correct": 6.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.95,
+     "level": "mastered",
+     "repetitions_required": 0,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-17",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "unknown subtopics + defaults + ties",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-05T10:00:00",
+    "subtopic": "ZZ9",
+    "question_id": "ZZ9-Q",
+    "score": 1.0
+   },
+   {
+    "ts": "2026-11-05T10:00:00",
+    "subtopic": "AA1",
+    "question_id": "AA1-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-04T10:00:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-03T10:00:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-05T10:00:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-05T10:00:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0,
+    "difficulty": 2
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-06",
+  "updated": "2026-11-06T12:34:56",
+  "expected": {
+   "updated": "2026-11-06T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 6,
+    "mastery_pct": 0.0,
+    "coverage_pct": 50.0,
+    "overall_accuracy": 0.583
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 4,
+     "correct": 2.5,
+     "overall_accuracy": 0.625,
+     "recent_accuracy": 0.65,
+     "level": "developing",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-05",
+     "next_review": "2026-11-06",
+     "due": true
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "AA1": {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.25,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-05",
+     "next_review": "2026-11-05",
+     "due": true
+    },
+    "ZZ9": {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 1.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.75,
+     "level": "proficient",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-05",
+     "next_review": "2026-11-08",
+     "due": false
+    }
+   }
+  },
+  "due": [
+   [
+    "AA1",
+    {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.25,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-05",
+     "next_review": "2026-11-05",
+     "due": true
+    }
+   ],
+   [
+    "ST02",
+    {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 4,
+     "correct": 2.5,
+     "overall_accuracy": 0.625,
+     "recent_accuracy": 0.65,
+     "level": "developing",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-05",
+     "next_review": "2026-11-06",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "rounding",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-01T10:00:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-02T10:00:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.5,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-03T10:00:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-04T10:00:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-05T10:00:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.5,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-06T10:00:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-07T10:00:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-08T10:00:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.5,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-09T10:00:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0,
+    "difficulty": 3
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-09",
+  "updated": "2026-11-09T12:34:56",
+  "expected": {
+   "updated": "2026-11-09T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 9,
+    "mastery_pct": 0.0,
+    "coverage_pct": 100.0,
+    "overall_accuracy": 0.5
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 3,
+     "correct": 1.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.375,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-09",
+     "next_review": "2026-11-09",
+     "due": true
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 2,
+     "correct": 0.5,
+     "overall_accuracy": 0.25,
+     "recent_accuracy": 0.286,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-06",
+     "next_review": "2026-11-06",
+     "due": true
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 2,
+     "correct": 1.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.333,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-07",
+     "next_review": "2026-11-07",
+     "due": true
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 2,
+     "correct": 1.5,
+     "overall_accuracy": 0.75,
+     "recent_accuracy": 0.6,
+     "level": "developing",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-08",
+     "next_review": "2026-11-09",
+     "due": true
+    }
+   }
+  },
+  "due": [
+   [
+    "ST03",
+    {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 2,
+     "correct": 1.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.333,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-07",
+     "next_review": "2026-11-07",
+     "due": true
+    }
+   ],
+   [
+    "ST01",
+    {
+     "title": "One",
+     "weight": 3,
+     "attempts": 3,
+     "correct": 1.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.375,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-09",
+     "next_review": "2026-11-09",
+     "due": true
+    }
+   ],
+   [
+    "ST02",
+    {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 2,
+     "correct": 0.5,
+     "overall_accuracy": 0.25,
+     "recent_accuracy": 0.286,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-06",
+     "next_review": "2026-11-06",
+     "due": true
+    }
+   ],
+   [
+    "ST04",
+    {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 2,
+     "correct": 1.5,
+     "overall_accuracy": 0.75,
+     "recent_accuracy": 0.6,
+     "level": "developing",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-08",
+     "next_review": "2026-11-09",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "repetitions ladder",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-01T10:00:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-01T10:01:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.5,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-01T10:02:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-01T10:00:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-01T10:01:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-01T10:00:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-01T10:00:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.5,
+    "difficulty": 1
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-01",
+  "updated": "2026-11-01T12:34:56",
+  "expected": {
+   "updated": "2026-11-01T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 7,
+    "mastery_pct": 0.0,
+    "coverage_pct": 75.0,
+    "overall_accuracy": 0.429
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 3,
+     "correct": 1.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.375,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-01",
+     "next_review": "2026-11-01",
+     "due": true
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 2,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.125,
+     "level": "struggling",
+     "repetitions_required": 5,
+     "last_attempt": "2026-11-01",
+     "next_review": "2026-11-01",
+     "due": true
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 2,
+     "correct": 1.5,
+     "overall_accuracy": 0.75,
+     "recent_accuracy": 0.625,
+     "level": "developing",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-01",
+     "next_review": "2026-11-02",
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    }
+   }
+  },
+  "due": [
+   [
+    "ST01",
+    {
+     "title": "One",
+     "weight": 3,
+     "attempts": 3,
+     "correct": 1.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.375,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-01",
+     "next_review": "2026-11-01",
+     "due": true
+    }
+   ],
+   [
+    "ST02",
+    {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 2,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.125,
+     "level": "struggling",
+     "repetitions_required": 5,
+     "last_attempt": "2026-11-01",
+     "next_review": "2026-11-01",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "random 0",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-19T20:31:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-18T12:24:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-04T13:41:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-02T09:21:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-02T01:48:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-19T07:12:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-11T13:25:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.5
+   },
+   {
+    "ts": "2026-11-13T23:03:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-10T09:08:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.5
+   },
+   {
+    "ts": "2026-11-16T21:50:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-14T14:40:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-06T06:40:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.5,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-14T23:02:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-14T16:15:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-09T16:21:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-10T20:13:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-08T01:57:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-04T01:21:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.5
+   },
+   {
+    "ts": "2026-11-08T06:31:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-13T10:16:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.5,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-01T10:21:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-15T19:09:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.5
+   },
+   {
+    "ts": "2026-11-19T18:36:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-17T22:05:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0,
+    "difficulty": 1
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-11",
+  "updated": "2026-11-11T12:34:56",
+  "expected": {
+   "updated": "2026-11-11T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 24,
+    "mastery_pct": 0.0,
+    "coverage_pct": 100.0,
+    "overall_accuracy": 0.417
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 3,
+     "correct": 1.0,
+     "overall_accuracy": 0.333,
+     "recent_accuracy": 0.375,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-19",
+     "next_review": "2026-11-19",
+     "due": false
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 5,
+     "correct": 2.0,
+     "overall_accuracy": 0.4,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-19",
+     "next_review": "2026-11-20",
+     "due": false
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 5,
+     "correct": 1.0,
+     "overall_accuracy": 0.2,
+     "recent_accuracy": 0.167,
+     "level": "struggling",
+     "repetitions_required": 5,
+     "last_attempt": "2026-11-17",
+     "next_review": "2026-11-17",
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 5,
+     "correct": 2.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-19",
+     "next_review": "2026-11-20",
+     "due": false
+    },
+    "X1": {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 6,
+     "correct": 3.5,
+     "overall_accuracy": 0.583,
+     "recent_accuracy": 0.618,
+     "level": "developing",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-15",
+     "next_review": "2026-11-16",
+     "due": false
+    }
+   }
+  },
+  "due": []
+ },
+ {
+  "name": "random 1",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-11T16:38:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 1.0
+   },
+   {
+    "ts": "2026-11-11T02:15:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-17T01:43:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.5,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-14T19:49:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-04T12:57:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-19T09:01:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.5,
+    "difficulty": 2
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-06",
+  "updated": "2026-11-06T12:34:56",
+  "expected": {
+   "updated": "2026-11-06T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 6,
+    "mastery_pct": 0.0,
+    "coverage_pct": 80.0,
+    "overall_accuracy": 0.667
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 2,
+     "correct": 0.5,
+     "overall_accuracy": 0.25,
+     "recent_accuracy": 0.286,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-17",
+     "next_review": "2026-11-17",
+     "due": false
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 1,
+     "correct": 0.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-19",
+     "next_review": "2026-11-20",
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 1.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.75,
+     "level": "proficient",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-04",
+     "next_review": "2026-11-07",
+     "due": false
+    },
+    "X1": {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 2,
+     "correct": 2.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.8,
+     "level": "proficient",
+     "repetitions_required": 1,
+     "last_attempt": "2026-11-14",
+     "next_review": "2026-11-17",
+     "due": false
+    }
+   }
+  },
+  "due": []
+ },
+ {
+  "name": "random 2",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-09T05:55:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-09T11:57:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-09T11:19:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.5
+   },
+   {
+    "ts": "2026-11-20T20:55:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.5,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-08T01:16:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-06T07:07:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-03T12:06:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-15T20:55:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-01T00:31:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-15T10:53:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-02T19:14:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-13T21:27:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.5,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-08T12:26:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-20T02:51:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-13T04:57:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-06T18:34:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-16T21:18:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-15T02:50:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.0,
+    "difficulty": 1
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-04",
+  "updated": "2026-11-04T12:34:56",
+  "expected": {
+   "updated": "2026-11-04T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 18,
+    "mastery_pct": 0.0,
+    "coverage_pct": 100.0,
+    "overall_accuracy": 0.556
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 1,
+     "correct": 0.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-08",
+     "next_review": "2026-11-09",
+     "due": false
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 6,
+     "correct": 2.5,
+     "overall_accuracy": 0.417,
+     "recent_accuracy": 0.462,
+     "level": "struggling",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-15",
+     "next_review": "2026-11-15",
+     "due": false
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 3,
+     "correct": 2.0,
+     "overall_accuracy": 0.667,
+     "recent_accuracy": 0.714,
+     "level": "proficient",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-20",
+     "next_review": "2026-11-23",
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 5,
+     "correct": 4.0,
+     "overall_accuracy": 0.8,
+     "recent_accuracy": 0.846,
+     "level": "proficient",
+     "repetitions_required": 1,
+     "last_attempt": "2026-11-16",
+     "next_review": "2026-11-19",
+     "due": false
+    },
+    "X1": {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 3,
+     "correct": 1.0,
+     "overall_accuracy": 0.333,
+     "recent_accuracy": 0.375,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-20",
+     "next_review": "2026-11-20",
+     "due": false
+    }
+   }
+  },
+  "due": []
+ },
+ {
+  "name": "random 3",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-10T09:41:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-13T18:24:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-09T00:45:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-19T09:50:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.5
+   },
+   {
+    "ts": "2026-11-10T04:49:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-08T18:38:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-20T06:48:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.5,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-03T09:53:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-12T05:59:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-10T19:31:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-19T00:02:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-14T00:24:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-02T12:52:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.5,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-07T11:33:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0,
+    "difficulty": 2
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-04",
+  "updated": "2026-11-04T12:34:56",
+  "expected": {
+   "updated": "2026-11-04T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 14,
+    "mastery_pct": 0.0,
+    "coverage_pct": 100.0,
+    "overall_accuracy": 0.286
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 5,
+     "correct": 2.0,
+     "overall_accuracy": 0.4,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-13",
+     "next_review": "2026-11-14",
+     "due": false
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 2,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.167,
+     "level": "struggling",
+     "repetitions_required": 5,
+     "last_attempt": "2026-11-19",
+     "next_review": "2026-11-19",
+     "due": false
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 3,
+     "correct": 1.0,
+     "overall_accuracy": 0.333,
+     "recent_accuracy": 0.389,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-19",
+     "next_review": "2026-11-19",
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 2,
+     "correct": 0.5,
+     "overall_accuracy": 0.25,
+     "recent_accuracy": 0.25,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-10",
+     "due": false
+    },
+    "X1": {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 2,
+     "correct": 0.5,
+     "overall_accuracy": 0.25,
+     "recent_accuracy": 0.286,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-20",
+     "next_review": "2026-11-20",
+     "due": false
+    }
+   }
+  },
+  "due": []
+ },
+ {
+  "name": "random 4",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-12T17:01:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-19T09:42:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-02T00:12:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-01T14:46:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-06T10:12:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-19T07:53:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-19T09:14:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.5,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-17T01:59:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.5,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-08T12:59:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-11T10:27:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-02T04:05:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.5,
+    "difficulty": 3
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-06",
+  "updated": "2026-11-06T12:34:56",
+  "expected": {
+   "updated": "2026-11-06T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 11,
+    "mastery_pct": 0.0,
+    "coverage_pct": 100.0,
+    "overall_accuracy": 0.727
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 3,
+     "correct": 2.0,
+     "overall_accuracy": 0.667,
+     "recent_accuracy": 0.625,
+     "level": "developing",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-19",
+     "next_review": "2026-11-20",
+     "due": false
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 3,
+     "correct": 2.5,
+     "overall_accuracy": 0.833,
+     "recent_accuracy": 0.722,
+     "level": "proficient",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-19",
+     "next_review": "2026-11-22",
+     "due": false
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 1,
+     "correct": 0.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-17",
+     "next_review": "2026-11-18",
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 1.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.8,
+     "level": "proficient",
+     "repetitions_required": 1,
+     "last_attempt": "2026-11-19",
+     "next_review": "2026-11-22",
+     "due": false
+    },
+    "X1": {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 3,
+     "correct": 2.0,
+     "overall_accuracy": 0.667,
+     "recent_accuracy": 0.625,
+     "level": "developing",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-11",
+     "next_review": "2026-11-12",
+     "due": false
+    }
+   }
+  },
+  "due": []
+ },
+ {
+  "name": "random 5",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-01T01:08:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-07T20:36:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-08T13:50:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-02T18:25:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-18T22:58:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-02T02:59:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.5,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-13T10:40:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.5
+   },
+   {
+    "ts": "2026-11-01T16:58:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0
+   },
+   {
+    "ts": "2026-11-18T00:00:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 1.0
+   },
+   {
+    "ts": "2026-11-15T23:17:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0
+   },
+   {
+    "ts": "2026-11-01T15:13:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.5
+   },
+   {
+    "ts": "2026-11-08T18:46:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-09T17:07:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.0,
+    "difficulty": 3
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-19",
+  "updated": "2026-11-19T12:34:56",
+  "expected": {
+   "updated": "2026-11-19T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 13,
+    "mastery_pct": 0.0,
+    "coverage_pct": 100.0,
+    "overall_accuracy": 0.423
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 2,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.167,
+     "level": "struggling",
+     "repetitions_required": 5,
+     "last_attempt": "2026-11-18",
+     "next_review": "2026-11-18",
+     "due": true
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 2,
+     "correct": 1.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-07",
+     "next_review": "2026-11-08",
+     "due": true
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 1,
+     "correct": 1.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.75,
+     "level": "proficient",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-01",
+     "next_review": "2026-11-04",
+     "due": true
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 5,
+     "correct": 2.0,
+     "overall_accuracy": 0.4,
+     "recent_accuracy": 0.417,
+     "level": "struggling",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-15",
+     "next_review": "2026-11-15",
+     "due": true
+    },
+    "X1": {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 3,
+     "correct": 1.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.444,
+     "level": "struggling",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-18",
+     "next_review": "2026-11-18",
+     "due": true
+    }
+   }
+  },
+  "due": [
+   [
+    "ST01",
+    {
+     "title": "One",
+     "weight": 3,
+     "attempts": 2,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.167,
+     "level": "struggling",
+     "repetitions_required": 5,
+     "last_attempt": "2026-11-18",
+     "next_review": "2026-11-18",
+     "due": true
+    }
+   ],
+   [
+    "ST04",
+    {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 5,
+     "correct": 2.0,
+     "overall_accuracy": 0.4,
+     "recent_accuracy": 0.417,
+     "level": "struggling",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-15",
+     "next_review": "2026-11-15",
+     "due": true
+    }
+   ],
+   [
+    "X1",
+    {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 3,
+     "correct": 1.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.444,
+     "level": "struggling",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-18",
+     "next_review": "2026-11-18",
+     "due": true
+    }
+   ],
+   [
+    "ST02",
+    {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 2,
+     "correct": 1.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-07",
+     "next_review": "2026-11-08",
+     "due": true
+    }
+   ],
+   [
+    "ST03",
+    {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 1,
+     "correct": 1.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.75,
+     "level": "proficient",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-01",
+     "next_review": "2026-11-04",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "random 6",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-01T20:59:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-02T22:34:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-05T17:42:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-18T12:05:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-07T15:05:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.5,
+    "difficulty": 1
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-23",
+  "updated": "2026-11-23T12:34:56",
+  "expected": {
+   "updated": "2026-11-23T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 5,
+    "mastery_pct": 0.0,
+    "coverage_pct": 75.0,
+    "overall_accuracy": 0.4
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 2,
+     "correct": 1.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-07",
+     "next_review": "2026-11-08",
+     "due": true
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.25,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-01",
+     "next_review": "2026-11-01",
+     "due": true
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 2,
+     "correct": 1.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.4,
+     "level": "struggling",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-18",
+     "next_review": "2026-11-18",
+     "due": true
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    }
+   }
+  },
+  "due": [
+   [
+    "ST03",
+    {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 2,
+     "correct": 1.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.4,
+     "level": "struggling",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-18",
+     "next_review": "2026-11-18",
+     "due": true
+    }
+   ],
+   [
+    "ST02",
+    {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.25,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-01",
+     "next_review": "2026-11-01",
+     "due": true
+    }
+   ],
+   [
+    "ST01",
+    {
+     "title": "One",
+     "weight": 3,
+     "attempts": 2,
+     "correct": 1.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-07",
+     "next_review": "2026-11-08",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "random 7",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-14T10:26:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-15T02:17:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.5,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-02T20:22:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.5
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-08",
+  "updated": "2026-11-08T12:34:56",
+  "expected": {
+   "updated": "2026-11-08T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 3,
+    "mastery_pct": 0.0,
+    "coverage_pct": 75.0,
+    "overall_accuracy": 0.667
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 1,
+     "correct": 0.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-02",
+     "next_review": "2026-11-03",
+     "due": true
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 1,
+     "correct": 1.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.8,
+     "level": "proficient",
+     "repetitions_required": 1,
+     "last_attempt": "2026-11-14",
+     "next_review": "2026-11-17",
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 0.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-15",
+     "next_review": "2026-11-16",
+     "due": false
+    }
+   }
+  },
+  "due": [
+   [
+    "ST01",
+    {
+     "title": "One",
+     "weight": 3,
+     "attempts": 1,
+     "correct": 0.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-02",
+     "next_review": "2026-11-03",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "random 8",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-06T22:52:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-14T21:22:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-12T17:21:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-02T15:06:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-09T04:03:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.5,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-02T18:09:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-06T01:56:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.5
+   },
+   {
+    "ts": "2026-11-07T14:11:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-20T16:37:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.5,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-08T23:47:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-05T03:10:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-01T01:11:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-07T17:09:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-13T15:14:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.5,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-06T16:44:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-13T17:33:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.5
+   },
+   {
+    "ts": "2026-11-02T06:12:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-06T19:39:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-19T06:10:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-10T14:58:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-14T20:51:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-10T16:16:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-05T13:52:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-09T07:00:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.0,
+    "difficulty": 1
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-25",
+  "updated": "2026-11-25T12:34:56",
+  "expected": {
+   "updated": "2026-11-25T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 24,
+    "mastery_pct": 0.0,
+    "coverage_pct": 100.0,
+    "overall_accuracy": 0.458
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 4,
+     "correct": 2.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-13",
+     "next_review": "2026-11-14",
+     "due": true
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 5,
+     "correct": 2.0,
+     "overall_accuracy": 0.4,
+     "recent_accuracy": 0.55,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-20",
+     "next_review": "2026-11-21",
+     "due": true
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 9,
+     "correct": 4.0,
+     "overall_accuracy": 0.444,
+     "recent_accuracy": 0.433,
+     "level": "struggling",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-14",
+     "next_review": "2026-11-14",
+     "due": true
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 2,
+     "correct": 1.5,
+     "overall_accuracy": 0.75,
+     "recent_accuracy": 0.6,
+     "level": "developing",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-19",
+     "next_review": "2026-11-20",
+     "due": true
+    },
+    "X1": {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 4,
+     "correct": 1.5,
+     "overall_accuracy": 0.375,
+     "recent_accuracy": 0.417,
+     "level": "struggling",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-12",
+     "next_review": "2026-11-12",
+     "due": true
+    }
+   }
+  },
+  "due": [
+   [
+    "ST03",
+    {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 9,
+     "correct": 4.0,
+     "overall_accuracy": 0.444,
+     "recent_accuracy": 0.433,
+     "level": "struggling",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-14",
+     "next_review": "2026-11-14",
+     "due": true
+    }
+   ],
+   [
+    "X1",
+    {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 4,
+     "correct": 1.5,
+     "overall_accuracy": 0.375,
+     "recent_accuracy": 0.417,
+     "level": "struggling",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-12",
+     "next_review": "2026-11-12",
+     "due": true
+    }
+   ],
+   [
+    "ST01",
+    {
+     "title": "One",
+     "weight": 3,
+     "attempts": 4,
+     "correct": 2.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-13",
+     "next_review": "2026-11-14",
+     "due": true
+    }
+   ],
+   [
+    "ST02",
+    {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 5,
+     "correct": 2.0,
+     "overall_accuracy": 0.4,
+     "recent_accuracy": 0.55,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-20",
+     "next_review": "2026-11-21",
+     "due": true
+    }
+   ],
+   [
+    "ST04",
+    {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 2,
+     "correct": 1.5,
+     "overall_accuracy": 0.75,
+     "recent_accuracy": 0.6,
+     "level": "developing",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-19",
+     "next_review": "2026-11-20",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "random 9",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-15T12:31:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-18T02:40:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.5
+   },
+   {
+    "ts": "2026-11-10T15:09:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-03T08:55:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-11T19:10:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-18",
+  "updated": "2026-11-18T12:34:56",
+  "expected": {
+   "updated": "2026-11-18T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 5,
+    "mastery_pct": 0.0,
+    "coverage_pct": 75.0,
+    "overall_accuracy": 0.4
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 1,
+     "correct": 0.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-18",
+     "next_review": "2026-11-19",
+     "due": false
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 2,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.2,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-15",
+     "next_review": "2026-11-15",
+     "due": true
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 2,
+     "correct": 1.5,
+     "overall_accuracy": 0.75,
+     "recent_accuracy": 0.7,
+     "level": "proficient",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-11",
+     "next_review": "2026-11-14",
+     "due": true
+    }
+   }
+  },
+  "due": [
+   [
+    "ST03",
+    {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 2,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.2,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-15",
+     "next_review": "2026-11-15",
+     "due": true
+    }
+   ],
+   [
+    "ST04",
+    {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 2,
+     "correct": 1.5,
+     "overall_accuracy": 0.75,
+     "recent_accuracy": 0.7,
+     "level": "proficient",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-11",
+     "next_review": "2026-11-14",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "random 10",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-01T06:02:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-14T10:16:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.5
+   },
+   {
+    "ts": "2026-11-06T15:55:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-10T07:11:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-06T05:48:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-15T07:43:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-14T06:19:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.5,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-11T09:29:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-09T23:29:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0,
+    "difficulty": 3
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-22",
+  "updated": "2026-11-22T12:34:56",
+  "expected": {
+   "updated": "2026-11-22T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 9,
+    "mastery_pct": 0.0,
+    "coverage_pct": 80.0,
+    "overall_accuracy": 0.667
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 2,
+     "correct": 1.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.4,
+     "level": "struggling",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-10",
+     "due": true
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 2,
+     "correct": 2.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.833,
+     "level": "proficient",
+     "repetitions_required": 1,
+     "last_attempt": "2026-11-09",
+     "next_review": "2026-11-12",
+     "due": true
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 4,
+     "correct": 2.5,
+     "overall_accuracy": 0.625,
+     "recent_accuracy": 0.625,
+     "level": "developing",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-15",
+     "next_review": "2026-11-16",
+     "due": true
+    },
+    "X1": {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 0.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-14",
+     "next_review": "2026-11-15",
+     "due": true
+    }
+   }
+  },
+  "due": [
+   [
+    "ST01",
+    {
+     "title": "One",
+     "weight": 3,
+     "attempts": 2,
+     "correct": 1.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.4,
+     "level": "struggling",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-10",
+     "next_review": "2026-11-10",
+     "due": true
+    }
+   ],
+   [
+    "X1",
+    {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 0.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-14",
+     "next_review": "2026-11-15",
+     "due": true
+    }
+   ],
+   [
+    "ST04",
+    {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 4,
+     "correct": 2.5,
+     "overall_accuracy": 0.625,
+     "recent_accuracy": 0.625,
+     "level": "developing",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-15",
+     "next_review": "2026-11-16",
+     "due": true
+    }
+   ],
+   [
+    "ST02",
+    {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 2,
+     "correct": 2.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.833,
+     "level": "proficient",
+     "repetitions_required": 1,
+     "last_attempt": "2026-11-09",
+     "next_review": "2026-11-12",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "random 11",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-02T07:30:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-05T15:26:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-15T20:23:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.5,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-19T00:28:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-19T16:40:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.5,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-13T07:08:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0
+   },
+   {
+    "ts": "2026-11-14T22:15:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-11T21:27:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.5
+   },
+   {
+    "ts": "2026-11-09T01:21:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-19T01:51:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.0,
+    "difficulty": 3
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-23",
+  "updated": "2026-11-23T12:34:56",
+  "expected": {
+   "updated": "2026-11-23T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 10,
+    "mastery_pct": 0.0,
+    "coverage_pct": 60.0,
+    "overall_accuracy": 0.7
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 4,
+     "correct": 1.5,
+     "overall_accuracy": 0.375,
+     "recent_accuracy": 0.35,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-19",
+     "next_review": "2026-11-19",
+     "due": true
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 3,
+     "correct": 3.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.833,
+     "level": "proficient",
+     "repetitions_required": 1,
+     "last_attempt": "2026-11-14",
+     "next_review": "2026-11-17",
+     "due": true
+    },
+    "X1": {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 3,
+     "correct": 2.5,
+     "overall_accuracy": 0.833,
+     "recent_accuracy": 0.778,
+     "level": "proficient",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-19",
+     "next_review": "2026-11-22",
+     "due": true
+    }
+   }
+  },
+  "due": [
+   [
+    "ST02",
+    {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 4,
+     "correct": 1.5,
+     "overall_accuracy": 0.375,
+     "recent_accuracy": 0.35,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-19",
+     "next_review": "2026-11-19",
+     "due": true
+    }
+   ],
+   [
+    "X1",
+    {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 3,
+     "correct": 2.5,
+     "overall_accuracy": 0.833,
+     "recent_accuracy": 0.778,
+     "level": "proficient",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-19",
+     "next_review": "2026-11-22",
+     "due": true
+    }
+   ],
+   [
+    "ST04",
+    {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 3,
+     "correct": 3.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.833,
+     "level": "proficient",
+     "repetitions_required": 1,
+     "last_attempt": "2026-11-14",
+     "next_review": "2026-11-17",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "random 12",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-13T18:37:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 1.0
+   },
+   {
+    "ts": "2026-11-14T12:32:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-03T02:38:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-11T18:49:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-08T00:36:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.5,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-06T17:20:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-20T08:08:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0
+   },
+   {
+    "ts": "2026-11-03T04:48:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-18T09:08:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-13T14:37:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-17T19:04:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.5,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-09T04:32:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-11T21:02:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-17T05:32:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-02T23:59:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.5,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-03T05:55:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-03T01:48:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0
+   },
+   {
+    "ts": "2026-11-17T22:12:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-13T22:26:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.5,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-18T03:37:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-16T04:49:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-17T08:42:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-19",
+  "updated": "2026-11-19T12:34:56",
+  "expected": {
+   "updated": "2026-11-19T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 22,
+    "mastery_pct": 0.0,
+    "coverage_pct": 100.0,
+    "overall_accuracy": 0.409
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 3,
+     "correct": 0.5,
+     "overall_accuracy": 0.167,
+     "recent_accuracy": 0.188,
+     "level": "struggling",
+     "repetitions_required": 5,
+     "last_attempt": "2026-11-16",
+     "next_review": "2026-11-16",
+     "due": true
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 2,
+     "correct": 1.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-17",
+     "next_review": "2026-11-18",
+     "due": true
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 8,
+     "correct": 4.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-20",
+     "next_review": "2026-11-21",
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 2,
+     "correct": 0.5,
+     "overall_accuracy": 0.25,
+     "recent_accuracy": 0.3,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-17",
+     "next_review": "2026-11-17",
+     "due": true
+    },
+    "X1": {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 7,
+     "correct": 3.0,
+     "overall_accuracy": 0.429,
+     "recent_accuracy": 0.412,
+     "level": "struggling",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-18",
+     "next_review": "2026-11-18",
+     "due": true
+    }
+   }
+  },
+  "due": [
+   [
+    "ST01",
+    {
+     "title": "One",
+     "weight": 3,
+     "attempts": 3,
+     "correct": 0.5,
+     "overall_accuracy": 0.167,
+     "recent_accuracy": 0.188,
+     "level": "struggling",
+     "repetitions_required": 5,
+     "last_attempt": "2026-11-16",
+     "next_review": "2026-11-16",
+     "due": true
+    }
+   ],
+   [
+    "ST04",
+    {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 2,
+     "correct": 0.5,
+     "overall_accuracy": 0.25,
+     "recent_accuracy": 0.3,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-17",
+     "next_review": "2026-11-17",
+     "due": true
+    }
+   ],
+   [
+    "X1",
+    {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 7,
+     "correct": 3.0,
+     "overall_accuracy": 0.429,
+     "recent_accuracy": 0.412,
+     "level": "struggling",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-18",
+     "next_review": "2026-11-18",
+     "due": true
+    }
+   ],
+   [
+    "ST02",
+    {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 2,
+     "correct": 1.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-17",
+     "next_review": "2026-11-18",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "random 13",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-16T04:44:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-07T07:09:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-03T15:52:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-02T18:06:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-13T12:13:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-12T06:36:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0
+   },
+   {
+    "ts": "2026-11-02T06:26:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-13T13:21:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-15T17:08:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-17T05:08:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-13T14:39:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-20T16:19:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0,
+    "difficulty": 2
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-12",
+  "updated": "2026-11-12T12:34:56",
+  "expected": {
+   "updated": "2026-11-12T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 12,
+    "mastery_pct": 0.0,
+    "coverage_pct": 100.0,
+    "overall_accuracy": 0.5
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 3,
+     "correct": 2.0,
+     "overall_accuracy": 0.667,
+     "recent_accuracy": 0.571,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-15",
+     "next_review": "2026-11-16",
+     "due": false
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.333,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-02",
+     "next_review": "2026-11-02",
+     "due": true
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 4,
+     "correct": 2.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.545,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-20",
+     "next_review": "2026-11-21",
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 3,
+     "correct": 1.0,
+     "overall_accuracy": 0.333,
+     "recent_accuracy": 0.25,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-13",
+     "next_review": "2026-11-13",
+     "due": false
+    },
+    "X1": {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 1.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.667,
+     "level": "developing",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-16",
+     "next_review": "2026-11-17",
+     "due": false
+    }
+   }
+  },
+  "due": [
+   [
+    "ST02",
+    {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.333,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-02",
+     "next_review": "2026-11-02",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "random 14",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-04T09:24:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.5,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-09T20:36:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.5,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-06T09:58:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-16T17:02:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-02T04:38:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-17T21:22:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.5
+   },
+   {
+    "ts": "2026-11-13T00:06:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-07T02:30:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-12T07:36:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.0,
+    "difficulty": 1
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-26",
+  "updated": "2026-11-26T12:34:56",
+  "expected": {
+   "updated": "2026-11-26T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 9,
+    "mastery_pct": 0.0,
+    "coverage_pct": 100.0,
+    "overall_accuracy": 0.333
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.333,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-02",
+     "next_review": "2026-11-02",
+     "due": true
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 3,
+     "correct": 1.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.375,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-16",
+     "next_review": "2026-11-16",
+     "due": true
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 3,
+     "correct": 1.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-17",
+     "next_review": "2026-11-18",
+     "due": true
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 2,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.2,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-13",
+     "next_review": "2026-11-13",
+     "due": true
+    }
+   }
+  },
+  "due": [
+   [
+    "ST01",
+    {
+     "title": "One",
+     "weight": 3,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.333,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-02",
+     "next_review": "2026-11-02",
+     "due": true
+    }
+   ],
+   [
+    "ST02",
+    {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 3,
+     "correct": 1.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.375,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-16",
+     "next_review": "2026-11-16",
+     "due": true
+    }
+   ],
+   [
+    "ST04",
+    {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 2,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.2,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-13",
+     "next_review": "2026-11-13",
+     "due": true
+    }
+   ],
+   [
+    "ST03",
+    {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 3,
+     "correct": 1.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-17",
+     "next_review": "2026-11-18",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "random 15",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-14T10:00:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-18T07:33:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0
+   },
+   {
+    "ts": "2026-11-15T07:51:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-17T16:05:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-09T11:36:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.5,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-02T09:04:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-17T04:53:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-16T03:19:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-20T14:58:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.0,
+    "difficulty": 1
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-07",
+  "updated": "2026-11-07T12:34:56",
+  "expected": {
+   "updated": "2026-11-07T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 9,
+    "mastery_pct": 0.0,
+    "coverage_pct": 80.0,
+    "overall_accuracy": 0.556
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 2,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.25,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-20",
+     "next_review": "2026-11-20",
+     "due": false
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 2,
+     "correct": 0.5,
+     "overall_accuracy": 0.25,
+     "recent_accuracy": 0.333,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-17",
+     "next_review": "2026-11-17",
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 4,
+     "correct": 3.5,
+     "overall_accuracy": 0.875,
+     "recent_accuracy": 0.85,
+     "level": "proficient",
+     "repetitions_required": 1,
+     "last_attempt": "2026-11-18",
+     "next_review": "2026-11-21",
+     "due": false
+    },
+    "X1": {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 1.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.75,
+     "level": "proficient",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-14",
+     "next_review": "2026-11-17",
+     "due": false
+    }
+   }
+  },
+  "due": []
+ },
+ {
+  "name": "random 16",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-16T10:37:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-18T18:34:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-12T22:17:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-16T10:09:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.5,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-20T13:21:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-15T00:09:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-14T01:13:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.5
+   },
+   {
+    "ts": "2026-11-06T15:23:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-12T13:06:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0
+   },
+   {
+    "ts": "2026-11-16T21:51:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.5
+   },
+   {
+    "ts": "2026-11-03T12:45:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0,
+    "difficulty": 2
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-22",
+  "updated": "2026-11-22T12:34:56",
+  "expected": {
+   "updated": "2026-11-22T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 11,
+    "mastery_pct": 0.0,
+    "coverage_pct": 80.0,
+    "overall_accuracy": 0.409
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 1,
+     "correct": 0.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-16",
+     "next_review": "2026-11-17",
+     "due": true
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 4,
+     "correct": 2.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.455,
+     "level": "struggling",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-18",
+     "next_review": "2026-11-18",
+     "due": true
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 2,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.167,
+     "level": "struggling",
+     "repetitions_required": 5,
+     "last_attempt": "2026-11-15",
+     "next_review": "2026-11-15",
+     "due": true
+    },
+    "X1": {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 4,
+     "correct": 2.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-20",
+     "next_review": "2026-11-21",
+     "due": true
+    }
+   }
+  },
+  "due": [
+   [
+    "ST03",
+    {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 4,
+     "correct": 2.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.455,
+     "level": "struggling",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-18",
+     "next_review": "2026-11-18",
+     "due": true
+    }
+   ],
+   [
+    "ST04",
+    {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 2,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.167,
+     "level": "struggling",
+     "repetitions_required": 5,
+     "last_attempt": "2026-11-15",
+     "next_review": "2026-11-15",
+     "due": true
+    }
+   ],
+   [
+    "ST02",
+    {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 1,
+     "correct": 0.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-16",
+     "next_review": "2026-11-17",
+     "due": true
+    }
+   ],
+   [
+    "X1",
+    {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 4,
+     "correct": 2.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-20",
+     "next_review": "2026-11-21",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "random 17",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-20T21:36:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-02T04:11:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0
+   },
+   {
+    "ts": "2026-11-18T10:17:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-18T19:37:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.5,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-09T16:06:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-14T00:56:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.5
+   },
+   {
+    "ts": "2026-11-11T03:48:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.5
+   },
+   {
+    "ts": "2026-11-04T23:05:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-04T20:15:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.5
+   },
+   {
+    "ts": "2026-11-02T21:37:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-11T06:43:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-17T19:46:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0
+   },
+   {
+    "ts": "2026-11-16T20:47:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-07T18:45:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-12T10:32:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-02T20:16:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.5,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-18T12:54:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.5,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-06T20:44:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.0,
+    "difficulty": 3
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-18",
+  "updated": "2026-11-18T12:34:56",
+  "expected": {
+   "updated": "2026-11-18T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 18,
+    "mastery_pct": 0.0,
+    "coverage_pct": 100.0,
+    "overall_accuracy": 0.583
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 5,
+     "correct": 3.0,
+     "overall_accuracy": 0.6,
+     "recent_accuracy": 0.542,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-17",
+     "next_review": "2026-11-18",
+     "due": true
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 5,
+     "correct": 2.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.423,
+     "level": "struggling",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-20",
+     "next_review": "2026-11-20",
+     "due": false
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 4,
+     "correct": 2.5,
+     "overall_accuracy": 0.625,
+     "recent_accuracy": 0.615,
+     "level": "developing",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-18",
+     "next_review": "2026-11-19",
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 3,
+     "correct": 2.5,
+     "overall_accuracy": 0.833,
+     "recent_accuracy": 0.722,
+     "level": "proficient",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-18",
+     "next_review": "2026-11-21",
+     "due": false
+    },
+    "X1": {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.25,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-09",
+     "next_review": "2026-11-09",
+     "due": true
+    }
+   }
+  },
+  "due": [
+   [
+    "X1",
+    {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.25,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-09",
+     "next_review": "2026-11-09",
+     "due": true
+    }
+   ],
+   [
+    "ST01",
+    {
+     "title": "One",
+     "weight": 3,
+     "attempts": 5,
+     "correct": 3.0,
+     "overall_accuracy": 0.6,
+     "recent_accuracy": 0.542,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-17",
+     "next_review": "2026-11-18",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "random 18",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-09T05:34:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.5,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-02T18:43:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-12T12:00:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-02T17:26:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-16T02:47:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-01T05:31:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.5
+   },
+   {
+    "ts": "2026-11-12T00:32:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.5,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-18T15:57:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-18T09:49:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-17T09:55:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-18T04:58:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-19T14:22:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-08T16:54:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.5,
+    "difficulty": 2
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-19",
+  "updated": "2026-11-19T12:34:56",
+  "expected": {
+   "updated": "2026-11-19T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 13,
+    "mastery_pct": 0.0,
+    "coverage_pct": 100.0,
+    "overall_accuracy": 0.423
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 3,
+     "correct": 1.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-12",
+     "next_review": "2026-11-13",
+     "due": true
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 3,
+     "correct": 1.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.417,
+     "level": "struggling",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-18",
+     "next_review": "2026-11-18",
+     "due": true
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 4,
+     "correct": 2.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.4,
+     "level": "struggling",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-19",
+     "next_review": "2026-11-19",
+     "due": true
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 2,
+     "correct": 0.5,
+     "overall_accuracy": 0.25,
+     "recent_accuracy": 0.333,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-17",
+     "next_review": "2026-11-17",
+     "due": true
+    },
+    "X1": {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.25,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-18",
+     "next_review": "2026-11-18",
+     "due": true
+    }
+   }
+  },
+  "due": [
+   [
+    "ST03",
+    {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 4,
+     "correct": 2.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.4,
+     "level": "struggling",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-19",
+     "next_review": "2026-11-19",
+     "due": true
+    }
+   ],
+   [
+    "ST02",
+    {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 3,
+     "correct": 1.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.417,
+     "level": "struggling",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-18",
+     "next_review": "2026-11-18",
+     "due": true
+    }
+   ],
+   [
+    "X1",
+    {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.25,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-18",
+     "next_review": "2026-11-18",
+     "due": true
+    }
+   ],
+   [
+    "ST04",
+    {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 2,
+     "correct": 0.5,
+     "overall_accuracy": 0.25,
+     "recent_accuracy": 0.333,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-17",
+     "next_review": "2026-11-17",
+     "due": true
+    }
+   ],
+   [
+    "ST01",
+    {
+     "title": "One",
+     "weight": 3,
+     "attempts": 3,
+     "correct": 1.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-12",
+     "next_review": "2026-11-13",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "random 19",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-02",
+  "updated": "2026-11-02T12:34:56",
+  "expected": {
+   "updated": "2026-11-02T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 0,
+    "mastery_pct": 0.0,
+    "coverage_pct": 0.0,
+    "overall_accuracy": null
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    }
+   }
+  },
+  "due": []
+ },
+ {
+  "name": "random 20",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-16T21:49:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-05T04:31:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-08T15:10:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-10T22:39:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.5
+   },
+   {
+    "ts": "2026-11-01T02:39:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-11T17:10:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-15T07:22:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0
+   },
+   {
+    "ts": "2026-11-13T05:27:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.5
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-02",
+  "updated": "2026-11-02T12:34:56",
+  "expected": {
+   "updated": "2026-11-02T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 8,
+    "mastery_pct": 0.0,
+    "coverage_pct": 80.0,
+    "overall_accuracy": 0.75
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 1,
+     "correct": 1.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.75,
+     "level": "proficient",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-15",
+     "next_review": "2026-11-18",
+     "due": false
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 2,
+     "correct": 2.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.8,
+     "level": "proficient",
+     "repetitions_required": 1,
+     "last_attempt": "2026-11-11",
+     "next_review": "2026-11-14",
+     "due": false
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 4,
+     "correct": 3.0,
+     "overall_accuracy": 0.75,
+     "recent_accuracy": 0.7,
+     "level": "proficient",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-13",
+     "next_review": "2026-11-16",
+     "due": false
+    },
+    "X1": {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.2,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-16",
+     "next_review": "2026-11-16",
+     "due": false
+    }
+   }
+  },
+  "due": []
+ },
+ {
+  "name": "random 21",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-18T13:40:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.5,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-15T13:31:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.5
+   },
+   {
+    "ts": "2026-11-17T02:30:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-20T09:38:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-06T19:25:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.5,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-19T13:20:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-09T23:31:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.5,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-06T00:29:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.5
+   },
+   {
+    "ts": "2026-11-01T23:12:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0
+   },
+   {
+    "ts": "2026-11-13T03:55:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-02T12:24:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-09T07:00:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-16T14:11:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.5,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-14T07:12:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-11T22:51:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-09T15:36:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-03T02:25:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-12",
+  "updated": "2026-11-12T12:34:56",
+  "expected": {
+   "updated": "2026-11-12T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 17,
+    "mastery_pct": 0.0,
+    "coverage_pct": 100.0,
+    "overall_accuracy": 0.5
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 5,
+     "correct": 2.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.6,
+     "level": "developing",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-19",
+     "next_review": "2026-11-20",
+     "due": false
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 1,
+     "correct": 1.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.75,
+     "level": "proficient",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-01",
+     "next_review": "2026-11-04",
+     "due": true
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 7,
+     "correct": 3.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-18",
+     "next_review": "2026-11-19",
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 4,
+     "correct": 1.5,
+     "overall_accuracy": 0.375,
+     "recent_accuracy": 0.3,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-20",
+     "next_review": "2026-11-20",
+     "due": false
+    }
+   }
+  },
+  "due": [
+   [
+    "ST02",
+    {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 1,
+     "correct": 1.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.75,
+     "level": "proficient",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-01",
+     "next_review": "2026-11-04",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "random 22",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-18T06:33:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-01T05:41:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-08T02:24:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-15T22:37:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-20T20:10:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0
+   },
+   {
+    "ts": "2026-11-16T09:17:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-07T00:44:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-18T12:48:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-11T03:03:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-02T08:14:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0
+   },
+   {
+    "ts": "2026-11-17T09:53:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-06T10:50:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-17T12:51:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-09T18:40:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-10T07:29:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.5
+   },
+   {
+    "ts": "2026-11-01T03:13:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.5
+   },
+   {
+    "ts": "2026-11-14T20:39:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-01T05:01:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-03T00:52:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-17T06:55:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-20T18:17:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-01T10:23:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0
+   },
+   {
+    "ts": "2026-11-08T05:01:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.5,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-20T00:56:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-02T18:49:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0,
+    "difficulty": 1
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-16",
+  "updated": "2026-11-16T12:34:56",
+  "expected": {
+   "updated": "2026-11-16T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 25,
+    "mastery_pct": 0.0,
+    "coverage_pct": 100.0,
+    "overall_accuracy": 0.48
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 5,
+     "correct": 3.0,
+     "overall_accuracy": 0.6,
+     "recent_accuracy": 0.667,
+     "level": "developing",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-20",
+     "next_review": "2026-11-21",
+     "due": false
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 3,
+     "correct": 1.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-18",
+     "next_review": "2026-11-19",
+     "due": false
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 6,
+     "correct": 2.0,
+     "overall_accuracy": 0.333,
+     "recent_accuracy": 0.312,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-20",
+     "next_review": "2026-11-20",
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 8,
+     "correct": 3.5,
+     "overall_accuracy": 0.438,
+     "recent_accuracy": 0.433,
+     "level": "struggling",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-20",
+     "next_review": "2026-11-20",
+     "due": false
+    },
+    "X1": {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 3,
+     "correct": 2.0,
+     "overall_accuracy": 0.667,
+     "recent_accuracy": 0.778,
+     "level": "proficient",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-17",
+     "next_review": "2026-11-20",
+     "due": false
+    }
+   }
+  },
+  "due": []
+ },
+ {
+  "name": "random 23",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-11T18:59:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.5,
+    "difficulty": 2
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-03",
+  "updated": "2026-11-03T12:34:56",
+  "expected": {
+   "updated": "2026-11-03T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 1,
+    "mastery_pct": 0.0,
+    "coverage_pct": 25.0,
+    "overall_accuracy": 0.5
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 1,
+     "correct": 0.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-11",
+     "next_review": "2026-11-12",
+     "due": false
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    }
+   }
+  },
+  "due": []
+ },
+ {
+  "name": "random 24",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-13T12:47:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-09T16:20:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-07T21:09:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-15T06:39:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-17T19:28:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0
+   },
+   {
+    "ts": "2026-11-20T01:27:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 1.0,
+    "difficulty": 2
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-15",
+  "updated": "2026-11-15T12:34:56",
+  "expected": {
+   "updated": "2026-11-15T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 6,
+    "mastery_pct": 0.0,
+    "coverage_pct": 60.0,
+    "overall_accuracy": 1.0
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 3,
+     "correct": 3.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.9,
+     "level": "proficient",
+     "repetitions_required": 1,
+     "last_attempt": "2026-11-17",
+     "next_review": "2026-11-20",
+     "due": false
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 1.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.8,
+     "level": "proficient",
+     "repetitions_required": 1,
+     "last_attempt": "2026-11-13",
+     "next_review": "2026-11-16",
+     "due": false
+    },
+    "X1": {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 2,
+     "correct": 2.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.833,
+     "level": "proficient",
+     "repetitions_required": 1,
+     "last_attempt": "2026-11-20",
+     "next_review": "2026-11-23",
+     "due": false
+    }
+   }
+  },
+  "due": []
+ },
+ {
+  "name": "random 25",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-07T04:21:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-09T07:23:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.5
+   },
+   {
+    "ts": "2026-11-13T06:35:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-19T10:31:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 1.0,
+    "difficulty": 1
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-10",
+  "updated": "2026-11-10T12:34:56",
+  "expected": {
+   "updated": "2026-11-10T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 4,
+    "mastery_pct": 0.0,
+    "coverage_pct": 60.0,
+    "overall_accuracy": 0.375
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 1,
+     "correct": 0.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-09",
+     "next_review": "2026-11-10",
+     "due": true
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 2,
+     "correct": 1.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-19",
+     "next_review": "2026-11-20",
+     "due": false
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "X1": {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.25,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-13",
+     "next_review": "2026-11-13",
+     "due": false
+    }
+   }
+  },
+  "due": [
+   [
+    "ST01",
+    {
+     "title": "One",
+     "weight": 3,
+     "attempts": 1,
+     "correct": 0.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-09",
+     "next_review": "2026-11-10",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "random 26",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-02T20:00:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-12T15:36:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-16T19:22:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-12T16:52:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.5,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-09T23:03:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.5,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-08T07:39:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.5,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-12T04:04:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.5,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-17T17:40:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-02T07:09:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.5,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-20T12:09:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 1.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-04T03:57:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-06T03:20:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.5
+   },
+   {
+    "ts": "2026-11-07T16:45:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 1.0
+   },
+   {
+    "ts": "2026-11-18T00:59:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-20T00:22:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-11",
+  "updated": "2026-11-11T12:34:56",
+  "expected": {
+   "updated": "2026-11-11T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 15,
+    "mastery_pct": 0.0,
+    "coverage_pct": 100.0,
+    "overall_accuracy": 0.5
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 4,
+     "correct": 0.5,
+     "overall_accuracy": 0.125,
+     "recent_accuracy": 0.214,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-20",
+     "next_review": "2026-11-20",
+     "due": false
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 3,
+     "correct": 1.0,
+     "overall_accuracy": 0.333,
+     "recent_accuracy": 0.35,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-09",
+     "next_review": "2026-11-09",
+     "due": true
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 1,
+     "correct": 0.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-12",
+     "next_review": "2026-11-13",
+     "due": false
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 3,
+     "correct": 2.0,
+     "overall_accuracy": 0.667,
+     "recent_accuracy": 0.65,
+     "level": "developing",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-12",
+     "next_review": "2026-11-13",
+     "due": false
+    },
+    "X1": {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 4,
+     "correct": 3.5,
+     "overall_accuracy": 0.875,
+     "recent_accuracy": 0.778,
+     "level": "proficient",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-20",
+     "next_review": "2026-11-23",
+     "due": false
+    }
+   }
+  },
+  "due": [
+   [
+    "ST02",
+    {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 3,
+     "correct": 1.0,
+     "overall_accuracy": 0.333,
+     "recent_accuracy": 0.35,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-09",
+     "next_review": "2026-11-09",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "random 27",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-19T16:23:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-14T10:27:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-18T07:21:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 1.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-04T20:08:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-07T04:15:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-06T20:33:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-09T20:29:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-09T00:03:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-14T08:30:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-12T16:40:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.0
+   },
+   {
+    "ts": "2026-11-07T18:39:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-25",
+  "updated": "2026-11-25T12:34:56",
+  "expected": {
+   "updated": "2026-11-25T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 11,
+    "mastery_pct": 0.0,
+    "coverage_pct": 100.0,
+    "overall_accuracy": 0.227
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 2,
+     "correct": 1.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.667,
+     "level": "developing",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-18",
+     "next_review": "2026-11-19",
+     "due": true
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.2,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-09",
+     "next_review": "2026-11-09",
+     "due": true
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 4,
+     "correct": 1.0,
+     "overall_accuracy": 0.25,
+     "recent_accuracy": 0.3,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-19",
+     "next_review": "2026-11-19",
+     "due": true
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 2,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.2,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-14",
+     "next_review": "2026-11-14",
+     "due": true
+    },
+    "X1": {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 2,
+     "correct": 0.5,
+     "overall_accuracy": 0.25,
+     "recent_accuracy": 0.3,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-14",
+     "next_review": "2026-11-14",
+     "due": true
+    }
+   }
+  },
+  "due": [
+   [
+    "ST03",
+    {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 4,
+     "correct": 1.0,
+     "overall_accuracy": 0.25,
+     "recent_accuracy": 0.3,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-19",
+     "next_review": "2026-11-19",
+     "due": true
+    }
+   ],
+   [
+    "ST02",
+    {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.2,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-09",
+     "next_review": "2026-11-09",
+     "due": true
+    }
+   ],
+   [
+    "ST04",
+    {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 2,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.2,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-14",
+     "next_review": "2026-11-14",
+     "due": true
+    }
+   ],
+   [
+    "X1",
+    {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 2,
+     "correct": 0.5,
+     "overall_accuracy": 0.25,
+     "recent_accuracy": 0.3,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-14",
+     "next_review": "2026-11-14",
+     "due": true
+    }
+   ],
+   [
+    "ST01",
+    {
+     "title": "One",
+     "weight": 3,
+     "attempts": 2,
+     "correct": 1.0,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.667,
+     "level": "developing",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-18",
+     "next_review": "2026-11-19",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "random 28",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-04T23:37:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-13T22:54:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-03T19:59:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.5,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-08T22:59:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-20T00:03:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.5,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-04T21:41:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.0,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-16T10:17:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 0.5,
+    "difficulty": 2
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-09",
+  "updated": "2026-11-09T12:34:56",
+  "expected": {
+   "updated": "2026-11-09T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 7,
+    "mastery_pct": 0.0,
+    "coverage_pct": 80.0,
+    "overall_accuracy": 0.214
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 0,
+     "correct": 0,
+     "overall_accuracy": null,
+     "recent_accuracy": null,
+     "level": "not-started",
+     "repetitions_required": null,
+     "last_attempt": null,
+     "next_review": null,
+     "due": false
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.2,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-08",
+     "next_review": "2026-11-08",
+     "due": true
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.2,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-04",
+     "next_review": "2026-11-04",
+     "due": true
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.333,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-04",
+     "next_review": "2026-11-04",
+     "due": true
+    },
+    "X1": {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 4,
+     "correct": 1.5,
+     "overall_accuracy": 0.375,
+     "recent_accuracy": 0.45,
+     "level": "struggling",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-20",
+     "next_review": "2026-11-20",
+     "due": false
+    }
+   }
+  },
+  "due": [
+   [
+    "ST03",
+    {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.2,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-04",
+     "next_review": "2026-11-04",
+     "due": true
+    }
+   ],
+   [
+    "ST02",
+    {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.2,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-08",
+     "next_review": "2026-11-08",
+     "due": true
+    }
+   ],
+   [
+    "ST04",
+    {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.333,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-04",
+     "next_review": "2026-11-04",
+     "due": true
+    }
+   ]
+  ]
+ },
+ {
+  "name": "random 29",
+  "subtopics": [
+   {
+    "id": "ST01",
+    "title": "One",
+    "weight": 3
+   },
+   {
+    "id": "ST02",
+    "title": "Two",
+    "weight": 2
+   },
+   {
+    "id": "ST03",
+    "title": "Three",
+    "weight": 3
+   },
+   {
+    "id": "ST04",
+    "title": "Four"
+   }
+  ],
+  "answers": [
+   {
+    "ts": "2026-11-14T15:12:00",
+    "subtopic": "ST02",
+    "question_id": "ST02-Q",
+    "score": 0.0,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-11T06:21:00",
+    "subtopic": "ST01",
+    "question_id": "ST01-Q",
+    "score": 0.5,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-16T00:22:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 1.0
+   },
+   {
+    "ts": "2026-11-03T12:03:00",
+    "subtopic": "X1",
+    "question_id": "X1-Q",
+    "score": 1.0,
+    "difficulty": 2
+   },
+   {
+    "ts": "2026-11-16T03:08:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.5,
+    "difficulty": 3
+   },
+   {
+    "ts": "2026-11-04T10:06:00",
+    "subtopic": "ST03",
+    "question_id": "ST03-Q",
+    "score": 0.5,
+    "difficulty": 1
+   },
+   {
+    "ts": "2026-11-02T17:21:00",
+    "subtopic": "ST04",
+    "question_id": "ST04-Q",
+    "score": 0.0,
+    "difficulty": 1
+   }
+  ],
+  "lessons_completed": [
+   "L01"
+  ],
+  "today": "2026-11-26",
+  "updated": "2026-11-26T12:34:56",
+  "expected": {
+   "updated": "2026-11-26T12:34:56",
+   "lessons_completed": [
+    "L01"
+   ],
+   "summary": {
+    "answers": 7,
+    "mastery_pct": 0.0,
+    "coverage_pct": 100.0,
+    "overall_accuracy": 0.5
+   },
+   "subtopics": {
+    "ST01": {
+     "title": "One",
+     "weight": 3,
+     "attempts": 1,
+     "correct": 0.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-11",
+     "next_review": "2026-11-12",
+     "due": true
+    },
+    "ST02": {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.2,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-14",
+     "next_review": "2026-11-14",
+     "due": true
+    },
+    "ST03": {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 1,
+     "correct": 0.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-04",
+     "next_review": "2026-11-05",
+     "due": true
+    },
+    "ST04": {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 3,
+     "correct": 1.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.562,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-16",
+     "next_review": "2026-11-17",
+     "due": true
+    },
+    "X1": {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 1.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.75,
+     "level": "proficient",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-03",
+     "next_review": "2026-11-06",
+     "due": true
+    }
+   }
+  },
+  "due": [
+   [
+    "ST02",
+    {
+     "title": "Two",
+     "weight": 2,
+     "attempts": 1,
+     "correct": 0.0,
+     "overall_accuracy": 0.0,
+     "recent_accuracy": 0.2,
+     "level": "struggling",
+     "repetitions_required": 4,
+     "last_attempt": "2026-11-14",
+     "next_review": "2026-11-14",
+     "due": true
+    }
+   ],
+   [
+    "ST01",
+    {
+     "title": "One",
+     "weight": 3,
+     "attempts": 1,
+     "correct": 0.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-11",
+     "next_review": "2026-11-12",
+     "due": true
+    }
+   ],
+   [
+    "ST03",
+    {
+     "title": "Three",
+     "weight": 3,
+     "attempts": 1,
+     "correct": 0.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.5,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-04",
+     "next_review": "2026-11-05",
+     "due": true
+    }
+   ],
+   [
+    "ST04",
+    {
+     "title": "Four",
+     "weight": 1,
+     "attempts": 3,
+     "correct": 1.5,
+     "overall_accuracy": 0.5,
+     "recent_accuracy": 0.562,
+     "level": "developing",
+     "repetitions_required": 3,
+     "last_attempt": "2026-11-16",
+     "next_review": "2026-11-17",
+     "due": true
+    }
+   ],
+   [
+    "X1",
+    {
+     "title": "(not in subtopics.json)",
+     "weight": 1,
+     "attempts": 1,
+     "correct": 1.0,
+     "overall_accuracy": 1.0,
+     "recent_accuracy": 0.75,
+     "level": "proficient",
+     "repetitions_required": 2,
+     "last_attempt": "2026-11-03",
+     "next_review": "2026-11-06",
+     "due": true
+    }
+   ]
+  ]
+ }
+]

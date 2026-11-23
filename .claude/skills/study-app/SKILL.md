@@ -22,7 +22,7 @@ cannot drift. Metrics come from `tools/progress.py` (imported, not copied).
 ## 2. Package layout
 ```
 apps/studyapp/
-  __main__.py          # CLI entry: import | validate | serve | app | start | status | pending | grade | note | export
+  __main__.py          # CLI entry: import | validate | serve | app | start | status | pending | grade | note | export | publish | sync-drive
   hub.py               # `app` (study.cmd): one server for all courses, start page /, courses at /c/<slug>/
   launcher.py          # course discovery/status, remembered selection (topics/launcher.json); `start` = old console menu
   config.py            # topic → paths
@@ -32,6 +32,8 @@ apps/studyapp/
   sessions.py          # session builder (repetitions → lesson → assessment)
   grading.py           # auto-grading + pending queue
   progress_bridge.py   # record_answer(), mirror to student folder, calls tools/progress.py
+  events.py            # Drive sync protocol v1 (android-app skill §4): build/validate, read, merge/dedupe, grades
+  drive.py             # publish (course package), sync-drive (merge phone events), grade/note → teacher/*.jsonl
   server.py            # FastAPI app + static files
   static/index.html, app.js, app.css
   tests/
@@ -135,6 +137,28 @@ Two consecutive 0 scores on a subtopic → insert the remedial lesson chunk
 5. **Exam mode**: progress bar, no per-item feedback, Submit exam → results
    table by subtopic.
 6. **Progress**: history per subtopic, sessions list, tutor notes.
+7. **Line numbers** (`app.js` + `app.css`): source code shows line numbers everywhere —
+   lesson blocks tagged with a language (`language-text/output/console` excluded), the
+   reference solution and the student's code (`pre.out.src`) via CSS counters on the
+   per-line `.ln` spans, and every code editor via a `.gutter` whose rows `lineGutter()`
+   sizes to wrapped lines; the editor shows `Ln, Col`. Compiler/traceback references
+   (`main.cpp(12)`, `main.cpp:12:5`, `File "main.py", line 12`) become `a.lnref` links that
+   select that line in the editor (or flash it in the shown code). Numbers are never part
+   of `textContent`, so Try it / copy get the exact code.
+8. **Right-to-left content** (Hebrew/Arabic courses): `rtl()` in `app.js` gives every text
+   block (paragraphs, headings, lists, blockquotes, table cells, options) an explicit `dir`
+   from its first strong letter; answer inputs get `dir="auto"`. Code stays LTR. Hebrew
+   blockquotes (quoted Gemara/Rashi/Tosafot) use a book face. The UI chrome stays English.
+   Authoring rule for non-English courses: keep the importer's markers in English —
+   `## Check questions`, `## Questions`, `## Answer Key`, `- key:` names, mcq letters
+   `A) … D)`, the schedule table header and day types, `True`/`False` keys.
+9. **Read aloud** (`readAloud()` in `app.js`): every card with `.content` gets
+   🔊 Listen / ⏸ Pause / ■ Stop + speed (0.75–1.5×, remembered). It reads headings,
+   paragraphs, list items, table cells and answer options — never `pre`/code, editors or
+   Run output; `[S###]` citations are dropped. Each sentence-sized piece gets a voice for
+   its language (Hebrew → he-IL, preferring "Online (Natural)" voices; else English). If no
+   voice exists for a language it shows a one-time hint (use Edge online voices or add a
+   Windows speech voice). Speech stops on navigation. Uses the browser's speechSynthesis.
 
 ## 9. CLI for topic-teacher
 ```bash
@@ -145,7 +169,30 @@ python -m apps.studyapp pending --topic <slug>                      # open answe
 python -m apps.studyapp grade   --topic <slug> <answer_id> --score 0.5 --feedback "..."
 python -m apps.studyapp note    --topic <slug> --student <name> [--subtopic ST04] --file note.md   # re-teach note shown in browser
 python -m apps.studyapp export  --topic <slug> --student <name>    # re-mirror DB → student folder
+python -m apps.studyapp publish    --topic <slug> --drive <StudySuite folder>    # course package for the phones
+python -m apps.studyapp sync-drive --drive <StudySuite folder> [--topic <slug>]  # merge the phones' event files
 ```
+**Drive sharing** (android-app skill §3, §4, §8; `drive.py`, `events.py`). `<StudySuite folder>` is a plain
+local folder (with Google Drive for desktop: the mirrored Drive folder; no Google API code on the PC).
+- `publish`: backup of the suite DB with every student table emptied (students, sessions, session_items,
+  exam_attempts, answers, tutor_notes, hint_requests + any table with an FK to them), journal_mode=DELETE,
+  VACUUM → `courses/<slug>/study.db`; `manifest.json` `{slug, title, version, plan_hash, published_at, sha256,
+  schema_version}`; `courses/index.json` `[{slug, title, version}]`. Atomic writes (temp + rename). `version`
+  increments only when the content fingerprint (schema + content rows, ignoring import timestamps) or title
+  changed; otherwise nothing is rewritten. Title = teaching_plan heading (`launcher.plan_title`).
+- `sync-drive`: for every published course with a local suite: reads `students/*/<slug>/events-*.jsonl`
+  (truncated last line tolerated, invalid lines skipped and counted), dedupes by id, orders by (ts, device, seq),
+  applies `teacher/<slug>/grades.jsonl`, then creates missing students (name from `students/<s>/profile.json`,
+  start_date = first event day), inserts sessions (stored `finished` so the desktop never resumes a phone
+  session; a clashing number gets MAX+1), answers (`answers.event_id` UNIQUE, migration 004), hints, exam
+  attempts (answers of the exam linked), marks `lesson_done` lessons, then `mirror()` → answers.jsonl
+  (`source: "drive"`, `event_id`) + progress. Idempotent: a re-run adds nothing. Remembers the folder in
+  `suite/drive.json`.
+- After a sync, `grade` of a phone answer appends a `grade` event `{answer_event_id, score, feedback}` to
+  `teacher/<slug>/grades.jsonl`; `note` appends a `note` event `{note_id, subtopic, body_md}` to
+  `teacher/<slug>/notes.jsonl` when the student has a Drive folder. The PC never writes into `students/`.
+- Limitation: a teacher re-grade of an answer that was already scored is stored in the DB but, as for desktop
+  answers, not re-appended to the append-only answers.jsonl.
 
 ## 9a. The Study App for students (`hub.py`, `study.cmd`)
 `study.cmd` (project root) finds Python, installs requirements once, then runs
@@ -187,3 +234,8 @@ only names and course slugs — progress always comes from each course's DB.
   (skipped when no toolchain).
 - Launcher: course discovery (imported and plan-only), status line, remembered selection,
   import + enroll on first start, Enter continues the last course, running server reused.
+- Drive (`test_drive.py`, phone simulator `tests/drive_sim.py`): publish (student tables empty, manifest,
+  sha256, version bump only on content change, damaged package republished), event validation,
+  merge/dedupe (two devices, duplicate lines, truncated/invalid lines), sync-drive idempotent (twice → same
+  counts and files), progress after sync == `tools/progress.py update` on the mirrored answers.jsonl, grade
+  round-trip (PC grade → grades.jsonl → merged score; grade from Drive applied by sync), note event written.

@@ -1,0 +1,33 @@
+{
+  "name": "studyapp-android",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Study App for Android (Capacitor): the desktop web UI with an on-device API, SQLite storage and offline sessions",
+  "type": "module",
+  "scripts": {
+    "build": "vite build && node scripts/build-web.mjs",
+    "build:dev": "vite build && node scripts/build-web.mjs --bundle",
+    "android:sync": "cap sync android",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "golden": "cd ../.. && python apps/studyapp-android/tests/make_golden.py && python apps/studyapp-android/tests/make_api_golden.py"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.2",
+    "@types/node": "26.6.6",
+    "typescript": "7.0.2",
+    "vite": "8.3.8",
+    "vitest": "5.1.1"
+  },
+  "dependencies": {
+    "@capacitor-community/sqlite": "8.1.1",
+    "@capacitor-community/text-to-speech": "8.0.2",
+    "@capacitor/android": "8.6.2",
+    "@capacitor/core": "8.6.2",
+    "@capacitor/filesystem": "8.1.5",
+    "@capacitor/share": "8.0.3",
+    "fflate": "0.8.3",
+    "marked": "18.2.1"
+  }
+}

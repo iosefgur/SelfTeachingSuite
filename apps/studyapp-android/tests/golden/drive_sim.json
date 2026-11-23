@@ -1,0 +1,604 @@
+{
+ "student": "ann-lee",
+ "course": "demo",
+ "today": "2026-11-22",
+ "updated": "2026-11-22T12:00:00",
+ "teacher": {
+  "events": [
+   {
+    "v": 1,
+    "id": "8b9ae20a-f94e-4a66-8251-b357e4ef0c5f",
+    "ts": "2026-11-21T08:00:00Z",
+    "device": "teacher",
+    "seq": 1,
+    "type": "grade",
+    "course": "demo",
+    "student": "ann-lee",
+    "session": "aa4c0a26-e78f-4644-ab17-756c40fa9225",
+    "data": {
+     "answer_event_id": "58256347-893d-4516-8710-cdce9af2e363",
+     "score": 0.5,
+     "feedback": "graded 0.5"
+    }
+   },
+   {
+    "v": 1,
+    "id": "ee260e0b-1a89-4c0e-8165-729a2ce830e8",
+    "ts": "2026-11-21T09:00:00Z",
+    "device": "teacher",
+    "seq": 2,
+    "type": "grade",
+    "course": "demo",
+    "student": "ann-lee",
+    "session": "aa4c0a26-e78f-4644-ab17-756c40fa9225",
+    "data": {
+     "answer_event_id": "58256347-893d-4516-8710-cdce9af2e363",
+     "score": 1.0,
+     "feedback": "graded 1.0"
+    }
+   },
+   {
+    "v": 1,
+    "id": "10b62112-596b-497e-bb19-bf8f41ff1b4b",
+    "ts": "2026-11-21T09:30:00Z",
+    "device": "teacher",
+    "seq": 3,
+    "type": "note",
+    "course": "demo",
+    "student": "ann-lee",
+    "session": null,
+    "data": {
+     "note_id": 1,
+     "subtopic": "ST02",
+     "body_md": "Count edge ends."
+    }
+   }
+  ],
+  "invalid": [],
+  "truncated": 0
+ },
+ "log": {
+  "events": [
+   {
+    "v": 1,
+    "id": "fbe88df5-e932-4d62-92e7-6646375255e6",
+    "ts": "2026-11-20T08:00:30Z",
+    "device": "phone-a",
+    "seq": 1,
+    "type": "session_start",
+    "course": "demo",
+    "student": "ann-lee",
+    "session": "3f991de2-720f-49e5-a2b4-a3fbbd224cc8",
+    "data": {
+     "number": 1,
+     "plan_day": 1
+    }
+   },
+   {
+    "v": 1,
+    "id": "e99aec0a-9f16-4cbc-8500-f931145ffdd3",
+    "ts": "2026-11-20T08:01:00Z",
+    "device": "tablet-b",
+    "seq": 1,
+    "type": "session_start",
+    "course": "demo",
+    "student": "ann-lee",
+    "session": "aa4c0a26-e78f-4644-ab17-756c40fa9225",
+    "data": {
+     "number": 1,
+     "plan_day": 1
+    }
+   },
+   {
+    "v": 1,
+    "id": "1da64249-67a1-4ec9-ba56-6cdf5eda60aa",
+    "ts": "2026-11-20T08:01:30Z",
+    "device": "phone-a",
+    "seq": 2,
+    "type": "answer",
+    "course": "demo",
+    "student": "ann-lee",
+    "session": "3f991de2-720f-49e5-a2b4-a3fbbd224cc8",
+    "data": {
+     "subtopic": "ST01",
+     "question_id": "L01-Q1",
+     "type": "mcq",
+     "difficulty": 1,
+     "score": 1.0,
+     "answer": "A",
+     "feedback": "Correct.",
+     "source": "android",
+     "lesson": "L01",
+     "hint_used": false
+    }
+   },
+   {
+    "v": 1,
+    "id": "5ee2e501-7ab1-4dcd-8138-71d4f95bfaa4",
+    "ts": "2026-11-20T08:02:00Z",
+    "device": "tablet-b",
+    "seq": 2,
+    "type": "answer",
+    "course": "demo",
+    "student": "ann-lee",
+    "session": "aa4c0a26-e78f-4644-ab17-756c40fa9225",
+    "data": {
+     "subtopic": "ST01",
+     "question_id": "L01-Q2",
+     "type": "short",
+     "difficulty": 1,
+     "score": 0.0,
+     "answer": "dunno",
+     "feedback": "Not quite.",
+     "source": "android",
+     "lesson": "L01",
+     "hint_used": false
+    }
+   },
+   {
+    "v": 1,
+    "id": "ee28429b-6337-4174-98c4-ce53d76e8d5f",
+    "ts": "2026-11-20T08:02:30Z",
+    "device": "phone-a",
+    "seq": 3,
+    "type": "hint",
+    "course": "demo",
+    "student": "ann-lee",
+    "session": "3f991de2-720f-49e5-a2b4-a3fbbd224cc8",
+    "data": {
+     "question_id": "L01-Q3"
+    }
+   },
+   {
+    "v": 1,
+    "id": "fbfc3169-9c55-4bc4-a31b-f72609cc1612",
+    "ts": "2026-11-20T08:03:00Z",
+    "device": "phone-a",
+    "seq": 4,
+    "type": "answer",
+    "course": "demo",
+    "student": "ann-lee",
+    "session": "3f991de2-720f-49e5-a2b4-a3fbbd224cc8",
+    "data": {
+     "subtopic": "ST02",
+     "question_id": "L01-Q3",
+     "type": "short",
+     "difficulty": 2,
+     "score": 0.5,
+     "answer": "edges",
+     "feedback": "Not quite.",
+     "source": "android",
+     "lesson": "L01",
+     "hint_used": true
+    }
+   },
+   {
+    "v": 1,
+    "id": "58256347-893d-4516-8710-cdce9af2e363",
+    "ts": "2026-11-20T08:03:30Z",
+    "device": "tablet-b",
+    "seq": 3,
+    "type": "answer",
+    "course": "demo",
+    "student": "ann-lee",
+    "session": "aa4c0a26-e78f-4644-ab17-756c40fa9225",
+    "data": {
+     "subtopic": "ST02",
+     "question_id": "L01-Q4",
+     "type": "explain",
+     "difficulty": 2,
+     "score": 1.0,
+     "answer": "Because the sum of degrees counts each edge twice.",
+     "feedback": "graded 1.0",
+     "source": "android",
+     "lesson": "L01",
+     "hint_used": false
+    },
+    "_grade": "ee260e0b-1a89-4c0e-8165-729a2ce830e8"
+   },
+   {
+    "v": 1,
+    "id": "8d149489-8b6b-4f94-b429-92d2ea04482e",
+    "ts": "2026-11-20T08:04:00Z",
+    "device": "phone-a",
+    "seq": 5,
+    "type": "run",
+    "course": "demo",
+    "student": "ann-lee",
+    "session": "3f991de2-720f-49e5-a2b4-a3fbbd224cc8",
+    "data": {
+     "question_id": "L01-Q1",
+     "status": "ok",
+     "matches_expected": true
+    }
+   },
+   {
+    "v": 1,
+    "id": "1c4faa13-53b7-4c77-b6d2-5562d472474a",
+    "ts": "2026-11-20T08:04:30Z",
+    "device": "phone-a",
+    "seq": 6,
+    "type": "lesson_done",
+    "course": "demo",
+    "student": "ann-lee",
+    "session": "3f991de2-720f-49e5-a2b4-a3fbbd224cc8",
+    "data": {
+     "lesson": "L01"
+    }
+   },
+   {
+    "v": 1,
+    "id": "971304f2-db3d-4961-8576-92fab29b1c58",
+    "ts": "2026-11-20T08:05:00Z",
+    "device": "phone-a",
+    "seq": 7,
+    "type": "answer",
+    "course": "demo",
+    "student": "ann-lee",
+    "session": "3f991de2-720f-49e5-a2b4-a3fbbd224cc8",
+    "data": {
+     "subtopic": "ST01",
+     "question_id": "Q-L01-1",
+     "type": "true-false",
+     "difficulty": 1,
+     "score": 1.0,
+     "answer": "A",
+     "feedback": "Correct.",
+     "source": "android",
+     "lesson": "L01",
+     "hint_used": false,
+     "exam_id": "Q-L01"
+    }
+   },
+   {
+    "v": 1,
+    "id": "d70dfab7-a56e-4f8d-8af4-4aee1c0fb19e",
+    "ts": "2026-11-20T08:05:30Z",
+    "device": "phone-a",
+    "seq": 8,
+    "type": "answer",
+    "course": "demo",
+    "student": "ann-lee",
+    "session": "3f991de2-720f-49e5-a2b4-a3fbbd224cc8",
+    "data": {
+     "subtopic": "ST01",
+     "question_id": "Q-L01-2",
+     "type": "mcq",
+     "difficulty": 1,
+     "score": 1.0,
+     "answer": "A",
+     "feedback": "Correct.",
+     "source": "android",
+     "lesson": "L01",
+     "hint_used": false,
+     "exam_id": "Q-L01"
+    }
+   },
+   {
+    "v": 1,
+    "id": "54117e04-4e39-415c-9f4b-afa76c2b3283",
+    "ts": "2026-11-20T08:06:00Z",
+    "device": "phone-a",
+    "seq": 9,
+    "type": "answer",
+    "course": "demo",
+    "student": "ann-lee",
+    "session": "3f991de2-720f-49e5-a2b4-a3fbbd224cc8",
+    "data": {
+     "subtopic": "ST02",
+     "question_id": "Q-L01-3",
+     "type": "short",
+     "difficulty": 1,
+     "score": 0.0,
+     "answer": "A",
+     "feedback": "Not quite.",
+     "source": "android",
+     "lesson": "L01",
+     "hint_used": false,
+     "exam_id": "Q-L01"
+    }
+   },
+   {
+    "v": 1,
+    "id": "083c80a8-b300-4749-bad8-c230006115f2",
+    "ts": "2026-11-20T08:06:30Z",
+    "device": "phone-a",
+    "seq": 10,
+    "type": "exam_submit",
+    "course": "demo",
+    "student": "ann-lee",
+    "session": "3f991de2-720f-49e5-a2b4-a3fbbd224cc8",
+    "data": {
+     "exam_id": "Q-L01",
+     "answers": [
+      "Q-L01-1",
+      "Q-L01-2",
+      "Q-L01-3"
+     ],
+     "score": 0.6666666666666666
+    }
+   },
+   {
+    "v": 1,
+    "id": "2d2b82e7-bba6-4421-93b7-187e1e027df0",
+    "ts": "2026-11-20T08:07:00Z",
+    "device": "phone-a",
+    "seq": 11,
+    "type": "session_finish",
+    "course": "demo",
+    "student": "ann-lee",
+    "session": "3f991de2-720f-49e5-a2b4-a3fbbd224cc8",
+    "data": {
+     "summary": {}
+    }
+   },
+   {
+    "v": 1,
+    "id": "c5d6505c-151d-4845-add5-c39e5a012734",
+    "ts": "2026-11-20T08:07:30Z",
+    "device": "tablet-b",
+    "seq": 4,
+    "type": "session_finish",
+    "course": "demo",
+    "student": "ann-lee",
+    "session": "aa4c0a26-e78f-4644-ab17-756c40fa9225",
+    "data": {
+     "summary": {}
+    }
+   }
+  ],
+  "files": 2,
+  "duplicates": 1,
+  "invalid": [
+   "events-tablet-b.jsonl:3: not valid JSON"
+  ],
+  "truncated": 1,
+  "foreign": 0
+ },
+ "sync_counts": {
+  "students": 1,
+  "students_new": 1,
+  "files": 2,
+  "events": 15,
+  "duplicates": 1,
+  "invalid_lines": 1,
+  "truncated_lines": 1,
+  "foreign_events": 0,
+  "sessions_new": 2,
+  "answers_new": 7,
+  "grades_applied": 1,
+  "hints_new": 1,
+  "lessons_new": 1,
+  "exams_new": 1,
+  "runs": 1,
+  "unknown_questions": 0,
+  "answers": 7,
+  "pending": 0
+ },
+ "desktop_mirror": [
+  {
+   "ts": "2026-11-20T08:01:30Z",
+   "session": 1,
+   "lesson": "L01",
+   "subtopic": "ST01",
+   "question_id": "L01-Q1",
+   "type": "mcq",
+   "difficulty": 1,
+   "score": 1.0,
+   "answer": "A",
+   "feedback": "Correct.",
+   "source": "drive",
+   "answer_id": 1,
+   "event_id": "1da64249-67a1-4ec9-ba56-6cdf5eda60aa"
+  },
+  {
+   "ts": "2026-11-20T08:02:00Z",
+   "session": 2,
+   "lesson": "L01",
+   "subtopic": "ST01",
+   "question_id": "L01-Q2",
+   "type": "short",
+   "difficulty": 1,
+   "score": 0.0,
+   "answer": "dunno",
+   "feedback": "Not quite.",
+   "source": "drive",
+   "answer_id": 2,
+   "event_id": "5ee2e501-7ab1-4dcd-8138-71d4f95bfaa4"
+  },
+  {
+   "ts": "2026-11-20T08:03:00Z",
+   "session": 1,
+   "lesson": "L01",
+   "subtopic": "ST02",
+   "question_id": "L01-Q3",
+   "type": "short",
+   "difficulty": 2,
+   "score": 0.5,
+   "answer": "edges",
+   "feedback": "Not quite.",
+   "source": "drive",
+   "answer_id": 3,
+   "event_id": "fbfc3169-9c55-4bc4-a31b-f72609cc1612"
+  },
+  {
+   "ts": "2026-11-20T08:03:30Z",
+   "session": 2,
+   "lesson": "L01",
+   "subtopic": "ST02",
+   "question_id": "L01-Q4",
+   "type": "explain",
+   "difficulty": 2,
+   "score": 1.0,
+   "answer": "Because the sum of degrees counts each edge twice.",
+   "feedback": "graded 1.0",
+   "source": "drive",
+   "answer_id": 4,
+   "event_id": "58256347-893d-4516-8710-cdce9af2e363"
+  },
+  {
+   "ts": "2026-11-20T08:05:00Z",
+   "session": 1,
+   "lesson": "L01",
+   "subtopic": "ST01",
+   "question_id": "Q-L01-1",
+   "type": "true-false",
+   "difficulty": 1,
+   "score": 1.0,
+   "answer": "A",
+   "feedback": "Correct.",
+   "source": "drive",
+   "answer_id": 5,
+   "event_id": "971304f2-db3d-4961-8576-92fab29b1c58"
+  },
+  {
+   "ts": "2026-11-20T08:05:30Z",
+   "session": 1,
+   "lesson": "L01",
+   "subtopic": "ST01",
+   "question_id": "Q-L01-2",
+   "type": "mcq",
+   "difficulty": 2,
+   "score": 1.0,
+   "answer": "A",
+   "feedback": "Correct.",
+   "source": "drive",
+   "answer_id": 6,
+   "event_id": "d70dfab7-a56e-4f8d-8af4-4aee1c0fb19e"
+  },
+  {
+   "ts": "2026-11-20T08:06:00Z",
+   "session": 1,
+   "lesson": "L01",
+   "subtopic": "ST02",
+   "question_id": "Q-L01-3",
+   "type": "short",
+   "difficulty": 1,
+   "score": 0.0,
+   "answer": "A",
+   "feedback": "Not quite.",
+   "source": "drive",
+   "answer_id": 7,
+   "event_id": "54117e04-4e39-415c-9f4b-afa76c2b3283"
+  }
+ ],
+ "desktop_progress": {
+  "updated": "2026-11-22T12:00:00",
+  "lessons_completed": [
+   "L01"
+  ],
+  "summary": {
+   "answers": 7,
+   "mastery_pct": 0.0,
+   "coverage_pct": 50.0,
+   "overall_accuracy": 0.643
+  },
+  "subtopics": {
+   "ST01": {
+    "title": "Graphs: vertices and edges",
+    "weight": 3,
+    "attempts": 4,
+    "correct": 3.0,
+    "overall_accuracy": 0.75,
+    "recent_accuracy": 0.714,
+    "level": "proficient",
+    "repetitions_required": 2,
+    "last_attempt": "2026-11-20",
+    "next_review": "2026-11-23",
+    "due": false
+   },
+   "ST02": {
+    "title": "Degree and the handshake lemma",
+    "weight": 2,
+    "attempts": 3,
+    "correct": 1.5,
+    "overall_accuracy": 0.5,
+    "recent_accuracy": 0.571,
+    "level": "developing",
+    "repetitions_required": 3,
+    "last_attempt": "2026-11-20",
+    "next_review": "2026-11-21",
+    "due": true
+   },
+   "ST03": {
+    "title": "Paths, cycles and connectivity",
+    "weight": 3,
+    "attempts": 0,
+    "correct": 0,
+    "overall_accuracy": null,
+    "recent_accuracy": null,
+    "level": "not-started",
+    "repetitions_required": null,
+    "last_attempt": null,
+    "next_review": null,
+    "due": false
+   },
+   "ST04": {
+    "title": "Trees",
+    "weight": 2,
+    "attempts": 0,
+    "correct": 0,
+    "overall_accuracy": null,
+    "recent_accuracy": null,
+    "level": "not-started",
+    "repetitions_required": null,
+    "last_attempt": null,
+    "next_review": null,
+    "due": false
+   }
+  }
+ },
+ "plan_subtopics": [
+  {
+   "id": "ST01",
+   "title": "Graphs: vertices and edges",
+   "prerequisites": [],
+   "weight": 3,
+   "minutes": 15,
+   "sources": [],
+   "lessons": [
+    "L01"
+   ]
+  },
+  {
+   "id": "ST02",
+   "title": "Degree and the handshake lemma",
+   "prerequisites": [
+    "ST01"
+   ],
+   "weight": 2,
+   "minutes": 15,
+   "sources": [],
+   "lessons": [
+    "L01",
+    "L01R"
+   ]
+  },
+  {
+   "id": "ST03",
+   "title": "Paths, cycles and connectivity",
+   "prerequisites": [
+    "ST01"
+   ],
+   "weight": 3,
+   "minutes": 15,
+   "sources": [],
+   "lessons": [
+    "L02"
+   ]
+  },
+  {
+   "id": "ST04",
+   "title": "Trees",
+   "prerequisites": [
+    "ST03"
+   ],
+   "weight": 2,
+   "minutes": 15,
+   "sources": [],
+   "lessons": [
+    "L02"
+   ]
+  }
+ ]
+}
