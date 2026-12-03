@@ -14,7 +14,7 @@ from pydantic import BaseModel
 from . import progress_bridge as pb
 from . import runner
 from . import sessions as ss
-from .config import Topic
+from .config import Topic, library_root
 from .db import connect, now
 from .importer import plan_hash
 from .render import md_to_html
@@ -327,6 +327,15 @@ def create_app(topic: Topic, run_enabled: bool = True, allowed_hosts: set[str] |
             if q and q["expected"] and not q["exam_id"] and result["status"] in ("ok", "runtime_error"):
                 result["matches_expected"] = runner.outputs_match(result["stdout"], q["expected"])
         return result
+
+    # ------------------------------------------------------------ library PDFs (source citations)
+    @app.get("/library/{path:path}", include_in_schema=False)
+    def library_file(path: str):
+        root = library_root().resolve()
+        f = (root / path).resolve()
+        if not f.is_relative_to(root) or f.suffix.lower() != ".pdf" or not f.is_file():
+            raise HTTPException(404, "not a library PDF")
+        return FileResponse(f, media_type="application/pdf", headers={"Content-Disposition": "inline"})
 
     # ------------------------------------------------------------ UI
     app.mount("/static", StaticFiles(directory=STATIC), name="static")

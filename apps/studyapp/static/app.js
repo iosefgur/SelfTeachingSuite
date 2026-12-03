@@ -653,6 +653,51 @@ document.addEventListener("click", e => {
   if (row) { row.closest("details")?.setAttribute("open", ""); row.scrollIntoView({ block: "center", behavior: "smooth" }); flash(row); }
 });
 
+// Lesson links made at import (apps/studyapp/citations.py):
+//  [S021]                → a.cite: a small panel with the source's title and every place to open it
+//  ▶ Check: see L01-Q2   → a.checklink: the question is asked right after this part, so continue to it
+(function lessonLinks() {
+  const onPhone = !!window.STUDYAPP_TRANSPORT;      // library PDFs live on the PC only
+  let pop = null;
+  const close = () => { if (pop) { pop.remove(); pop = null; } };
+
+  function show(a) {
+    close();
+    let links = [];
+    try { links = JSON.parse(a.dataset.links || "[]"); } catch { /* keep none */ }
+    pop = document.createElement("div");
+    pop.className = "srcpop";
+    pop.setAttribute("role", "dialog");
+    pop.setAttribute("aria-label", `Source ${a.dataset.src}`);
+    pop.innerHTML = `<div class="row"><strong>Source ${esc(a.dataset.src)}</strong>
+        <button type="button" class="btn ghost small" data-close aria-label="Close">✕</button></div>
+      <p>${esc(a.dataset.title || "")}</p>
+      <ul>${links.map(l => l.library && onPhone
+        ? `<li class="muted">${esc(l.label)} (in the library folder on the PC)</li>`
+        : `<li><a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a></li>`).join("") || "<li class=\"muted\">No location recorded</li>"}</ul>
+      ${a.dataset.accessed ? `<p class="small muted">Checked ${esc(a.dataset.accessed)}</p>` : ""}`;
+    document.body.appendChild(pop);
+    const r = a.getBoundingClientRect();
+    const top = r.bottom + 6 + pop.offsetHeight > innerHeight ? Math.max(8, r.top - 6 - pop.offsetHeight) : r.bottom + 6;
+    pop.style.top = `${top}px`;
+    pop.style.left = `${Math.max(8, Math.min(r.left, innerWidth - pop.offsetWidth - 8))}px`;
+    pop.querySelector("[data-close]").addEventListener("click", close);
+    pop.querySelector("a")?.focus();
+  }
+
+  document.addEventListener("click", e => {
+    const t = e.target.closest ? e.target : e.target.parentElement;
+    const chk = t && t.closest("a.checklink");
+    if (chk) { e.preventDefault(); document.getElementById("cont")?.click(); return; }
+    const cite = t && t.closest("a.cite");
+    if (cite) { e.preventDefault(); show(cite); return; }
+    if (pop && !(t && t.closest(".srcpop"))) close();
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  window.addEventListener("hashchange", close);
+  window.addEventListener("resize", close);
+})();
+
 function runResultHtml(r, title = "") {
   const status = {
     ok: ["ok", "Ran successfully"], compile_error: ["bad", "Compile error"],

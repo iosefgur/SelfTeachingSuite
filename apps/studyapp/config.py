@@ -16,6 +16,11 @@ def topics_root() -> Path:
     return Path(os.environ.get("STUDYAPP_TOPICS_ROOT", PROJECT_ROOT / "topics"))
 
 
+def library_root() -> Path:
+    """User-supplied books (library/), opened from source citations; read-only."""
+    return Path(os.environ.get("STUDYAPP_LIBRARY", PROJECT_ROOT / "library"))
+
+
 def slugify(name: str) -> str:
     s = re.sub(r"[^\w\s-]", "", name.strip().lower(), flags=re.UNICODE)
     s = re.sub(r"[\s_]+", "-", s).strip("-")

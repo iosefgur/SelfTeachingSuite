@@ -12,6 +12,7 @@ import textwrap
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .citations import link_checks, link_citations, load_sources
 from .config import Topic
 from .db import connect, now
 from .render import md_to_html
@@ -241,8 +242,8 @@ def split_long(md: str) -> list[str]:
 
 # ---------------------------------------------------------------- lessons / exams / plan
 
-def parse_lesson(path: Path, res: ImportResult, subtopic_ids: set[str]):
-    text = path.read_text(encoding="utf-8")
+def parse_lesson(path: Path, res: ImportResult, subtopic_ids: set[str], sources: dict | None = None):
+    text = link_citations(path.read_text(encoding="utf-8"), sources or {})
     fm, body, start = split_front_matter(text)
     lid = fm.get("id") or path.stem.split("-")[0]
     title = fm.get("title") or lid
@@ -284,6 +285,8 @@ def parse_lesson(path: Path, res: ImportResult, subtopic_ids: set[str]):
         idx = next((i for i, (_, m) in enumerate(chunk_mds) if re.search(rf"\b{re.escape(q['id'])}\b", m)), None)
         if chunks:
             chunks[idx if idx is not None else len(chunks) - 1]["questions"].append(q["id"])
+    for ch in chunks:      # "▶ Check: L03-Q1" → a link to the question asked right after this chunk
+        ch["html"] = link_checks(ch["html"], ch["questions"])
     lesson = {
         "id": lid, "title": title, "subtopics": json.dumps(subs), "body_md": body,
         "chunks": json.dumps(chunks, ensure_ascii=False), "summary_html": md_to_html(summary_md),
@@ -302,8 +305,8 @@ def exam_kind(eid: str) -> str:
     return "review"
 
 
-def parse_exam(path: Path, res: ImportResult, subtopic_ids: set[str]):
-    text = path.read_text(encoding="utf-8")
+def parse_exam(path: Path, res: ImportResult, subtopic_ids: set[str], sources: dict | None = None):
+    text = link_citations(path.read_text(encoding="utf-8"), sources or {})
     fm, body, start = split_front_matter(text)
     eid = fm.get("id") or path.stem
     kind = exam_kind(eid)
@@ -418,17 +421,18 @@ def parse_plan(topic: Topic, res: ImportResult, only: set[str] | None = None) ->
     subtopic_ids = {s["id"] for s in subtopics}
     res.plan_hash = plan_hash(plan)
     wanted = (lambda p: p.name in only) if only else (lambda p: True)
+    sources = load_sources(topic.collection / "sources")     # [S###] citations become links
 
     lessons, questions, exams = [], [], []
     for p in sorted((plan / "lessons").glob("*.md")):
         if wanted(p):
-            lesson, qs = parse_lesson(p, res, subtopic_ids)
+            lesson, qs = parse_lesson(p, res, subtopic_ids, sources)
             lesson["_file"] = p.name
             lessons.append(lesson)
             questions += qs
     for p in sorted((plan / "exams").glob("*.md")):
         if wanted(p):
-            exam, qs = parse_exam(p, res, subtopic_ids)
+            exam, qs = parse_exam(p, res, subtopic_ids, sources)
             exams.append(exam)
             questions += qs
 
