@@ -14,7 +14,7 @@
   215 q), `bava-kamma` (Hebrew, 65 q), `demo-graph-basics`. No real students yet.
 - **Android app** (`apps/studyapp-android`, 95 vitest passing): Capacitor shell, golden
   parity with Python, debug APK verified offline on the emulator (phase B).
-- **`claude-code-advanced` course (imported 2026-12-03, not committed)** — from
+- **`claude-code-advanced` course (imported 2026-12-03; committed on branch `claude-code-course`)** — from
   `library/ClaudeCode/claude_course.md`. User decisions (2026-12-03): 7 modules + ch. 34
   capstone, 21 days × 75 min, ~217 questions; labs graded as pasted **evidence questions**
   done in disposable worktrees `..\sts-lab-<n>` (never the main checkout); hooks/parsers as
@@ -46,8 +46,10 @@
 - Only MSVC available; no Run on the phone; answer keys ship in phone packages.
 
 ## Next steps
-1. Commit the `claude-code-advanced` course; dry-run Lab 1 yourself to check the lab steps.
-2. Spot-check exam answer keys that rest on interpretations (Q-L03-2 load rule; abridged
+1. Merge branch `claude-code-course` (commits aaab7ea, 781467c) into `main`, or keep it
+   for review; restart `study.cmd` (the running hub predates the link change).
+2. Check the source panel in the browser; dry-run Lab 1 to verify the lab steps.
+3. Spot-check answer keys resting on interpretations (Q-L03-2 load rule; abridged
    `permission_denials` / `usage` fields in F-Q29 and W3-Q3).
-3. Re-run the phase C round trip; release build (icon, keystore); decide on Pyodide.
-4. Remaining courses: Python (14 d), Git (7 d), CMake (10 d).
+4. Re-run the phase C round trip; release build (icon, keystore); decide on Pyodide.
+5. Remaining courses: Python (14 d), Git (7 d), CMake (10 d).
