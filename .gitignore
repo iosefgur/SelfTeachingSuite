@@ -22,3 +22,11 @@ topics/launcher.json
 
 # Courses kept on this machine only (not published)
 topics/bava-kamma_collection/
+
+# Per-machine Drive sync state: the StudySuite folder chosen by sync-phone.cmd and each course's last sync
+topics/drive-folder.txt
+topics/*/suite/drive.json
+
+# Per-machine Drive sync state: the StudySuite folder chosen by sync-phone.cmd and each course's last sync
+topics/drive-folder.txt
+topics/*/suite/drive.json
