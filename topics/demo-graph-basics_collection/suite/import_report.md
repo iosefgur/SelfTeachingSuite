@@ -1,5 +1,5 @@
 # Import report — demo-graph-basics
-Imported: 2026-12-03T20:34:31  ·  plan hash `bb11d361bc4a0cfe`
+Imported: 2026-12-04T08:18:07  ·  plan hash `bb11d361bc4a0cfe`
 
 | Item | Count |
 |---|---|

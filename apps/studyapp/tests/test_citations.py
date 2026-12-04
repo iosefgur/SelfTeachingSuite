@@ -35,7 +35,7 @@ def test_link_citations_groups_and_code_untouched():
           "`inline [S021]`\n\n```python\nprint('[S021]')\n```\nAfter [S001].\n")
     out = link_citations(md, SOURCES)
     assert out.count('class="cite"') == 4                   # S021, S001, S021, S001
-    assert '<a class="cite" href="https://example.org/a" data-src="S021"' in out
+    assert '<a class="cite" href="https://example.org/a" target="_blank" rel="noopener" data-src="S021"' in out
     assert " N9]" in out and "[S999]" in out
     assert "`inline [S021]`" in out and "print('[S021]')" in out
     links = json.loads(__import__("html").unescape(out.split('data-links="')[1].split('"')[0]))
@@ -45,8 +45,10 @@ def test_link_citations_groups_and_code_untouched():
 
 def test_link_checks_only_for_questions_asked_next():
     h = "<p>▶ Check: see L01-Q2 (Lab 1, E2)</p><p>▶ Check: L01-Q1, L01-Q3</p>"
-    out = link_checks(h, ["L01-Q2", "L01-Q3"])
-    assert '<a class="checklink" href="#" data-q="L01-Q2"' in out
+    out = link_checks(h, ["L01-Q2", "L01-Q3"], {"L01-Q2": 'Is "x" < y?'})
+    assert '<a class="checklink" role="button" tabindex="0" data-q="L01-Q2"' in out
+    assert 'data-prompt="Is &quot;x&quot; &lt; y?"' in out
+    assert "href=" not in out              # never changes the page or the app's #route
     assert 'data-q="L01-Q3"' in out and 'data-q="L01-Q1"' not in out and "L01-Q1" in out
 
 
@@ -57,7 +59,8 @@ def _topic_with_sources(tmp_path, monkeypatch) -> Topic:
     (t.collection / "sources").mkdir()
     (t.collection / "sources" / "S001-demo.md").write_text(
         '---\nid: S001\ntitle: "Demo source"\nauthors: "Someone"\nlocation: "https://example.org/demo"\n'
-        "accessed: 2026-12-03\n---\n## Overview\n", encoding="utf-8")
+        "accessed: 2026-12-03\n---\n## Overview\nA **demo** source about [graphs](https://x.org).\n\n"
+        "## Key concepts\n- x\n", encoding="utf-8")
     lesson = next((t.plan / "lessons").glob("*.md"))
     text = lesson.read_text(encoding="utf-8")
     lesson.write_text(text.replace("## Theory", "## Theory\nA cited fact [S001].\n", 1), encoding="utf-8")
@@ -74,8 +77,23 @@ def test_import_stores_links_in_lesson_html(tmp_path, monkeypatch):
         chunks = [ch for r in c.execute("SELECT chunks FROM lessons") for ch in json.loads(r["chunks"])]
     finally:
         c.close()
-    assert any('class="cite" href="https://example.org/demo" data-src="S001"' in ch["html"] for ch in chunks)
-    assert load_sources(t.collection / "sources")["S001"]["title"] == "Demo source"
+    assert any('class="cite" href="https://example.org/demo" target="_blank" rel="noopener" data-src="S001"' in ch["html"]
+               for ch in chunks)
+    src = load_sources(t.collection / "sources")["S001"]
+    assert src["title"] == "Demo source" and src["about"] == "A demo source about graphs."
+
+
+def test_overview_is_short_plain_text():
+    from apps.studyapp.citations import overview
+    long = "## Overview\n" + "This is a sentence. " * 60 + "\n## Next\nnot this"
+    s = overview(long)
+    assert len(s) <= 425 and s.endswith(" …") and "not this" not in s
+    assert overview("no overview here") == ""
+
+
+def test_index_loads_versioned_scripts(client):
+    page = client.get("/").text
+    assert 'src="static/app.js?v=' in page and 'href="static/app.css?v=' in page
 
 
 def test_library_route_serves_pdfs_only(tmp_path, monkeypatch, topic):

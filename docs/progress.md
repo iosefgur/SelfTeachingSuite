@@ -6,9 +6,11 @@
 - **Desktop Study App** (`apps/studyapp`, 64 pytest passing): import/validate, adaptive
   sessions, auto-grading, exams, teacher CLI, Run button (MSVC/GCC/Clang/Python, local),
   multi-course start page (`study.cmd`), RTL layout, read-aloud, `publish` / `sync-drive`.
-  **Clickable references (2026-12-03, `citations.py`, 69 tests):** `[S###]` citations open a
-  source panel (title, every URL, library PDF at its page via `/library/<path>.pdf`, PDFs only);
-  `▶ Check: L##-Q#` links continue to that question. Applied at import (all courses re-imported).
+  **Clickable references (`citations.py`, 71 tests):** `[S###]` and `▶ Check: L##-Q#` open an
+  in-page panel (source overview + where to read it; or the check question's text) and never
+  navigate, so lessons and exams aren't interrupted; panel links open in a new tab (library PDFs
+  via `/library/<path>.pdf`, PDFs only). `app.js`/`app.css` load with `?v=<mtime>` (no stale cache).
+  Verified by clicking in headless Chrome (2026-12-04).
   Phone: same links; library PDFs show as "on the PC".
 - **Courses imported**: `cpp-for-c-programmers` (21 d, 264 q), `coding-interview` (14 d,
   215 q), `bava-kamma` (Hebrew, 65 q), `demo-graph-basics`. No real students yet.

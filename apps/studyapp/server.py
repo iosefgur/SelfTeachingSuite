@@ -7,7 +7,7 @@ from urllib.parse import urlparse
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -75,6 +75,14 @@ def add_local_only(app: FastAPI, hosts: set[str]) -> None:
             if origin and urlparse(origin).hostname not in hosts:
                 return JSONResponse({"detail": "cross-origin request refused"}, status_code=403)
         return await call_next(request)
+
+
+def versioned_index() -> str:
+    """index.html with ?v=<mtime> on app.js/app.css, so a browser never runs a stale cached script."""
+    page = (STATIC / "index.html").read_text(encoding="utf-8")
+    for name in ("app.js", "app.css"):
+        page = page.replace(f'"static/{name}"', f'"static/{name}?v={int((STATIC / name).stat().st_mtime)}"')
+    return page
 
 
 def create_app(topic: Topic, run_enabled: bool = True, allowed_hosts: set[str] | None = None) -> FastAPI:
@@ -342,6 +350,6 @@ def create_app(topic: Topic, run_enabled: bool = True, allowed_hosts: set[str] |
 
     @app.get("/", include_in_schema=False)
     def index():
-        return FileResponse(STATIC / "index.html", headers={"Cache-Control": "no-store"})
+        return HTMLResponse(versioned_index(), headers={"Cache-Control": "no-store"})
 
     return app

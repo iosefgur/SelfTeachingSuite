@@ -286,7 +286,7 @@ def parse_lesson(path: Path, res: ImportResult, subtopic_ids: set[str], sources:
         if chunks:
             chunks[idx if idx is not None else len(chunks) - 1]["questions"].append(q["id"])
     for ch in chunks:      # "▶ Check: L03-Q1" → a link to the question asked right after this chunk
-        ch["html"] = link_checks(ch["html"], ch["questions"])
+        ch["html"] = link_checks(ch["html"], ch["questions"], {q["id"]: q["prompt_md"] for q in questions})
     lesson = {
         "id": lid, "title": title, "subtopics": json.dumps(subs), "body_md": body,
         "chunks": json.dumps(chunks, ensure_ascii=False), "summary_html": md_to_html(summary_md),

@@ -5,8 +5,10 @@
   PDF at its first page) and whose ``data-*`` attributes carry the title and every location, so
   the UI can show them all in a small panel. Sources come from the collection's
   ``sources/S###-*.md`` front matter (``title``, ``authors``, ``location``, ``accessed``).
-* ``▶ Check: see L01-Q2`` pointers in lesson chunks become ``<a class="checklink">`` when that
-  question is asked right after the chunk (the UI then continues to it).
+* ``▶ Check: see L01-Q2`` pointers in lesson chunks become ``<a class="checklink">`` buttons when
+  that question is asked right after the chunk; the UI shows the question in a panel.
+* Neither ever navigates away from a lesson or exam: the UI opens an in-page panel, and the
+  panel's own links open in a new tab.
 
 Links are inserted into the Markdown as inline HTML at import time, so the stored lesson HTML,
 the desktop renderer (Python-Markdown) and the phone renderer (marked) all show them the same.
@@ -53,21 +55,42 @@ def source_links(location: str) -> list[dict]:
     return links
 
 
+ABOUT_CHARS = 420
+
+
+def overview(text: str, limit: int = ABOUT_CHARS) -> str:
+    """The source summary's '## Overview' as one short plain-text paragraph (the panel's explanation)."""
+    m = re.search(r"^##\s+Overview\s*$(.*?)(?=^##\s|\Z)", text, re.M | re.S)
+    if not m:
+        return ""
+    s = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", m.group(1))          # [text](url) → text
+    s = re.sub(r"^\s*(?:[-*+]|\d+\.)\s+", "", s, flags=re.M)         # list markers
+    s = re.sub(r"[*_`>#]+", "", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    if len(s) <= limit:
+        return s
+    cut = s[:limit]
+    end = max(cut.rfind(". "), cut.rfind("; "))
+    return (cut[:end + 1] if end > limit // 2 else cut[:cut.rfind(" ")]) + " …"
+
+
 def load_sources(folder: Path) -> dict[str, dict]:
-    """S### → {title, authors, accessed, links} from sources/S###-*.md (empty if the folder is missing)."""
+    """S### → {title, authors, accessed, about, links} from sources/S###-*.md (empty if the folder is missing)."""
     out: dict[str, dict] = {}
     if not folder.is_dir():
         return out
     for p in sorted(folder.glob("S[0-9][0-9][0-9]*.md")):
         try:
-            fm = _front_matter(p.read_text(encoding="utf-8"))
+            text = p.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
             continue
+        fm = _front_matter(text)
         sid = fm.get("id") or p.name[:4]
         if not re.fullmatch(r"S\d{3}", sid):
             continue
         out[sid] = {"title": fm.get("title", sid), "authors": fm.get("authors", ""),
-                    "accessed": fm.get("accessed", ""), "links": source_links(fm.get("location", ""))}
+                    "accessed": fm.get("accessed", ""), "about": overview(text),
+                    "links": source_links(fm.get("location", ""))}
     return out
 
 
@@ -75,10 +98,13 @@ def cite_anchor(sid: str, src: dict) -> str:
     links = src["links"]
     attr = lambda s: html.escape(s, quote=True)
     tip = src["title"] + (f" — {src['authors']}" if src["authors"] else "")
-    href = links[0]["href"] if links else "#"
     data = attr(json.dumps(links, ensure_ascii=False))
-    return (f'<a class="cite" href="{attr(href)}" data-src="{sid}" data-title="{attr(tip)}" '
-            f'data-accessed="{attr(src["accessed"])}" data-links="{data}" title="{attr(tip)}">{sid}</a>')
+    # The app opens a panel and never leaves the page. Without the app's script (an old cached
+    # copy, a plain HTML view) the link still opens in a new tab, so a lesson or exam is never left.
+    target = f'href="{attr(links[0]["href"])}" target="_blank" rel="noopener"' if links else 'role="button" tabindex="0"'
+    return (f'<a class="cite" {target} data-src="{sid}" data-title="{attr(tip)}" '
+            f'data-about="{attr(src.get("about", ""))}" data-accessed="{attr(src["accessed"])}" '
+            f'data-links="{data}" title="{attr(tip)}">{sid}</a>')
 
 
 def _link_group(m: re.Match, sources: dict) -> str:
@@ -122,14 +148,18 @@ def link_citations(text: str, sources: dict[str, dict]) -> str:
     return _outside_code(text, lambda t: CITE_GROUP_RE.sub(lambda m: _link_group(m, sources), t))
 
 
-def link_checks(chunk_html: str, question_ids: list[str]) -> str:
-    """Turn the IDs in '▶ Check: …' lines into links for the questions asked right after this chunk."""
+def link_checks(chunk_html: str, question_ids: list[str], prompts: dict[str, str] | None = None) -> str:
+    """Turn the IDs in '▶ Check: …' lines into buttons for the questions asked right after this chunk.
+
+    They show the question in a panel; they have no href, so they never change the page or route."""
     asked = set(question_ids)
+    prompts = prompts or {}
     if not asked or "Check" not in chunk_html:
         return chunk_html
 
     def one(m: re.Match) -> str:
-        return QID_RE.sub(lambda q: (f'<a class="checklink" href="#" data-q="{q.group()}" '
-                                     f'title="Answer it now">{q.group()}</a>') if q.group() in asked else q.group(),
+        return QID_RE.sub(lambda q: (f'<a class="checklink" role="button" tabindex="0" data-q="{q.group()}" '
+                                     f'data-prompt="{html.escape(prompts.get(q.group(), ""), quote=True)}" '
+                                     f'title="Show this check question">{q.group()}</a>') if q.group() in asked else q.group(),
                           m.group())
     return CHECK_RE.sub(one, chunk_html)

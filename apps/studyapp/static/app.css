@@ -232,7 +232,7 @@ a.lnref { color: var(--accent); font-weight: 700; text-decoration: underline; }
 .listen [hidden] { display: none; }
 .reading { background: var(--accent-soft); border-radius: 6px; box-shadow: 0 0 0 4px var(--accent-soft); }
 
-/* Lesson links (citations.py): [S021] opens a small source panel; "▶ Check: L01-Q2" continues to it. */
+/* Lesson links (citations.py): [S021] and "▶ Check: L01-Q2" open an in-page panel, never another page. */
 a.cite { color: var(--accent); text-decoration: none; border-bottom: 1px dotted currentColor; }
 a.cite:hover, a.cite:focus-visible { border-bottom-style: solid; }
 a.checklink { color: var(--accent); font-weight: 700; text-decoration: underline; }
@@ -241,7 +241,11 @@ a.checklink { color: var(--accent); font-weight: 700; text-decoration: underline
   background: var(--surface); color: var(--text); border: 1px solid var(--border);
   border-radius: var(--radius); box-shadow: 0 6px 24px rgba(0,0,0,.2);
 }
-.srcpop .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.srcpop { max-height: min(70vh, 520px); overflow: auto; }
+.srcpop .srcclose { float: inline-end; margin: -4px -6px 4px 8px; }
+.srcpop .checkprompt { white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0; padding: 8px 10px;
+  background: var(--surface-2); border-radius: 8px; }
+a.checklink { cursor: pointer; }
 .srcpop p { margin: 6px 0; }
 .srcpop ul { margin: 6px 0; padding-inline-start: 18px; }
 .srcpop li { overflow-wrap: anywhere; margin: 2px 0; }

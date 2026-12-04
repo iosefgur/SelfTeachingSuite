@@ -653,47 +653,81 @@ document.addEventListener("click", e => {
   if (row) { row.closest("details")?.setAttribute("open", ""); row.scrollIntoView({ block: "center", behavior: "smooth" }); flash(row); }
 });
 
-// Lesson links made at import (apps/studyapp/citations.py):
-//  [S021]                → a.cite: a small panel with the source's title and every place to open it
-//  ▶ Check: see L01-Q2   → a.checklink: the question is asked right after this part, so continue to it
+// Links in lessons and questions never leave the page (a lesson or exam must not be interrupted):
+//  [S021]               → a.cite: a panel explaining the source; its "read it" links open in a new tab
+//  ▶ Check: see L01-Q2  → a.checklink: a panel with that check question (it is asked after this part)
+//  any other web/PDF link in lesson or question text opens in a new tab
+// The cite/check markup is made at import (apps/studyapp/citations.py).
 (function lessonLinks() {
   const onPhone = !!window.STUDYAPP_TRANSPORT;      // library PDFs live on the PC only
-  let pop = null;
-  const close = () => { if (pop) { pop.remove(); pop = null; } };
+  let pop = null, opener = null;
+  const close = () => {
+    if (!pop) return;
+    pop.remove(); pop = null;
+    opener?.focus({ preventScroll: true }); opener = null;
+  };
 
-  function show(a) {
-    close();
+  function sourceHtml(a) {
     let links = [];
     try { links = JSON.parse(a.dataset.links || "[]"); } catch { /* keep none */ }
+    const items = links.map(l => l.library && onPhone
+      ? `<li class="muted">${esc(l.label)} (in the library folder on the PC)</li>`
+      : `<li><a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a></li>`).join("");
+    return `<div class="eyebrow">Source ${esc(a.dataset.src)}</div>
+      <p><strong>${esc(a.dataset.title || "")}</strong></p>
+      ${a.dataset.about ? `<p>${esc(a.dataset.about)}</p>` : ""}
+      ${items ? `<p class="small muted">Read it (opens in a new tab):</p><ul>${items}</ul>` : `<p class="small muted">No location recorded.</p>`}
+      ${a.dataset.accessed ? `<p class="small muted">Checked ${esc(a.dataset.accessed)}</p>` : ""}`;
+  }
+
+  function checkHtml(a) {
+    const prompt = a.dataset.prompt || "";
+    return `<div class="eyebrow">Check question ${esc(a.dataset.q)}</div>
+      ${prompt ? `<div class="checkprompt">${esc(prompt)}</div>` : ""}
+      <p class="small muted">You will answer it right after this part — press <strong>Next</strong> when you have read it.</p>`;
+  }
+
+  function show(a, body) {
+    close();
+    opener = a;
     pop = document.createElement("div");
     pop.className = "srcpop";
     pop.setAttribute("role", "dialog");
-    pop.setAttribute("aria-label", `Source ${a.dataset.src}`);
-    pop.innerHTML = `<div class="row"><strong>Source ${esc(a.dataset.src)}</strong>
-        <button type="button" class="btn ghost small" data-close aria-label="Close">✕</button></div>
-      <p>${esc(a.dataset.title || "")}</p>
-      <ul>${links.map(l => l.library && onPhone
-        ? `<li class="muted">${esc(l.label)} (in the library folder on the PC)</li>`
-        : `<li><a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a></li>`).join("") || "<li class=\"muted\">No location recorded</li>"}</ul>
-      ${a.dataset.accessed ? `<p class="small muted">Checked ${esc(a.dataset.accessed)}</p>` : ""}`;
+    pop.innerHTML = `<button type="button" class="btn ghost small srcclose" data-close aria-label="Close">✕</button>${body}`;
     document.body.appendChild(pop);
     const r = a.getBoundingClientRect();
     const top = r.bottom + 6 + pop.offsetHeight > innerHeight ? Math.max(8, r.top - 6 - pop.offsetHeight) : r.bottom + 6;
     pop.style.top = `${top}px`;
     pop.style.left = `${Math.max(8, Math.min(r.left, innerWidth - pop.offsetWidth - 8))}px`;
     pop.querySelector("[data-close]").addEventListener("click", close);
-    pop.querySelector("a")?.focus();
+    pop.querySelector("[data-close]").focus({ preventScroll: true });
+  }
+
+  function activate(el, e) {
+    const chk = el.closest("a.checklink");
+    const cite = !chk && el.closest("a.cite");
+    if (!chk && !cite) return false;
+    e.preventDefault();
+    e.stopPropagation();        // e.g. a citation inside an answer option must not select it
+    if (pop && opener === (chk || cite)) { close(); return true; }
+    show(chk || cite, chk ? checkHtml(chk) : sourceHtml(cite));
+    return true;
   }
 
   document.addEventListener("click", e => {
     const t = e.target.closest ? e.target : e.target.parentElement;
-    const chk = t && t.closest("a.checklink");
-    if (chk) { e.preventDefault(); document.getElementById("cont")?.click(); return; }
-    const cite = t && t.closest("a.cite");
-    if (cite) { e.preventDefault(); show(cite); return; }
-    if (pop && !(t && t.closest(".srcpop"))) close();
+    if (!t) return;
+    if (activate(t, e)) return;
+    const a = t.closest("a[href]");
+    if (a && a.closest(".content, .srcpop") && !a.getAttribute("href").startsWith("#") && !a.classList.contains("lnref")) {
+      a.target = "_blank"; a.rel = "noopener";       // web pages and PDFs: a new tab, never this one
+    }
+    if (pop && !t.closest(".srcpop")) close();
+  }, true);
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") { close(); return; }
+    if ((e.key === "Enter" || e.key === " ") && e.target.closest) activate(e.target, e);
   });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
   window.addEventListener("hashchange", close);
   window.addEventListener("resize", close);
 })();

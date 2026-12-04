@@ -43,7 +43,7 @@ def test_open_enrolls_and_serves_the_course(topic):
         assert r.status_code == 200 and r.json()["url"] == "/c/demo/#/s/ann-lee"
         # the course's own page and API under /c/<course>/ (relative URLs in the page)
         page = c.get("/c/demo/")
-        assert page.status_code == 200 and 'href="static/app.css"' in page.text
+        assert page.status_code == 200 and 'href="static/app.css?v=' in page.text
         assert c.get("/c/demo/static/app.js").status_code == 200
         assert c.get("/c/demo/api/meta").json()["slug"] == "demo"
         assert c.get("/c/demo/api/students/ann-lee").json()["plan_day"] == 1
