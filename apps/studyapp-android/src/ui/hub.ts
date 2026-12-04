@@ -4,11 +4,13 @@
  * ordinary files in the class folder on Google Drive (no Google sign-in):
  *   Add a course          pick <course>.study.zip (from Drive, Downloads, …)
  *   Send my progress      share sheet → "Save to Drive" → the class folder's inbox
- *   Get teacher feedback  pick <course>.feedback.zip from the class folder's feedback/<you>
- * Settings: student, device id, how sharing works, about.
+ *   Get teacher feedback  pick <course>.feedback.zip from the class folder's feedback/<you> (grades, notes and
+ *                         the progress made on the PC); in self-teaching mode: "Get progress from the PC"
+ * Settings: student, self-teaching mode, device id, how sharing works, about.
  */
 import { V as EVENTS_VERSION } from "../core/events";
 import { MAX_SCHEMA_VERSION } from "../app/sqlStore";
+import { feedbackCard, gradingStatus } from "./labels";
 import { hasNativePicker, pickFiles, readPicked } from "../platform/courseFiles";
 import { saveProgressToDocuments, shareProgress } from "../platform/exporter";
 import {
@@ -23,6 +25,8 @@ import {
   type InstalledCourse,
   lastSent,
   openCourse,
+  selfTeaching,
+  setSelfTeaching,
   setStudentName,
   studentName,
   studentSlug,
@@ -144,7 +148,7 @@ function when(utc: string | null): string {
   return isNaN(d.getTime()) ? utc : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }
 
-async function courseCard(c: InstalledCourse, slug: string, sent: Record<string, number>, everSent: boolean): Promise<string> {
+async function courseCard(c: InstalledCourse, slug: string, sent: Record<string, number>, everSent: boolean, self: boolean): Promise<string> {
   let body = "";
   let started = false;
   let active = false;
@@ -160,7 +164,6 @@ async function courseCard(c: InstalledCourse, slug: string, sent: Record<string,
       active = !!d.active_session;
       const pct = d.lessons_total ? Math.round((d.progress.lessons_completed.length / d.lessons_total) * 100) : 0;
       const unsent = unsentCount(rt.eventCount(slug), sent, c.slug, slug);
-      const fb = (d as { feedback?: unknown[] }).feedback?.length ?? 0;
       body = `<div class="tiles">
           ${tile("Day", `${d.plan_day}<span class="muted small"> / ${d.period_days}</span>`)}
           ${tile("Lessons", `${d.progress.lessons_completed.length}<span class="muted small"> / ${d.lessons_total}</span>`)}
@@ -168,8 +171,8 @@ async function courseCard(c: InstalledCourse, slug: string, sent: Record<string,
           ${tile("Reviews", `${d.due.length}`)}
         </div>
         <div class="bar" role="img" aria-label="${pct}% of lessons done"><span style="width:${pct}%"></span></div>
-        <p class="muted small">${last ? `Last studied ${esc(last.slice(0, 10))}` : "No sessions yet"}${active ? " · a session is in progress" : ""}${d.pending_grading ? ` · ${d.pending_grading} answer(s) waiting for your teacher` : ""}${fb ? " · <strong>new feedback from your teacher</strong>" : ""}</p>
-        ${unsent ? `<p class="small unsent" data-unsent="${unsent}">${unsent} new ${unsent === 1 ? "update" : "updates"} your teacher hasn't received yet${everSent ? " since you last sent" : ""}. <a href="#/send">Send my progress</a></p>` : ""}`;
+        <p class="muted small">${last ? `Last studied ${esc(last.slice(0, 10))}` : "No sessions yet"}${active ? " · a session is in progress" : ""}${gradingStatus(self, d)}</p>
+        ${unsent ? `<p class="small unsent" data-unsent="${unsent}">${unsent} new ${unsent === 1 ? "update" : "updates"} ${self ? "not sent to your PC" : "your teacher hasn't received"} yet${everSent ? " since you last sent" : ""}. <a href="#/send">Send my progress</a></p>` : ""}`;
     } else {
       body = `<p class="muted">${meta.period_days}-day course · ${meta.subtopics.length} subtopics · about ${meta.daily_minutes} min a day</p>`;
     }
@@ -206,9 +209,10 @@ async function viewCourses(name: string): Promise<void> {
   render(`<h1>Hello, ${esc(name)}!</h1><p class="muted">Getting your courses ready…</p>`);
   await bundledDone;
   const slug = studentSlug(name);
-  const [courses, sent, sources] = await Promise.all([installedCourses(), lastSent(), courseSources()]);
+  const [courses, sent, sources, self] = await Promise.all([installedCourses(), lastSent(), courseSources(), selfTeaching()]);
   const cards: string[] = [];
-  for (const c of courses) cards.push(await courseCard(c, slug, sent.counts, !!sent.at));
+  for (const c of courses) cards.push(await courseCard(c, slug, sent.counts, !!sent.at, self));
+  const fb = feedbackCard(self);
   render(`
     <h1>Hello, ${esc(name)}!</h1>
     <p class="muted">${courses.length ? "Pick a course to continue, or start another one." : "No courses on this phone yet — add the one your teacher shared."}</p>
@@ -235,10 +239,9 @@ async function viewCourses(name: string): Promise<void> {
       <p class="small" id="send-out" aria-live="polite"></p>
     </section>
     <section class="card" id="feedback">
-      <h2 style="margin-top:0">Get teacher feedback</h2>
-      <p class="small">When your teacher has looked at your answers, a file <strong>&lt;course&gt;.feedback.zip</strong> appears in the class folder → <em>feedback</em> → your name.
-        Tap <strong>Get teacher feedback</strong> and pick it. Grades show up on the course page, and notes in your next session. Picking the same file again changes nothing.</p>
-      <button class="btn" id="get-feedback" type="button">Get teacher feedback…</button>
+      <h2 style="margin-top:0">${fb.title}</h2>
+      <p class="small">${fb.text}</p>
+      <button class="btn" id="get-feedback" type="button">${esc(fb.button)}</button>
       <div id="feedback-out" aria-live="polite"></div>
     </section>`);
   for (const b of $main.querySelectorAll<HTMLButtonElement>("[data-open]")) {
@@ -307,17 +310,20 @@ async function viewCourses(name: string): Promise<void> {
       if (!files.length) return;
       busy(b, true, "Reading…");
       const r = await importFeedback(files);
-      const lines = r.applied.map(({ title, result: x }) => {
+      const lines = r.applied.map(({ title, result: x, desktop: dk }) => {
         const parts = [x.grades ? `${x.grades} grade(s)` : "", x.notes ? `${x.notes} note(s)` : ""].filter(Boolean);
-        const msg = parts.length
-          ? `${title}: ${parts.join(" and ")} from your teacher added.`
-          : x.already
-            ? `${title}: you already have this feedback.`
-            : `${title}: nothing new for the answers on this phone.`;
+        const pc = dk && (dk.answers || dk.updated || dk.sessions || dk.lessons || dk.exams)
+          ? `progress from the PC added (${[dk.answers ? `${dk.answers} answer(s)` : "", dk.updated ? `${dk.updated} graded` : "", dk.lessons ? `${dk.lessons} lesson(s)` : "", dk.exams ? `${dk.exams} exam(s)` : "", dk.sessions ? `${dk.sessions} session(s)` : ""].filter(Boolean).join(", ")})`
+          : "";
+        const msg = parts.length || pc
+          ? `${title}: ${[pc, parts.length ? `${parts.join(" and ")} from your teacher added` : ""].filter(Boolean).join("; ")}.`
+          : x.already || dk?.already
+            ? `${title}: you already have this.`
+            : `${title}: nothing new for this phone.`;
         return `<p class="small result-ok">${esc(msg)}</p>`;
       });
       fbOut.innerHTML = lines.join("") + r.problems.map((p) => `<p class="small result-bad">${esc(p)}</p>`).join("");
-      if (r.applied.some((a) => a.result.grades || a.result.notes)) setTimeout(() => void route(true), 3000);
+      if (r.applied.some((a) => a.result.grades || a.result.notes || (a.desktop && (a.desktop.answers || a.desktop.updated || a.desktop.sessions || a.desktop.lessons)))) setTimeout(() => void route(true), 3000);
     } catch (err) {
       fbOut.innerHTML = `<p class="small result-bad">${esc((err as Error).message)}</p>`;
     } finally {
@@ -329,12 +335,17 @@ async function viewCourses(name: string): Promise<void> {
 // ---------------------------------------------------------------- settings
 
 async function viewSettings(): Promise<void> {
-  const [name, device, courses, sent] = await Promise.all([studentName(), deviceId(), installedCourses(), lastSent()]);
+  const [name, device, courses, sent, self] = await Promise.all([studentName(), deviceId(), installedCourses(), lastSent(), selfTeaching()]);
   render(`
     <h1>Settings</h1>
     <section class="card">
       <h2 style="margin-top:0">Student</h2>
       <p>${name ? esc(name) : "<em>not set</em>"} <a class="small" href="#/name">Change</a></p>
+      <label class="row" style="gap:8px;align-items:center"><input type="checkbox" id="self-teaching" ${self ? "checked" : ""}>
+        <span>I'm teaching myself: I grade my own open answers</span></label>
+      <p class="small muted">${self
+        ? "On: after an open answer you see the model answer and grade it yourself (Got it / Partly / Missed); progress updates at once."
+        : "Off: open answers wait for your teacher's grade."}</p>
       <p class="small muted">This phone's device id: <code>${esc(device)}</code></p>
       <p class="small muted">${sent.at ? `Progress last sent ${esc(when(sent.at))} (${esc(sent.name ?? "")})` : "Progress not sent yet."}</p>
     </section>
@@ -357,6 +368,10 @@ async function viewSettings(): Promise<void> {
         <li>Nothing leaves this phone unless you send it.</li>
       </ul>
     </section>`);
+  document.getElementById("self-teaching")!.addEventListener("change", async (e) => {
+    await setSelfTeaching((e.target as HTMLInputElement).checked);
+    void route(true);
+  });
 }
 
 export function startHub(): void {

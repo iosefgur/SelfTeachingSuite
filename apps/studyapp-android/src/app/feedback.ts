@@ -1,9 +1,12 @@
 /**
  * Teacher feedback on the phone ("Get teacher feedback"): the teacher's PC writes
  * feedback/<student>/<course>.feedback.zip (apps/studyapp/drive.py write_feedback):
- *   manifest.json                       {kind: "study-feedback", v, course, student, generated_at, grades, notes}
+ *   manifest.json                       {kind: "study-feedback", v, course, student, generated_at, grades, notes,
+ *                                        desktop_events, desktop_start_date (v2)}
  *   teacher/<course>/grades.jsonl       that student's `grade` events (events v1)
  *   teacher/<course>/notes.jsonl        that student's `note` events
+ *   students/<s>/<course>/events-desktop.jsonl   (v2) the student's study on the PC, device "desktop"
+ *                                        (applied by desktopEvents.ts; v1 files without it still work)
  * Applying them (platform-free, tests run it on node:sqlite):
  *  - grade → the local answer it references (answers.event_id) gets the teacher's score and
  *    feedback like the desktop `grade` (grader "teacher", shown as new feedback, progress recomputed);
@@ -13,7 +16,7 @@
  * Every applied event id is remembered (teacher_events), so importing a file twice changes nothing.
  */
 import { unzipSync } from "fflate";
-import { cmpEvents, readJsonl, type StudyEvent, TEACHER_TYPES } from "../core/events";
+import { cmpEvents, DESKTOP_DEVICE, readJsonl, STUDENT_TYPES, type StudyEvent, TEACHER_TYPES } from "../core/events";
 import { VALID_SCORES } from "../core/grading";
 import { sliceCp } from "../core/py";
 import type { StudyEngine } from "../core/sessions";
@@ -25,6 +28,10 @@ export interface FeedbackBundle {
   student: string;
   generated_at: string | null;
   events: StudyEvent[];
+  /** the PC's study history of this student (v2; empty in v1 files) */
+  desktop: StudyEvent[];
+  /** the student's start date on the PC (v2) */
+  desktopStart: string | null;
   /** the file it came from */
   file: string;
 }
@@ -74,7 +81,15 @@ export function parseFeedbackFiles(files: PackageFile[]): { bundles: FeedbackBun
       readJsonl(bytes, name, read);
     }
     const events = read.events.filter((e) => e.course === course && Object.prototype.hasOwnProperty.call(TEACHER_TYPES, e.type));
-    bundles.push({ course, student: String(manifest.student ?? ""), generated_at: manifest.generated_at ?? null, events, file: f.name });
+    const student = String(manifest.student ?? "");
+    const desk = { events: [] as StudyEvent[], invalid: [] as string[], truncated: 0 };
+    const member = `students/${student}/${course}/events-${DESKTOP_DEVICE}.jsonl`;
+    if (student && entries[member] && SAFE_ENTRY(member)) readJsonl(entries[member], member, desk);
+    const desktop = desk.events.filter(
+      (e) => e.device === DESKTOP_DEVICE && e.course === course && e.student === student && Object.prototype.hasOwnProperty.call(STUDENT_TYPES, e.type),
+    );
+    const ds = typeof manifest.desktop_start_date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(manifest.desktop_start_date) ? manifest.desktop_start_date : null;
+    bundles.push({ course, student, generated_at: manifest.generated_at ?? null, events, desktop, desktopStart: ds, file: f.name });
   }
   return { bundles, problems };
 }

@@ -24,6 +24,10 @@ import type {
 } from "./store";
 
 export const MAX_STRUGGLING_FOR_NEW = 4;
+/** progress_bridge.GRADERS: auto (closed questions), teacher (`grade`), self (self-teaching mode) */
+export const GRADERS = ["auto", "teacher", "self"] as const;
+/** progress_bridge.SELF_FEEDBACK */
+export const SELF_FEEDBACK: Record<string, string> = { "1": "Self-graded: got it.", "0.5": "Self-graded: partly.", "0": "Self-graded: missed." };
 export const REUSE_AFTER_SESSIONS = 3;
 
 export interface Clock {
@@ -46,7 +50,7 @@ export const systemClock: Clock = {
 
 /** Things that happened, for the event log (events.ts wraps them in the v1 envelope). */
 export interface EngineEvent {
-  type: "session_start" | "session_finish" | "answer" | "hint" | "lesson_done" | "exam_submit";
+  type: "session_start" | "session_finish" | "answer" | "hint" | "lesson_done" | "exam_submit" | "self_grade";
   student: string;
   /** local session number (the app maps it to its session uuid) */
   session: number | null;
@@ -407,6 +411,7 @@ export class StudyEngine {
 
   /** Auto-grade (score undefined) or apply a teacher grade. Pending answers stay score = null. */
   gradeAnswer(answerId: number, score: number | null = null, feedback: string | null = null, grader = "auto", mirrorNow = true): AnswerRow {
+    if (!(GRADERS as readonly string[]).includes(grader)) throw new ValueError(`grader must be one of ${GRADERS.join(", ")}`);
     const a = this.state.answer(answerId);
     if (!a) throw new KeyError(`answer ${answerId} not found`);
     const q = this.content.question(a.question_id)!;
@@ -425,11 +430,34 @@ export class StudyEngine {
       feedback: feedback || "",
       grader,
       graded_at: this.clock.now(),
-      feedback_seen: grader === "auto" ? 1 : 0,
+      feedback_seen: grader === "teacher" ? 0 : 1,
     });
     if (a.exam_attempt_id !== null && grader !== "auto") this.recomputeAttempt(a.exam_attempt_id, a.student_id);
     if (mirrorNow) this.mirror(this.studentById(a.student_id).slug);
     return this.state.answer(answerId)!;
+  }
+
+  /**
+   * progress_bridge.self_grade (self-teaching mode; the caller checks the mode and that the answer was
+   * made on this device): Got it 1 / Partly 0.5 / Missed 0, hint cap applied, progress recomputed.
+   * Emits `self_grade` so the PC gets the score too.
+   */
+  selfGrade(answerId: number, score: unknown): AnswerRow {
+    const a = this.state.answer(answerId);
+    if (!a) throw new KeyError(`answer ${answerId} not found`);
+    if (a.exam_attempt_id !== null && !this.state.attempt(a.exam_attempt_id)?.submitted_at) throw new ValueError("submit the exam first");
+    if (a.score !== null && a.grader !== "self") throw new ValueError("this answer is already graded");
+    const s = typeof score === "number" ? score : Number.NaN;
+    if (!VALID_SCORES.includes(s)) throw new ValueError("score must be 0, 0.5 or 1");
+    const r = this.gradeAnswer(answerId, s, SELF_FEEDBACK[String(s)], "self");
+    const sess = r.session_id !== null ? this.state.session(r.session_id) : null;
+    this.emit({
+      type: "self_grade",
+      student: this.studentById(r.student_id).slug,
+      session: sess?.number ?? null,
+      data: { answer_id: r.id, score: r.score, feedback: r.feedback },
+    });
+    return r;
   }
 
   recordAnswer(student: StudentRow, sessionId: number | null, q: QuestionRow, response: string): AnswerRow {

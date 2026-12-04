@@ -11,6 +11,7 @@
 import { DeviceLog, type StudyEvent, engineEventSink, utcNow } from "../core/events";
 import { type Clock, StudyEngine, systemClock } from "../core/sessions";
 import { MemoryContentStore } from "../core/store";
+import { applyDesktopEvents, type DesktopApplyOptions, type DesktopApplyResult } from "./desktopEvents";
 import { type ApplyResult, applyTeacherEvents, backfillAnswerEvents } from "./feedback";
 import { ApiError, LocalApi } from "./localApi";
 import { loadContent, type SqlDriver, SqlStateStore } from "./sqlStore";
@@ -24,6 +25,8 @@ export interface CourseRuntimeOptions {
   clock?: Clock;
   /** event timestamps (UTC) */
   utc?: () => string;
+  /** self-teaching mode from the phone's Settings (undefined: the student's profile flag) */
+  selfTeaching?: boolean;
 }
 
 /** The uuid of the session still open in a log (session_start without session_finish), if any. */
@@ -53,13 +56,31 @@ export class CourseRuntime {
     const logFor = (student: string) => rt!.log(student);
     const engine = new StudyEngine(content, state, opts.clock ?? systemClock, {
       onEvent: (e) => {
-        const ev = engineEventSink(logFor(e.student))(e);
+        // a self_grade refers to its answer by the event the answer went out as
+        const ev = engineEventSink(logFor(e.student), (id) => state.answerEventId(id))(e);
         // remember which event each answer went out as: teacher grades reference it
-        if (e.type === "answer" && typeof e.data.answer_id === "number") state.setAnswerEvent(e.data.answer_id, ev.id);
+        if (ev && e.type === "answer" && typeof e.data.answer_id === "number") state.setAnswerEvent(e.data.answer_id, ev.id);
       },
     });
     if (backfillAnswerEvents(state)) await state.flush();
-    const api = new LocalApi(engine, { slug: opts.slug, title: opts.title, logFor });
+    const fromPc = (kind: string, id: number, eventId: string | null) => {
+      const r = eventId ? state.desktopEvent(eventId) : null;
+      return r !== null && r.type === kind && r.row_id === id;
+    };
+    const attemptFromPc = (id: number) => {
+      for (const a of state.answers(state.attempt(id)?.student_id ?? -1)) {
+        if (a.exam_attempt_id === id && fromPc("answer", a.id, state.answerEventId(a.id))) return true;
+      }
+      return false;
+    };
+    const api = new LocalApi(engine, {
+      slug: opts.slug,
+      title: opts.title,
+      logFor,
+      selfTeaching: opts.selfTeaching,
+      foreignAnswer: (id) => fromPc("answer", id, state.answerEventId(id)),
+      foreignAttempt: attemptFromPc,
+    });
     rt = new CourseRuntime(api, state, opts);
     return rt;
   }
@@ -106,6 +127,29 @@ export class CourseRuntime {
   applyTeacher(events: StudyEvent[]): Promise<ApplyResult> {
     const run = async () => {
       const r = applyTeacherEvents(this.api.engine, this.state, this.opts.slug, events);
+      await this.state.flush();
+      return r;
+    };
+    const p = this.queue.then(run, run);
+    this.queue = p.catch(() => undefined);
+    return p;
+  }
+
+  /**
+   * Apply the PC's study history of one student (events-desktop.jsonl of a feedback file) and save.
+   * The student is created from `name` (the phone's profile name) if it has no local row yet.
+   * Idempotent; nothing enters this device's own event log.
+   */
+  applyDesktop(studentSlug: string, name: string, events: StudyEvent[], opts: DesktopApplyOptions = {}): Promise<DesktopApplyResult> {
+    const run = async () => {
+      const engine = this.api.engine;
+      let s = engine.getStudent(studentSlug);
+      if (!s) {
+        const [row] = engine.ensureStudent(name);
+        if (row.slug !== studentSlug) throw new Error(`the name “${name}” is not the student “${studentSlug}”`);
+        s = row;
+      }
+      const r = applyDesktopEvents(engine, this.state, this.opts.slug, s, events, opts);
       await this.state.flush();
       return r;
     };

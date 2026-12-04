@@ -1,0 +1,933 @@
+{
+ "offset_minutes": 120,
+ "now": "2026-11-05T12:00:00",
+ "today": "2026-11-05",
+ "student": {
+  "name": "Ann Lee",
+  "slug": "ann-lee",
+  "start_date": "2026-11-02"
+ },
+ "events": [
+  {
+   "v": 1,
+   "id": "af1900f0-8208-52ad-a696-72e1963ac82f",
+   "ts": "2026-11-02T07:00:00Z",
+   "device": "desktop",
+   "seq": 1,
+   "type": "session_start",
+   "course": "demo",
+   "student": "ann-lee",
+   "session": "5877df8c-82b1-5bc8-951a-e5f4b4c094cb",
+   "data": {
+    "number": 1,
+    "plan_day": 1
+   }
+  },
+  {
+   "v": 1,
+   "id": "82abaf1f-1507-5b38-add3-c30269752b9a",
+   "ts": "2026-11-02T07:00:00Z",
+   "device": "desktop",
+   "seq": 2,
+   "type": "hint",
+   "course": "demo",
+   "student": "ann-lee",
+   "session": "5877df8c-82b1-5bc8-951a-e5f4b4c094cb",
+   "data": {
+    "question_id": "L01-Q3"
+   }
+  },
+  {
+   "v": 1,
+   "id": "aa0c6356-bf0b-50f5-9f26-216909fd5556",
+   "ts": "2026-11-02T07:01:00Z",
+   "device": "desktop",
+   "seq": 3,
+   "type": "answer",
+   "course": "demo",
+   "student": "ann-lee",
+   "session": "5877df8c-82b1-5bc8-951a-e5f4b4c094cb",
+   "data": {
+    "lesson": "L01",
+    "subtopic": "ST01",
+    "question_id": "L01-Q1",
+    "type": "mcq",
+    "difficulty": 1,
+    "score": 1.0,
+    "answer": "C",
+    "feedback": "Correct.",
+    "source": "studyapp",
+    "hint_used": false,
+    "grader": "auto"
+   }
+  },
+  {
+   "v": 1,
+   "id": "5480e163-d8d2-5f2b-b2bc-a22d3191a88c",
+   "ts": "2026-11-02T07:02:00Z",
+   "device": "desktop",
+   "seq": 4,
+   "type": "answer",
+   "course": "demo",
+   "student": "ann-lee",
+   "session": "5877df8c-82b1-5bc8-951a-e5f4b4c094cb",
+   "data": {
+    "lesson": "L01",
+    "subtopic": "ST01",
+    "question_id": "L01-Q2",
+    "type": "short",
+    "difficulty": 1,
+    "score": 0.5,
+    "answer": "a free text answer",
+    "feedback": "Half way there.",
+    "source": "studyapp",
+    "hint_used": false,
+    "grader": "teacher"
+   }
+  },
+  {
+   "v": 1,
+   "id": "745134e7-392f-501c-bc32-b4867d0351dd",
+   "ts": "2026-11-02T07:03:00Z",
+   "device": "desktop",
+   "seq": 5,
+   "type": "answer",
+   "course": "demo",
+   "student": "ann-lee",
+   "session": "5877df8c-82b1-5bc8-951a-e5f4b4c094cb",
+   "data": {
+    "lesson": "L01",
+    "subtopic": "ST02",
+    "question_id": "L01-Q3",
+    "type": "short",
+    "difficulty": 2,
+    "score": null,
+    "answer": "a free text answer",
+    "feedback": "",
+    "source": "studyapp",
+    "hint_used": true
+   }
+  },
+  {
+   "v": 1,
+   "id": "05da5665-feaa-5d0c-9c80-ea93169fd1a5",
+   "ts": "2026-11-02T07:04:00Z",
+   "device": "desktop",
+   "seq": 6,
+   "type": "answer",
+   "course": "demo",
+   "student": "ann-lee",
+   "session": "5877df8c-82b1-5bc8-951a-e5f4b4c094cb",
+   "data": {
+    "lesson": "L01",
+    "subtopic": "ST02",
+    "question_id": "L01-Q4",
+    "type": "explain",
+    "difficulty": 2,
+    "score": null,
+    "answer": "a free text answer",
+    "feedback": "",
+    "source": "studyapp",
+    "hint_used": false
+   }
+  },
+  {
+   "v": 1,
+   "id": "63225943-b788-5068-82a3-8eb07811e2a9",
+   "ts": "2026-11-02T07:05:00Z",
+   "device": "desktop",
+   "seq": 7,
+   "type": "answer",
+   "course": "demo",
+   "student": "ann-lee",
+   "session": "5877df8c-82b1-5bc8-951a-e5f4b4c094cb",
+   "data": {
+    "lesson": "L01",
+    "subtopic": "ST01",
+    "question_id": "Q-L01-1",
+    "type": "true-false",
+    "difficulty": 1,
+    "score": 1.0,
+    "answer": "true",
+    "feedback": "Correct.",
+    "source": "studyapp",
+    "hint_used": false,
+    "grader": "auto",
+    "exam_id": "Q-L01"
+   }
+  },
+  {
+   "v": 1,
+   "id": "291eece1-b2be-5d07-b038-553bd1dc5342",
+   "ts": "2026-11-02T07:06:00Z",
+   "device": "desktop",
+   "seq": 8,
+   "type": "answer",
+   "course": "demo",
+   "student": "ann-lee",
+   "session": "5877df8c-82b1-5bc8-951a-e5f4b4c094cb",
+   "data": {
+    "lesson": "L01",
+    "subtopic": "ST01",
+    "question_id": "Q-L01-2",
+    "type": "mcq",
+    "difficulty": 2,
+    "score": 1.0,
+    "answer": "B",
+    "feedback": "Correct.",
+    "source": "studyapp",
+    "hint_used": false,
+    "grader": "auto",
+    "exam_id": "Q-L01"
+   }
+  },
+  {
+   "v": 1,
+   "id": "98aad8d6-113e-5212-9e2e-8a2ff3571c1a",
+   "ts": "2026-11-02T07:07:00Z",
+   "device": "desktop",
+   "seq": 9,
+   "type": "answer",
+   "course": "demo",
+   "student": "ann-lee",
+   "session": "5877df8c-82b1-5bc8-951a-e5f4b4c094cb",
+   "data": {
+    "lesson": "L01",
+    "subtopic": "ST02",
+    "question_id": "Q-L01-3",
+    "type": "short",
+    "difficulty": 1,
+    "score": null,
+    "answer": "a free text answer",
+    "feedback": "",
+    "source": "studyapp",
+    "hint_used": false,
+    "exam_id": "Q-L01"
+   }
+  },
+  {
+   "v": 1,
+   "id": "0809eb2d-1de0-5993-a73f-4fdef19b5076",
+   "ts": "2026-11-02T07:08:00Z",
+   "device": "desktop",
+   "seq": 10,
+   "type": "answer",
+   "course": "demo",
+   "student": "ann-lee",
+   "session": "5877df8c-82b1-5bc8-951a-e5f4b4c094cb",
+   "data": {
+    "lesson": "L01",
+    "subtopic": "ST02",
+    "question_id": "Q-L01-4",
+    "type": "mcq",
+    "difficulty": 2,
+    "score": 1.0,
+    "answer": "B",
+    "feedback": "Correct.",
+    "source": "studyapp",
+    "hint_used": false,
+    "grader": "auto",
+    "exam_id": "Q-L01"
+   }
+  },
+  {
+   "v": 1,
+   "id": "1c7aeb8f-430a-50d9-b5f8-edb9533ea542",
+   "ts": "2026-11-02T07:09:00Z",
+   "device": "desktop",
+   "seq": 11,
+   "type": "answer",
+   "course": "demo",
+   "student": "ann-lee",
+   "session": "5877df8c-82b1-5bc8-951a-e5f4b4c094cb",
+   "data": {
+    "lesson": "L01",
+    "subtopic": "ST02",
+    "question_id": "Q-L01-5",
+    "type": "true-false",
+    "difficulty": 2,
+    "score": 1.0,
+    "answer": "false",
+    "feedback": "Correct.",
+    "source": "studyapp",
+    "hint_used": false,
+    "grader": "auto",
+    "exam_id": "Q-L01"
+   }
+  },
+  {
+   "v": 1,
+   "id": "5cac8997-8fa1-55f3-96b9-be69093e7e94",
+   "ts": "2026-11-02T07:09:00Z",
+   "device": "desktop",
+   "seq": 12,
+   "type": "exam_submit",
+   "course": "demo",
+   "student": "ann-lee",
+   "session": "5877df8c-82b1-5bc8-951a-e5f4b4c094cb",
+   "data": {
+    "exam_id": "Q-L01",
+    "answers": [
+     "Q-L01-1",
+     "Q-L01-2",
+     "Q-L01-3",
+     "Q-L01-4",
+     "Q-L01-5"
+    ],
+    "score": 1.0
+   }
+  },
+  {
+   "v": 1,
+   "id": "1273b7b3-db7d-5c84-81fd-201cf9ad0444",
+   "ts": "2026-11-02T07:09:00Z",
+   "device": "desktop",
+   "seq": 13,
+   "type": "lesson_done",
+   "course": "demo",
+   "student": "ann-lee",
+   "session": null,
+   "data": {
+    "lesson": "L01"
+   }
+  },
+  {
+   "v": 1,
+   "id": "58b6b9dd-e06f-53d9-8e82-a66f5d5cee33",
+   "ts": "2026-11-02T07:09:00Z",
+   "device": "desktop",
+   "seq": 14,
+   "type": "session_finish",
+   "course": "demo",
+   "student": "ann-lee",
+   "session": "5877df8c-82b1-5bc8-951a-e5f4b4c094cb",
+   "data": {
+    "summary": null
+   }
+  },
+  {
+   "v": 1,
+   "id": "779c1563-2490-50b6-988c-9074701cff77",
+   "ts": "2026-11-03T07:00:00Z",
+   "device": "desktop",
+   "seq": 15,
+   "type": "session_start",
+   "course": "demo",
+   "student": "ann-lee",
+   "session": "34b509a6-ab19-5654-8891-03e7da4e6496",
+   "data": {
+    "number": 2,
+    "plan_day": 2
+   }
+  },
+  {
+   "v": 1,
+   "id": "55db1e55-7516-54e2-b8a9-177145bc107e",
+   "ts": "2026-11-03T07:01:00Z",
+   "device": "desktop",
+   "seq": 16,
+   "type": "answer",
+   "course": "demo",
+   "student": "ann-lee",
+   "session": "34b509a6-ab19-5654-8891-03e7da4e6496",
+   "data": {
+    "lesson": "L02",
+    "subtopic": "ST03",
+    "question_id": "L02-Q1",
+    "type": "mcq",
+    "difficulty": 1,
+    "score": 1.0,
+    "answer": "A",
+    "feedback": "Correct.",
+    "source": "studyapp",
+    "hint_used": false,
+    "grader": "auto"
+   }
+  },
+  {
+   "v": 1,
+   "id": "45bccb2e-0f43-5333-9aa8-9a97735c9909",
+   "ts": "2026-11-03T07:02:00Z",
+   "device": "desktop",
+   "seq": 17,
+   "type": "answer",
+   "course": "demo",
+   "student": "ann-lee",
+   "session": "34b509a6-ab19-5654-8891-03e7da4e6496",
+   "data": {
+    "lesson": "L02",
+    "subtopic": "ST03",
+    "question_id": "L02-Q2",
+    "type": "true-false",
+    "difficulty": 2,
+    "score": 0.0,
+    "answer": "true",
+    "feedback": "Not quite — the statement is False.",
+    "source": "studyapp",
+    "hint_used": false,
+    "grader": "auto"
+   }
+  },
+  {
+   "v": 1,
+   "id": "aeda4720-de60-550e-b9d0-9164765563ff",
+   "ts": "2026-11-03T07:03:00Z",
+   "device": "desktop",
+   "seq": 18,
+   "type": "answer",
+   "course": "demo",
+   "student": "ann-lee",
+   "session": "34b509a6-ab19-5654-8891-03e7da4e6496",
+   "data": {
+    "lesson": "L02",
+    "subtopic": "ST04",
+    "question_id": "L02-Q3",
+    "type": "short",
+    "difficulty": 1,
+    "score": 1.0,
+    "answer": "9",
+    "feedback": "Correct.",
+    "source": "studyapp",
+    "hint_used": false,
+    "grader": "auto"
+   }
+  },
+  {
+   "v": 1,
+   "id": "33c4d57a-b0e5-5837-ad08-7a0ebdf9a12c",
+   "ts": "2026-11-03T07:04:00Z",
+   "device": "desktop",
+   "seq": 19,
+   "type": "answer",
+   "course": "demo",
+   "student": "ann-lee",
+   "session": "34b509a6-ab19-5654-8891-03e7da4e6496",
+   "data": {
+    "lesson": "L02",
+    "subtopic": "ST04",
+    "question_id": "L02-Q4",
+    "type": "explain",
+    "difficulty": 3,
+    "score": null,
+    "answer": "definitely wrong 12345",
+    "feedback": "",
+    "source": "studyapp",
+    "hint_used": false
+   }
+  },
+  {
+   "v": 1,
+   "id": "db218c2b-1e24-5912-8c3f-f49c0323da18",
+   "ts": "2026-11-03T07:05:00Z",
+   "device": "desktop",
+   "seq": 20,
+   "type": "answer",
+   "course": "demo",
+   "student": "ann-lee",
+   "session": "34b509a6-ab19-5654-8891-03e7da4e6496",
+   "data": {
+    "lesson": "L02",
+    "subtopic": "ST03",
+    "question_id": "Q-L02-1",
+    "type": "mcq",
+    "difficulty": 2,
+    "score": 1.0,
+    "answer": "A",
+    "feedback": "Correct.",
+    "source": "studyapp",
+    "hint_used": false,
+    "grader": "auto",
+    "exam_id": "Q-L02"
+   }
+  },
+  {
+   "v": 1,
+   "id": "65b649ce-5792-527c-aab6-a851d681b49b",
+   "ts": "2026-11-03T07:06:00Z",
+   "device": "desktop",
+   "seq": 21,
+   "type": "answer",
+   "course": "demo",
+   "student": "ann-lee",
+   "session": "34b509a6-ab19-5654-8891-03e7da4e6496",
+   "data": {
+    "lesson": "L02",
+    "subtopic": "ST03",
+    "question_id": "Q-L02-2",
+    "type": "short",
+    "difficulty": 2,
+    "score": null,
+    "answer": "definitely wrong 12345",
+    "feedback": "",
+    "source": "studyapp",
+    "hint_used": false,
+    "exam_id": "Q-L02"
+   }
+  },
+  {
+   "v": 1,
+   "id": "6e05d2ca-3b70-5dca-a784-19263b9d0b79",
+   "ts": "2026-11-03T07:07:00Z",
+   "device": "desktop",
+   "seq": 22,
+   "type": "answer",
+   "course": "demo",
+   "student": "ann-lee",
+   "session": "34b509a6-ab19-5654-8891-03e7da4e6496",
+   "data": {
+    "lesson": "L02",
+    "subtopic": "ST03",
+    "question_id": "Q-L02-3",
+    "type": "true-false",
+    "difficulty": 1,
+    "score": 1.0,
+    "answer": "true",
+    "feedback": "Correct.",
+    "source": "studyapp",
+    "hint_used": false,
+    "grader": "auto",
+    "exam_id": "Q-L02"
+   }
+  },
+  {
+   "v": 1,
+   "id": "1d16c18f-9e30-5aff-ac03-493b3845348c",
+   "ts": "2026-11-03T07:08:00Z",
+   "device": "desktop",
+   "seq": 23,
+   "type": "answer",
+   "course": "demo",
+   "student": "ann-lee",
+   "session": "34b509a6-ab19-5654-8891-03e7da4e6496",
+   "data": {
+    "lesson": "L02",
+    "subtopic": "ST04",
+    "question_id": "Q-L02-4",
+    "type": "mcq",
+    "difficulty": 2,
+    "score": 0.0,
+    "answer": "A",
+    "feedback": "Not quite — the correct answer is B) It has at least two leaves",
+    "source": "studyapp",
+    "hint_used": false,
+    "grader": "auto",
+    "exam_id": "Q-L02"
+   }
+  },
+  {
+   "v": 1,
+   "id": "f3007ec7-f99c-5675-8c5c-a6d86fd90927",
+   "ts": "2026-11-03T07:09:00Z",
+   "device": "desktop",
+   "seq": 24,
+   "type": "answer",
+   "course": "demo",
+   "student": "ann-lee",
+   "session": "34b509a6-ab19-5654-8891-03e7da4e6496",
+   "data": {
+    "lesson": "L02",
+    "subtopic": "ST04",
+    "question_id": "Q-L02-5",
+    "type": "true-false",
+    "difficulty": 2,
+    "score": 1.0,
+    "answer": "true",
+    "feedback": "Correct.",
+    "source": "studyapp",
+    "hint_used": false,
+    "grader": "auto",
+    "exam_id": "Q-L02"
+   }
+  },
+  {
+   "v": 1,
+   "id": "4c708522-4c98-5957-9d5c-34afdf7925d3",
+   "ts": "2026-11-03T07:09:00Z",
+   "device": "desktop",
+   "seq": 25,
+   "type": "exam_submit",
+   "course": "demo",
+   "student": "ann-lee",
+   "session": "34b509a6-ab19-5654-8891-03e7da4e6496",
+   "data": {
+    "exam_id": "Q-L02",
+    "answers": [
+     "Q-L02-1",
+     "Q-L02-2",
+     "Q-L02-3",
+     "Q-L02-4",
+     "Q-L02-5"
+    ],
+    "score": 0.75
+   }
+  },
+  {
+   "v": 1,
+   "id": "3cd73708-a951-5821-ae6c-9c6e53283b98",
+   "ts": "2026-11-03T07:09:00Z",
+   "device": "desktop",
+   "seq": 26,
+   "type": "lesson_done",
+   "course": "demo",
+   "student": "ann-lee",
+   "session": null,
+   "data": {
+    "lesson": "L02"
+   }
+  },
+  {
+   "v": 1,
+   "id": "9e8f08b3-7c44-5568-80f1-0c9e74e776b1",
+   "ts": "2026-11-03T07:09:00Z",
+   "device": "desktop",
+   "seq": 27,
+   "type": "session_finish",
+   "course": "demo",
+   "student": "ann-lee",
+   "session": "34b509a6-ab19-5654-8891-03e7da4e6496",
+   "data": {
+    "summary": null
+   }
+  },
+  {
+   "v": 1,
+   "id": "923c34b3-d0e6-5375-8e07-e0aead30c954",
+   "ts": "2026-11-04T07:00:00Z",
+   "device": "desktop",
+   "seq": 28,
+   "type": "session_start",
+   "course": "demo",
+   "student": "ann-lee",
+   "session": "b984e572-c28c-59b6-bd00-b467cd0f653e",
+   "data": {
+    "number": 3,
+    "plan_day": 3
+   }
+  },
+  {
+   "v": 1,
+   "id": "83443ed4-fc6b-559f-b31b-8ec031b9617f",
+   "ts": "2026-11-04T07:01:00Z",
+   "device": "desktop",
+   "seq": 29,
+   "type": "answer",
+   "course": "demo",
+   "student": "ann-lee",
+   "session": "b984e572-c28c-59b6-bd00-b467cd0f653e",
+   "data": {
+    "lesson": "L02",
+    "subtopic": "ST03",
+    "question_id": "L02-Q1",
+    "type": "mcq",
+    "difficulty": 1,
+    "score": 1.0,
+    "answer": "A",
+    "feedback": "Correct.",
+    "source": "studyapp",
+    "hint_used": false,
+    "grader": "auto"
+   }
+  }
+ ],
+ "desktop_progress": {
+  "lessons_completed": [
+   "L01",
+   "L02"
+  ],
+  "summary": {
+   "answers": 14,
+   "mastery_pct": 0.0,
+   "coverage_pct": 100.0,
+   "overall_accuracy": 0.821
+  },
+  "subtopics": {
+   "ST01": {
+    "title": "Graphs: vertices and edges",
+    "weight": 3,
+    "attempts": 4,
+    "correct": 3.5,
+    "overall_accuracy": 0.875,
+    "recent_accuracy": 0.786,
+    "level": "proficient",
+    "repetitions_required": 2,
+    "last_attempt": "2026-11-02",
+    "next_review": "2026-11-05",
+    "due": true
+   },
+   "ST02": {
+    "title": "Degree and the handshake lemma",
+    "weight": 2,
+    "attempts": 2,
+    "correct": 2.0,
+    "overall_accuracy": 1.0,
+    "recent_accuracy": 0.833,
+    "level": "proficient",
+    "repetitions_required": 1,
+    "last_attempt": "2026-11-02",
+    "next_review": "2026-11-05",
+    "due": true
+   },
+   "ST03": {
+    "title": "Paths, cycles and connectivity",
+    "weight": 3,
+    "attempts": 5,
+    "correct": 4.0,
+    "overall_accuracy": 0.8,
+    "recent_accuracy": 0.667,
+    "level": "developing",
+    "repetitions_required": 2,
+    "last_attempt": "2026-11-04",
+    "next_review": "2026-11-05",
+    "due": true
+   },
+   "ST04": {
+    "title": "Trees",
+    "weight": 2,
+    "attempts": 3,
+    "correct": 2.0,
+    "overall_accuracy": 0.667,
+    "recent_accuracy": 0.571,
+    "level": "developing",
+    "repetitions_required": 3,
+    "last_attempt": "2026-11-03",
+    "next_review": "2026-11-04",
+    "due": true
+   }
+  },
+  "updated": "2026-11-05T12:00:00"
+ },
+ "desktop_mirror": [
+  {
+   "ts": "2026-11-02T09:01:00",
+   "session": 1,
+   "lesson": "L01",
+   "subtopic": "ST01",
+   "question_id": "L01-Q1",
+   "type": "mcq",
+   "difficulty": 1,
+   "score": 1.0,
+   "answer": "C",
+   "feedback": "Correct.",
+   "source": "studyapp",
+   "answer_id": 1
+  },
+  {
+   "ts": "2026-11-02T09:05:00",
+   "session": 1,
+   "lesson": "L01",
+   "subtopic": "ST01",
+   "question_id": "Q-L01-1",
+   "type": "true-false",
+   "difficulty": 1,
+   "score": 1.0,
+   "answer": "true",
+   "feedback": "Correct.",
+   "source": "studyapp",
+   "answer_id": 5
+  },
+  {
+   "ts": "2026-11-02T09:06:00",
+   "session": 1,
+   "lesson": "L01",
+   "subtopic": "ST01",
+   "question_id": "Q-L01-2",
+   "type": "mcq",
+   "difficulty": 2,
+   "score": 1.0,
+   "answer": "B",
+   "feedback": "Correct.",
+   "source": "studyapp",
+   "answer_id": 6
+  },
+  {
+   "ts": "2026-11-02T09:08:00",
+   "session": 1,
+   "lesson": "L01",
+   "subtopic": "ST02",
+   "question_id": "Q-L01-4",
+   "type": "mcq",
+   "difficulty": 2,
+   "score": 1.0,
+   "answer": "B",
+   "feedback": "Correct.",
+   "source": "studyapp",
+   "answer_id": 8
+  },
+  {
+   "ts": "2026-11-02T09:09:00",
+   "session": 1,
+   "lesson": "L01",
+   "subtopic": "ST02",
+   "question_id": "Q-L01-5",
+   "type": "true-false",
+   "difficulty": 2,
+   "score": 1.0,
+   "answer": "false",
+   "feedback": "Correct.",
+   "source": "studyapp",
+   "answer_id": 9
+  },
+  {
+   "ts": "2026-11-02T09:02:00",
+   "session": 1,
+   "lesson": "L01",
+   "subtopic": "ST01",
+   "question_id": "L01-Q2",
+   "type": "short",
+   "difficulty": 1,
+   "score": 0.5,
+   "answer": "a free text answer",
+   "feedback": "Half way there.",
+   "source": "studyapp",
+   "answer_id": 2
+  },
+  {
+   "ts": "2026-11-03T09:01:00",
+   "session": 2,
+   "lesson": "L02",
+   "subtopic": "ST03",
+   "question_id": "L02-Q1",
+   "type": "mcq",
+   "difficulty": 1,
+   "score": 1.0,
+   "answer": "A",
+   "feedback": "Correct.",
+   "source": "studyapp",
+   "answer_id": 10
+  },
+  {
+   "ts": "2026-11-03T09:02:00",
+   "session": 2,
+   "lesson": "L02",
+   "subtopic": "ST03",
+   "question_id": "L02-Q2",
+   "type": "true-false",
+   "difficulty": 2,
+   "score": 0.0,
+   "answer": "true",
+   "feedback": "Not quite — the statement is False.",
+   "source": "studyapp",
+   "answer_id": 11
+  },
+  {
+   "ts": "2026-11-03T09:03:00",
+   "session": 2,
+   "lesson": "L02",
+   "subtopic": "ST04",
+   "question_id": "L02-Q3",
+   "type": "short",
+   "difficulty": 1,
+   "score": 1.0,
+   "answer": "9",
+   "feedback": "Correct.",
+   "source": "studyapp",
+   "answer_id": 12
+  },
+  {
+   "ts": "2026-11-03T09:05:00",
+   "session": 2,
+   "lesson": "L02",
+   "subtopic": "ST03",
+   "question_id": "Q-L02-1",
+   "type": "mcq",
+   "difficulty": 2,
+   "score": 1.0,
+   "answer": "A",
+   "feedback": "Correct.",
+   "source": "studyapp",
+   "answer_id": 14
+  },
+  {
+   "ts": "2026-11-03T09:07:00",
+   "session": 2,
+   "lesson": "L02",
+   "subtopic": "ST03",
+   "question_id": "Q-L02-3",
+   "type": "true-false",
+   "difficulty": 1,
+   "score": 1.0,
+   "answer": "true",
+   "feedback": "Correct.",
+   "source": "studyapp",
+   "answer_id": 16
+  },
+  {
+   "ts": "2026-11-03T09:08:00",
+   "session": 2,
+   "lesson": "L02",
+   "subtopic": "ST04",
+   "question_id": "Q-L02-4",
+   "type": "mcq",
+   "difficulty": 2,
+   "score": 0.0,
+   "answer": "A",
+   "feedback": "Not quite — the correct answer is B) It has at least two leaves",
+   "source": "studyapp",
+   "answer_id": 17
+  },
+  {
+   "ts": "2026-11-03T09:09:00",
+   "session": 2,
+   "lesson": "L02",
+   "subtopic": "ST04",
+   "question_id": "Q-L02-5",
+   "type": "true-false",
+   "difficulty": 2,
+   "score": 1.0,
+   "answer": "true",
+   "feedback": "Correct.",
+   "source": "studyapp",
+   "answer_id": 18
+  },
+  {
+   "ts": "2026-11-04T09:01:00",
+   "session": 3,
+   "lesson": "L02",
+   "subtopic": "ST03",
+   "question_id": "L02-Q1",
+   "type": "mcq",
+   "difficulty": 1,
+   "score": 1.0,
+   "answer": "A",
+   "feedback": "Correct.",
+   "source": "studyapp",
+   "answer_id": 19
+  }
+ ],
+ "sessions": [
+  {
+   "number": 1,
+   "plan_day": 1,
+   "started_at": "2026-11-02T09:00:00",
+   "ended_at": "2026-11-02T09:09:00"
+  },
+  {
+   "number": 2,
+   "plan_day": 2,
+   "started_at": "2026-11-03T09:00:00",
+   "ended_at": "2026-11-03T09:09:00"
+  },
+  {
+   "number": 3,
+   "plan_day": 3,
+   "started_at": "2026-11-04T09:00:00",
+   "ended_at": null
+  }
+ ],
+ "attempts": [
+  {
+   "exam_id": "Q-L01",
+   "started_at": "2026-11-02T09:04:00",
+   "submitted_at": "2026-11-02T09:09:00",
+   "score": 1.0
+  },
+  {
+   "exam_id": "Q-L02",
+   "started_at": "2026-11-03T09:04:00",
+   "submitted_at": "2026-11-03T09:09:00",
+   "score": 0.75
+  }
+ ],
+ "hints": 1,
+ "pending": 5
+}

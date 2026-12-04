@@ -48,12 +48,16 @@ StudySuite/
   students/<student>/profile.json            {name, slug, created_at}                             teacher PC (from inbox)
   students/<student>/<slug>/events-<device-id>.jsonl   the device's whole log                    teacher PC (from inbox)
   teacher/<slug>/grades.jsonl, notes.jsonl   grade / note events                                  teacher PC
-  feedback/<student>/<slug>.feedback.zip     manifest.json + teacher/<slug>/{grades,notes}.jsonl of that student   teacher PC
+  feedback/<student>/<slug>.feedback.zip     manifest.json + teacher/<slug>/{grades,notes}.jsonl of that student
+                                             + students/<student>/<slug>/events-desktop.jsonl (v2: the PC's own study)   teacher PC
+  students/<student>/<slug>/events-desktop.jsonl   copy of that member (never read back as a device log)       teacher PC
 ```
 `device-id` = random UUID created on first launch. A student using two phones has two
 event files; readers merge them. Progress zip = `manifest.json` (`kind: "study-progress"`) +
 `students/<s>/profile.json` + `students/<s>/<course>/events-<device>.jsonl` per course.
-Feedback zip manifest: `{kind: "study-feedback", v, course, student, generated_at, grades, notes, content_sha256}`.
+Feedback zip manifest (v2): `{kind: "study-feedback", v: 2, course, student, generated_at, grades, notes,
+desktop_events, desktop_start_date, content_sha256}` (`content_sha256` covers every member + the start date).
+Phones accept v1 files (no desktop member) too. The device id `desktop` is reserved for the PC.
 Privacy option: per-student `inbox/<s>/` and `feedback/<s>/` folders shared only with that student.
 
 ## 4. Event schema (the sync protocol — versioned, shared by phone and desktop)
@@ -71,6 +75,7 @@ One JSON object per line, UTF-8, never rewritten except by re-uploading the same
 | `lesson_done` | `{lesson}` |
 | `exam_submit` | `{exam_id, answers:[question_id…], score}` |
 | `run` | `{question_id, status, matches_expected}` (no code, no output) |
+| `self_grade` | `{answer_event_id, score, feedback}` — self-teaching mode: the student graded an answer of **this device's** log (score 0/0.5/1, never null) |
 Teacher files use the same envelope with `type: "grade"` (`{answer_event_id, score, feedback}`)
 and `type: "note"` (`{note_id, subtopic, body_md}`), `device: "teacher"`, `student` = the student slug,
 `session` = the answer's session or null.
@@ -78,7 +83,18 @@ Clarifications (still v=1, implemented in `apps/studyapp/events.py`): `session` 
 session; optional `answer` data keys the desktop uses: `lesson`, `hint_used`, `exam_id` (exam answers are
 `answer` events with `exam_id`, followed by one `exam_submit`); readers skip invalid lines and an
 unterminated last line, and ignore events whose `course`/`student` don't match the folder. Merge rule: union all files, dedupe by `id`, order by (`ts`, `device`,
-`seq`); a `grade` overrides the `score` of the answer it references. Changing the schema
+`seq`); a `grade` overrides the `score` of the answer it references.
+Additions, still v=1 (both sides, with tests, 2026-12-04):
+- `self_grade` (student type, above): the PC applies the latest one per answer with grader `self`; a teacher
+  grade is never overridden. Readers that predate it skip such lines as unknown (nothing else breaks).
+- `answer` data may carry `grader` (`auto` | `teacher` | `self`): set in the PC's own export.
+- **Desktop events** (`device: "desktop"`): the PC's own history of a student (`drive.desktop_events`):
+  rows with `event_id IS NULL` (never rows merged from phones; lessons/hints the phone logs already report
+  are left out). `session_start/finish`, `answer` (current score incl. teacher/self grade; pending = null;
+  answers of unsubmitted exams left out), `hint`, `lesson_done`, `exam_submit`. Ids are uuid5 over
+  course/student/kind/row id (re-running sync never makes new ids); `seq` follows (ts, kind, row); `ts` =
+  the DB's local time in UTC. An answer event may be re-sent with a new score under the same id (graded on
+  the PC meanwhile): readers update it. Phones never send them; the PC's inbox refuses device `desktop`. Changing the schema
 means bumping `v` and updating **both** the TypeScript and the Python side in the same change.
 
 ## 5. Sharing flow (offline-first, file-based)
@@ -102,6 +118,17 @@ means bumping `v` and updating **both** the TypeScript and the Python side in th
   feedback from your tutor", progress recomputed); only the latest grade per answer. `note` → a
   tutor note (next in the running session, or at the next one). Applied ids go to `teacher_events`,
   so re-importing changes nothing. Feedback never enters the student's own event log.
+  **PC progress (v2)**: if the file is for this phone's student (`manifest.student` = slug of the phone's
+  name; otherwise refused with a message), `events-desktop.jsonl` is applied first (`src/app/desktopEvents.ts`):
+  finished PC sessions (history, numbers kept unless taken), answers (`answers.event_id` = the desktop
+  event id, so grades for PC answers work; mirrored, progress recomputed; a new score under a known id
+  updates the row), hints, lessons done, exams (answers linked, score recomputed). Start date = the earlier
+  of phone and PC. Applied ids go to `desktop_events` (id → local row + score signature): idempotent, and
+  never written to `device_events`, so never sent back. Then grades and notes as above.
+  In self-teaching mode the button reads **Get progress from the PC**.
+- **Self-teaching mode** (phone Settings, kv `self_teaching`): open answers are self-graded on the phone
+  (study-app skill §5); each self-grade is logged as `self_grade` (answer referenced by its event id) and
+  reaches the PC with "Send my progress". Answers that came from the PC are self-graded on the PC.
 
 ## 6. Optional future: automatic sync with the Drive API (needs Google Cloud, not available now)
 `GoogleDriveStore` (REST v3) and `SyncDriver` stay in the code, tested with fakes, but are not
@@ -134,7 +161,9 @@ same function the desktop `readAloud()` uses.
   progress zips (`inbox/**`, `--inbox` dirs), then merge all event
   files into the topic DB / `students/<name>/answers.jsonl` (dedupe by event id) so
   `status`, `pending`, `grade`, `note` work; `grade`/`note` also append to `teacher/<slug>/*.jsonl`,
-  and the next `sync-drive` writes `feedback/<student>/<slug>.feedback.zip`.
+  and the next `sync-drive` writes `feedback/<student>/<slug>.feedback.zip` (v2: plus every student's
+  desktop history as `events-desktop.jsonl`, also for students without a phone; rewritten only when the
+  content changed). `grade` of a desktop answer appends a grade referencing its desktop event id.
 - Add tests to `apps/studyapp/tests` for publish, merge/dedupe, grade round-trip.
 
 ## 9. Known limitation to tell the user
@@ -189,3 +218,17 @@ the hosted-server option instead.
   (phone events → export zip → `sync-drive --inbox` → `grade` → feedback zip → applied on the phone).
 - Emulator check (no Google account): Downloads stood in for Drive; the Downloads provider granted
   persistable access. Not verified: the real Google Drive provider (persistable access, "Save to Drive").
+
+## 13. As built (2026-12-04: PC progress on the phone, self-teaching mode)
+- Desktop (`drive.py`): `desktop_events`, `desktop_event_id`, `to_utc` (`LOCAL_TZ` pins the zone in goldens),
+  `write_feedback(lay, slug, desktop)` (manifest v2), `sync_course` exports every student of the topic DB;
+  `_merge_device_file` refuses device `desktop`; `events.phone_files` / `read_student` skip `events-desktop.jsonl`;
+  `_apply_self_grade`. Tests: `tests/test_drive_desktop.py`, `tests/test_self_teaching.py`.
+- Phone: `src/app/desktopEvents.ts` (`applyDesktopEvents`, `utcToLocal`), `CourseRuntime.applyDesktop`,
+  `SqlStateStore.desktop_events` / `updateStudent`, `parseFeedbackFiles` → `desktop`, `desktopStart`;
+  `platform/library.importFeedback` applies PC history only for the phone's own student. Self-teaching:
+  `StudyEngine.selfGrade`, `LocalApi` `/settings` + `/self-grade`, `engineEventSink` maps answer id → event id,
+  Settings toggle (`library.selfTeaching`), wording in `src/ui/labels.ts`.
+- Parity: `golden/desktop_sync.json` (a PC scenario exported → the phone reproduces the PC's progress and
+  mirror), `sessions.json` scenario `self_teaching`, `api.json` self-teaching flow. Tests:
+  `tests/desktopSync.test.ts` (incl. a round trip through the real `sync-drive`), `tests/selfTeaching.test.ts`.

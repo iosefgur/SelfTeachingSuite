@@ -356,6 +356,14 @@ class Driver:
                             (self.student["id"], step["qid"])).fetchone()[0]
             a = pb.grade_answer(c, self.topic, aid, score=step["score"], feedback=step["feedback"], grader="teacher")
             out = {"answer_id": aid, "score": a["score"], "grader": a["grader"]}
+        elif op == "self_mode":
+            pb.set_self_teaching(c, self.student["slug"], step["on"])
+            out = None
+        elif op == "self_grade":
+            aid = c.execute("SELECT id FROM answers WHERE student_id = ? AND question_id = ? ORDER BY id DESC LIMIT 1",
+                            (self.student["id"], step["qid"])).fetchone()[0]
+            a = pb.self_grade(c, self.topic, aid, step["score"])
+            out = {"answer_id": aid, "score": a["score"], "grader": a["grader"], "feedback": a["feedback"]}
         elif op == "insert_item":
             with c:
                 c.execute("INSERT INTO session_items (session_id, seq, kind, ref_id, origin) VALUES (?,?,?,?,?)",
@@ -472,6 +480,42 @@ def scenarios() -> list[dict]:
         d.day(3)
         d.do({"op": "start"})
         d.walk("alt")
+        d.do({"op": "finish"})
+        d.do({"op": "progress"})
+        d.do({"op": "mirror"})
+
+    @scenario
+    def self_teaching(d: Driver):
+        """Self-teaching mode: open answers self-graded at once (with a hint cap), an exam self-graded after submit."""
+        d.day(2)
+        d.do({"op": "student", "name": "Sol"})
+        d.do({"op": "self_mode", "on": True})
+        d.do({"op": "start"})
+        d.do({"op": "hint", "qid": "L01-Q4"})
+        scores = [1.0, 0.5, 0.0]
+        for _ in range(300):
+            item = d.next_row()
+            if item is None:
+                break
+            if item["kind"] == "question":
+                d.tick()
+                out = d.do({"op": "answer", "response": d.respond("pending", item["ref_id"])})
+                if out["status"] == "pending":
+                    d.do({"op": "self_grade", "qid": item["ref_id"], "score": scores[0]})
+                    scores.append(scores.pop(0))
+            elif item["kind"] == "exam":
+                st = d.do({"op": "exam_start", "exam": item["ref_id"]})
+                for qid in st["questions"]:
+                    d.tick()
+                    d.do({"op": "exam_save", "qid": qid, "response": d.respond("pending", qid)})
+                res = d.do({"op": "exam_submit"})
+                for it in res["items"]:
+                    if it["status"] == "pending":
+                        d.do({"op": "self_grade", "qid": it["question_id"], "score": scores[0]})
+                        scores.append(scores.pop(0))
+                d.do({"op": "self_grade", "qid": res["items"][-1]["question_id"], "score": 1.0})                     if res["items"][-1]["status"] == "pending" else None
+            else:
+                d.do({"op": "complete"})
         d.do({"op": "finish"})
         d.do({"op": "progress"})
         d.do({"op": "mirror"})
@@ -597,6 +641,69 @@ def drive_sim_golden() -> dict:
         }
 
 
+# ---------------------------------------------------------------- desktop progress → phone (feedback v2)
+
+DESKTOP_OFFSET_MIN = 120          # the PC's zone in this golden (UTC+2): makes the golden machine-independent
+
+
+def desktop_sync_golden() -> dict:
+    """A student studies on the PC (real sessions.py): pending answer, hint, quiz, teacher grade, an
+    unfinished session. Recorded: the events drive.desktop_events exports for the phone, and the PC's
+    own progress / answers.jsonl, which the phone must reproduce from those events."""
+    from datetime import timezone
+    drv.LOCAL_TZ = timezone(timedelta(minutes=DESKTOP_OFFSET_MIN))
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            topic = new_topic(Path(tmp))
+            conn = dbmod.connect(topic.db_path)
+            try:
+                d = Driver(conn, topic)
+                d.day(2)
+                d.do({"op": "student", "name": "Ann Lee"})
+                d.do({"op": "start"})
+                qid = conn.execute("""SELECT i.ref_id FROM session_items i JOIN questions q ON q.id = i.ref_id
+                                      WHERE i.session_id = ? AND i.kind = 'question' AND q.hint != '' ORDER BY i.seq LIMIT 1""",
+                                   (d.session["id"],)).fetchone()[0]
+                d.do({"op": "hint", "qid": qid})
+                d.walk("pending")
+                d.do({"op": "finish"})
+                d.day(3)
+                pending = [r[0] for r in conn.execute("SELECT question_id FROM answers WHERE score IS NULL ORDER BY id")]
+                if pending:
+                    d.do({"op": "grade", "qid": pending[0], "score": 0.5, "feedback": "Half way there."})
+                d.do({"op": "start"})
+                d.walk("alt")
+                d.do({"op": "finish"})
+                d.day(4)
+                d.do({"op": "start", "ahead": True})
+                for _ in range(10):                          # an unfinished session: a couple of items only
+                    item = d.next_row()
+                    if item is None or item["kind"] == "question":
+                        break
+                    d.do({"op": "complete"})
+                if d.next_row() is not None and d.next_row()["kind"] == "question":
+                    d.tick()
+                    d.do({"op": "answer", "response": d.respond("right", d.next_row()["ref_id"])})
+                student = conn.execute("SELECT * FROM students WHERE slug = 'ann-lee'").fetchone()
+                events = drv.desktop_events(conn, topic, student)
+                Clock.t = datetime(2026, 11, 5, 12, 0, 0)
+                prog = d.prog()
+                mirror = d.do({"op": "mirror"})
+                sessions = [dict(r) for r in conn.execute("SELECT number, plan_day, started_at, ended_at FROM sessions ORDER BY id")]
+                attempts = [dict(r) for r in conn.execute("SELECT exam_id, started_at, submitted_at, score FROM exam_attempts "
+                                                          "WHERE submitted_at IS NOT NULL ORDER BY id")]
+                hints = conn.execute("SELECT COUNT(*) FROM hint_requests").fetchone()[0]
+                pending_n = conn.execute("SELECT COUNT(*) FROM answers WHERE score IS NULL").fetchone()[0]
+            finally:
+                conn.close()
+    finally:
+        drv.LOCAL_TZ = None
+    return {"offset_minutes": DESKTOP_OFFSET_MIN, "now": Clock.now_str(), "today": Clock.now_str()[:10],
+            "student": {"name": student["name"], "slug": student["slug"], "start_date": student["start_date"]},
+            "events": events, "desktop_progress": prog, "desktop_mirror": mirror, "sessions": sessions,
+            "attempts": attempts, "hints": hints, "pending": pending_n}
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         topic = new_topic(Path(tmp))
@@ -609,6 +716,7 @@ def main() -> int:
     dump("progress.json", progress_cases())
     dump("sessions.json", scenarios(), compact=True)
     dump("drive_sim.json", drive_sim_golden())
+    dump("desktop_sync.json", desktop_sync_golden())
     return 0
 
 

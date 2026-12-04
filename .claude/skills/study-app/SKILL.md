@@ -79,8 +79,23 @@ Indexes: answers(student_id, subtopic_id), answers(score) WHERE score IS NULL.
 - Hint used → max score 0.5.
 - Pending answers show "awaiting tutor feedback" in the UI and count toward
   progress only once graded.
-- `record_answer()` mirrors to `answers.jsonl` **only when scored** (auto or
-  teacher), then runs `tools/progress.py update`.
+- `record_answer()` mirrors to `answers.jsonl` **only when scored** (auto,
+  teacher or self), then runs `tools/progress.py update`.
+- Graders (`answers.grader`, `progress_bridge.GRADERS`): `auto`, `teacher` (`grade`), `self`.
+  `teacher` and `self` count the same in progress (score only; rule 10). Only a teacher grade is
+  shown as "new feedback" (`feedback_seen = 0`).
+- **Self-teaching mode** ("I am my own teacher", off by default): per student, `students.profile`
+  `{"self_teaching": true}`, toggled on the dashboard (`PUT /students/{slug}/settings`); on the
+  phone it is a device setting (Settings). For open answers (explain, exercise incl. lab/evidence
+  and code questions, short answers not in `accept`) in practice, repetitions and exams: after
+  submitting (exams: after the whole exam), the model answer and grading notes are shown with
+  **Got it (1) / Partly (0.5) / Missed (0)** → `POST /answers/{id}/self-grade` →
+  `progress_bridge.self_grade()` (grader `self`, hint cap still applies, mirrored and progress
+  recomputed at once; a self-grade can be changed, a teacher grade cannot). Not yet self-graded
+  answers are listed on the dashboard ("Grade your own answers", `to_self_grade`), never in
+  `pending`; the UI drops tutor wording and counters (tutor notes still show). Answers are
+  self-graded on the device where they were given (phone answers on the phone → `self_grade`
+  event, android-app skill §4).
 
 ## 6. Session builder (implements adaptive-teaching)
 1. Plan day = days since `students.start_date` + 1 (capped at period length).
@@ -103,7 +118,9 @@ Two consecutive 0 scores on a subtopic → insert the remedial lesson chunk
 | POST /students {name} | start: create student + student folder + profile.md |
 | POST /students/{slug}/sessions | start or resume today's session → session id |
 | GET /sessions/{id}/next | next item (lesson chunk HTML / question **without key** / exam) |
-| POST /questions/{qid}/answer {session_id, response, hint_used} | grade or queue → score/feedback or `pending` |
+| POST /questions/{qid}/answer {session_id, response, hint_used} | grade or queue → score/feedback or `pending` (+ `self_grade: true` in self-teaching mode) |
+| PUT /students/{slug}/settings {self_teaching} | self-teaching mode on/off (profile) |
+| POST /answers/{id}/self-grade {score: 0, 0.5, 1} | self-teaching mode: the student grades an open answer → score, grader `self`, `attempt_score` |
 | GET /questions/{qid}/hint | hint derived from grading notes (marks hint_used) |
 | POST /exams/{eid}/attempts · POST /exam-attempts/{id}/submit | exam flow; feedback only after submit |
 | GET /students/{slug}/progress | progress.json content for dashboard |
@@ -226,6 +243,8 @@ only names and course slugs — progress always comes from each course's DB.
 - Importer: sample plan → expected counts; malformed question reported; re-import keeps answers.
 - Key hiding: `/next` and `/answer` (before submit) never contain `answer_key`/`grading_notes`; exam items hide feedback until submit.
 - Grading: mcq/tf/short auto cases, hint cap, pending queue + `grade`.
+- Self-teaching (`test_self_teaching.py`): off = unchanged; on = immediate self-grade, not in `pending`,
+  hint cap, exam self-grading after submit, phone `self_grade` merged with grader `self`.
 - Parity: answers recorded through the app produce the same `progress.json` as `tools/progress.py update` on the mirrored `answers.jsonl`.
 - Session builder: repetitions before new material; struggling > 4 → no new lesson; resume continues at first todo.
 - Start/continue: creating a student creates its folder; second start resumes.

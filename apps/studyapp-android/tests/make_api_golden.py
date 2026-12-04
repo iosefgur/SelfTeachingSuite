@@ -139,6 +139,24 @@ def main() -> int:
                 r.call("GET", f"/api/students/{slug}/history")
                 r.call("GET", "/api/students")
 
+                # self-teaching mode (Bob): open answers + exam answers graded by the student
+                r.call("PUT", "/api/students/bob/settings", {"self_teaching": True})
+                r.call("GET", "/api/students/bob")
+                sb = r.call("POST", "/api/students/bob/sessions", {"ahead": False})
+                r.learn("bob", sb["session_id"], "right")
+                d = r.call("GET", "/api/students/bob")
+                for i, x in enumerate(d["to_self_grade"]):
+                    r.call("POST", f"/api/answers/{x['answer_id']}/self-grade", {"score": [1, 0.5, 0][i % 3]})
+                if d["to_self_grade"]:
+                    r.call("POST", f"/api/answers/{d['to_self_grade'][0]['answer_id']}/self-grade", {"score": 0.7})   # 400
+                    r.call("POST", f"/api/answers/{d['to_self_grade'][0]['answer_id']}/self-grade", {"score": 0})     # changed
+                r.call("GET", "/api/students/bob")
+                r.call("GET", "/api/students/bob/history")
+                r.call("POST", f"/api/sessions/{sb['session_id']}/finish")
+                r.call("POST", "/api/answers/1/self-grade", {"score": 1})          # Ann: not in self-teaching mode → 400
+                r.call("PUT", "/api/students/bob/settings", {"self_teaching": False})
+                r.call("GET", "/api/students/bob")
+
                 # errors the UI can meet
                 r.call("GET", "/api/students/nobody")
                 r.call("GET", "/api/students/nobody/progress")

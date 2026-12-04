@@ -80,6 +80,15 @@ function replay(steps: { step: any; out: any; next: any }[], events: EngineEvent
         got = { answer_id: a.id, score: r.score, grader: r.grader };
         break;
       }
+      case "self_mode":
+        state.updateStudent(student!.id, { profile: JSON.stringify(step.on ? { self_teaching: true } : {}) });
+        break;
+      case "self_grade": {
+        const a = state.answers(student!.id).filter((x) => x.question_id === step.qid).sort((x, y) => y.id - x.id)[0];
+        const r = eng.selfGrade(a.id, step.score);
+        got = { answer_id: a.id, score: r.score, grader: r.grader, feedback: r.feedback };
+        break;
+      }
       case "insert_item":
         state.insertItems([{ session_id: session!.id, seq: step.seq, kind: step.kind, ref_id: step.ref, status: "todo", origin: step.origin }]);
         break;

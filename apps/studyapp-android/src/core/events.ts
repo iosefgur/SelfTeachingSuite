@@ -12,6 +12,8 @@ import { cmpStr, sliceCp, strip } from "./py";
 
 export const V = 1;
 export const TEACHER_DEVICE = "teacher";
+/** The PC's own study history (feedback zip member students/<s>/<course>/events-desktop.jsonl). Reserved for the PC. */
+export const DESKTOP_DEVICE = "desktop";
 
 export const STUDENT_TYPES: Record<string, string[]> = {
   session_start: ["number", "plan_day"],
@@ -21,6 +23,8 @@ export const STUDENT_TYPES: Record<string, string[]> = {
   lesson_done: ["lesson"],
   exam_submit: ["exam_id", "answers", "score"],
   run: ["question_id", "status", "matches_expected"],
+  // self-teaching mode: the student graded an open answer of their own (this device's answer event)
+  self_grade: ["answer_event_id", "score", "feedback"],
 };
 export const TEACHER_TYPES: Record<string, string[]> = {
   grade: ["answer_event_id", "score", "feedback"],
@@ -100,11 +104,11 @@ export function eventErrors(ev: unknown): string[] {
   const type = ev.type as string;
   if (!Object.prototype.hasOwnProperty.call(TYPES, type)) return [...out, `unknown type '${type}'`];
   out = [...out, ...TYPES[type].filter((k) => !(k in data)).map((k) => `data.${k} missing`)];
-  if ((type === "answer" || type === "grade" || type === "exam_submit") && "score" in data) {
+  if ((type === "answer" || type === "grade" || type === "self_grade" || type === "exam_submit") && "score" in data) {
     const s = data.score;
     if (s !== null && (typeof s !== "number" || !(s >= 0 && s <= 1))) out.push("data.score must be null or a number 0..1");
   }
-  if (type === "grade" && (data.score === null || data.score === undefined)) out.push("data.score of a grade cannot be null");
+  if ((type === "grade" || type === "self_grade") && (data.score === null || data.score === undefined)) out.push(`data.score of a ${type} cannot be null`);
   if (type === "answer" && "difficulty" in data && ![1, 2, 3].includes(data.difficulty as number)) out.push("data.difficulty must be 1, 2 or 3");
   if (type === "exam_submit" && !Array.isArray(data.answers ?? [])) out.push("data.answers must be a list of question ids");
   return out;
@@ -191,11 +195,13 @@ export const layout = {
   profile: (student: string) => `students/${student}/profile.json`,
   eventsDir: (student: string, course: string) => `students/${student}/${course}/`,
   eventsFile: (student: string, course: string, device: string) => `students/${student}/${course}/events-${device}.jsonl`,
+  desktopEvents: (student: string, course: string) => `students/${student}/${course}/events-${DESKTOP_DEVICE}.jsonl`,
   grades: (course: string) => `teacher/${course}/grades.jsonl`,
   notes: (course: string) => `teacher/${course}/notes.jsonl`,
 };
 
-export const isEventsFile = (path: string): boolean => /\/events-[^/]+\.jsonl$/.test(path);
+/** A device log (events-*.jsonl), not the PC's own events-desktop.jsonl. */
+export const isEventsFile = (path: string): boolean => /\/events-[^/]+\.jsonl$/.test(path) && !path.endsWith(`/events-${DESKTOP_DEVICE}.jsonl`);
 
 export interface StudentLog {
   student: string;
@@ -225,9 +231,11 @@ export function readStudent(
   grades: Iterable<StudyEvent> = [],
 ): StudentLog {
   const res = emptyRead();
-  const sorted = [...files].sort((a, b) => cmpStr(a.name, b.name));
+  const sorted = [...files].filter((f) => !f.name.endsWith(`events-${DESKTOP_DEVICE}.jsonl`)).sort((a, b) => cmpStr(a.name, b.name));
   for (const f of sorted) readJsonl(f.content, f.name, res);
-  const mine = res.events.filter((e) => e.course === course && e.student === student && Object.prototype.hasOwnProperty.call(STUDENT_TYPES, e.type));
+  const mine = res.events.filter(
+    (e) => e.course === course && e.student === student && e.device !== DESKTOP_DEVICE && Object.prototype.hasOwnProperty.call(STUDENT_TYPES, e.type),
+  );
   const m = merge(mine);
   return {
     student,
@@ -382,18 +390,36 @@ export class DeviceLog {
   }
 }
 
+/** local answer id → id of the `answer` event it went out as, per device log */
+const answerEventsOf = new WeakMap<DeviceLog, Map<number, string>>();
+
 /**
  * Connect StudyEngine.onEvent to a DeviceLog: the engine's local session numbers become
- * session uuids; answer data drops the local-only keys (ts, session, answer_id).
+ * session uuids; answer data drops the local-only keys (ts, session, answer_id); a `self_grade`
+ * refers to its answer by that answer's event id (`resolve` finds answers sent before a restart).
+ * Returns null for a self_grade whose answer event is unknown (nothing is logged).
  */
-export function engineEventSink(log: DeviceLog): (e: { type: string; session: number | null; data: Record<string, unknown> }) => StudyEvent {
+export function engineEventSink(
+  log: DeviceLog,
+  resolve?: (answerId: number) => string | null,
+): (e: { type: string; session: number | null; data: Record<string, unknown> }) => StudyEvent | null {
+  let sent = answerEventsOf.get(log);
+  if (!sent) answerEventsOf.set(log, (sent = new Map()));
   return (e) => {
     if (e.type === "session_start") return log.startSession(e.data.number as number, e.data.plan_day as number);
     if (e.type === "session_finish") return log.finishSession(e.data.summary);
+    if (e.type === "self_grade") {
+      const id = e.data.answer_id as number;
+      const ref = sent.get(id) ?? resolve?.(id) ?? null;
+      return ref ? log.append("self_grade", { answer_event_id: ref, score: e.data.score, feedback: e.data.feedback ?? "" }) : null;
+    }
     let data = e.data;
     if (e.type === "answer") {
-      const { ts: _ts, session: _s, answer_id: _id, ...rest } = data;
+      const { ts: _ts, session: _s, answer_id: id, ...rest } = data;
       data = rest;
+      const ev = log.append(e.type, data);
+      if (typeof id === "number") sent.set(id, ev.id);
+      return ev;
     }
     return log.append(e.type, data);
   };

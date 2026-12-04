@@ -17,7 +17,8 @@ Study App's web UI on the phone, offline. Design: `.claude/skills/android-app/SK
   - Settings and the course list are in `studyapp`.
 - **Sharing through Google Drive, as files** (no Google sign-in or API): courses come as
   `<course>.study.zip` from the class folder, progress goes back as one `.progress.zip` through the share
-  sheet ("Save to Drive" → `inbox`), and teacher grades/notes come as `<course>.feedback.zip`.
+  sheet ("Save to Drive" → `inbox`), and teacher grades/notes — and the progress made in the PC Study
+  App — come as `<course>.feedback.zip`.
   Teacher guide: `apps/studyapp/DRIVE_SHARING.md`. The Drive REST code (`GoogleDriveStore`) stays dormant:
   it would need a Google Cloud project.
 
@@ -48,7 +49,8 @@ filesystem 8.1.5, share 8.0.3, Vite 8.3.8, marked 18.2.1, fflate 0.8.3.
 - **Start screen** (`src/ui/hub.ts`):
   - The student's name, which is kept on the phone.
   - The installed courses with their progress (day, lessons, mastery, reviews, a session in progress,
-    answers waiting for the teacher, new teacher feedback). If there are updates not sent yet, the card
+    answers waiting for the teacher, new teacher feedback; in self-teaching mode: answers to grade yourself).
+    If there are updates not sent yet, the card
     says how many, with a link to Send my progress.
   - **Add a course**: the system file picker (native `CourseFiles` plugin, ACTION_OPEN_DOCUMENT), where
     the Google Drive app appears as a source. It accepts `<course>.study.zip`, manifest.json + study.db, or
@@ -64,10 +66,15 @@ filesystem 8.1.5, share 8.0.3, Vite 8.3.8, marked 18.2.1, fflate 0.8.3.
   - **Get teacher feedback**: pick `<course>.feedback.zip`. Grades are applied to the answers they refer to
     (the app remembers which event each answer was sent as) and appear as "New feedback from your
     tutor"; progress is recomputed. Notes become tutor notes, shown next in the running session or at the
-    next one. Importing the same file again changes nothing.
+    next one. **It also brings the progress made on the PC** (feedback v2, `events-desktop.jsonl`): PC
+    sessions (as history), answers, lessons done and exams are added, so the dashboard, mastery, due
+    repetitions and exam results show one progress. Only for this phone's student (same name as on the PC).
+    Importing the same file again changes nothing, and none of it is sent back to the PC. In self-teaching
+    mode the button is called **Get progress from the PC**.
 - **Course** (`course.html?c=<course>#/s/<student>`): the desktop UI. "All courses" goes back.
-- **Settings**: student, device id (a random UUID made on first launch), last sent, "How sharing works",
-  About.
+- **Settings**: student, **"I'm teaching myself"** (self-teaching mode: open answers are graded by the
+  student right after the model answer — Got it / Partly / Missed — and count at once; sent to the PC as
+  `self_grade` events), device id (a random UUID made on first launch), last sent, "How sharing works", About.
 - **Read aloud** (`src/platform/tts.ts`) uses Android TTS with the desktop's Listen/Pause/Stop.
   Hebrew uses `he-IL`. Pause stops the current sentence, and Resume says it again.
 - **Run / Try it**: there is no compiler on the phone.
@@ -86,7 +93,9 @@ filesystem 8.1.5, share 8.0.3, Vite 8.3.8, marked 18.2.1, fflate 0.8.3.
 | `src/app/courseRuntime.ts` | One open course: engine + LocalApi + DeviceLogs, and it restores the open session's uuid after a restart. Requests are serialised and flushed before they answer |
 | `src/app/packages.ts` | Finds packages in picked files or zips, and `verifyPackage` |
 | `src/app/progressExport.ts` | Send my progress: the zip's name and contents, the unsent counter |
-| `src/app/feedback.ts` | Get teacher feedback: read `.feedback.zip`, apply grades and notes once (`teacher_events`), back-fill answer event ids |
+| `src/app/feedback.ts` | Get teacher feedback: read `.feedback.zip` (v1/v2), apply grades and notes once (`teacher_events`), back-fill answer event ids |
+| `src/app/desktopEvents.ts` | The PC's study history from the feedback file (`events-desktop.jsonl`) applied once (`desktop_events`), never into the phone's own log |
+| `src/ui/labels.ts` | Start-screen wording that depends on self-teaching mode |
 | `src/app/syncDriver.ts` | `SyncDriver.syncNow()` over any `DriveStore`: course updates, profile, event upload and download. **Dormant** (needs the Drive API) |
 | `src/app/googleDriveStore.ts` | `GoogleDriveStore`: Drive REST v3 list/read/write/stat by path under the shared folder id. **Dormant**: needs a Google Cloud project and OAuth |
 | `src/platform/` | Capacitor-only: SQLite driver (plugin + read-only "NC" package connections), course library and settings, exporter (share sheet / Documents), `courseFiles.ts` (native picker), TTS adapter |
@@ -148,6 +157,11 @@ python apps/studyapp-android/tests/make_api_golden.py  # LocalApi goldens (api.j
   (the same dashboard, next item, session uuid and seq) and checks the stored JSONL is valid.
 - `app.test.ts`: package import (loose files and zips), verification failures, `SyncDriver` on
   `MemoryDriveStore`, and the REST calls `GoogleDriveStore` makes, run against a fake fetch.
+- `desktopSync.test.ts`: PC history applied = the PC's own progress and mirror (golden `desktop_sync.json`),
+  idempotent, not in the own log, merged with phone study, earlier start date, later PC grades, v1/v2 files,
+  another student refused; round trip phone + PC → `sync-drive` → feedback zip → phone (same progress).
+- `selfTeaching.test.ts`: off = unchanged; on = model answer + immediate self-grade, `self_grade` event, hint cap,
+  exam self-grading, PC answers not self-graded on the phone, start-screen wording, round trip to the PC.
 - `feedback.test.ts`: answer event ids, grade + note applied once (also after a restart), skipped grades,
   back-fill, the progress zip name/contents, the unsent counter, course upgrades keeping state, and a
   **round trip through the real desktop** (`tests/roundtrip_teacher.py`: export zip → `sync-drive --inbox`

@@ -178,6 +178,8 @@ type NoId<T> = Omit<T, "id">;
 export interface StateStore {
   students(): StudentRow[];
   insertStudent(row: NoId<StudentRow>): StudentRow;
+  /** optional: profile / start date changes */
+  updateStudent?(id: number, patch: Partial<StudentRow>): void;
 
   sessions(studentId: number): SessionRow[];
   session(id: number): SessionRow | null;
@@ -298,6 +300,9 @@ export class MemoryStateStore implements StateStore {
     const r = { ...row, id: ++this.seq.student };
     this.t.students.push(r);
     return { ...r };
+  }
+  updateStudent(id: number, patch: Partial<StudentRow>) {
+    patchRow(this.t.students, id, patch);
   }
   sessions(studentId: number) {
     return this.t.sessions.filter((s) => s.student_id === studentId).map((r) => ({ ...r }));

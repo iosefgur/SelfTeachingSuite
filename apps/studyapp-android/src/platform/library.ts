@@ -10,6 +10,7 @@ import { utcNow } from "../core/events";
 import { slugify } from "../core/py";
 import type { CourseInstaller, Manifest } from "../core/sync";
 import { CourseRuntime } from "../app/courseRuntime";
+import type { DesktopApplyResult } from "../app/desktopEvents";
 import { type ApplyResult, parseFeedbackFiles } from "../app/feedback";
 import { type CoursePackage, findPackages, type PackageFile, upgradeDecision, verifyPackage } from "../app/packages";
 import { buildProgressZip, type ProgressZip, unsentCount } from "../app/progressExport";
@@ -52,6 +53,15 @@ export async function getSetting(key: string): Promise<string | null> {
 
 export async function setSetting(key: string, value: string): Promise<void> {
   await (await app()).execute([{ sql: "INSERT OR REPLACE INTO kv (key, value) VALUES (?, ?)", values: [key, value] }]);
+}
+
+/** Self-teaching mode on this device ("I'm teaching myself"): open answers are graded by the student. */
+export async function selfTeaching(): Promise<boolean> {
+  return (await getSetting("self_teaching")) === "1";
+}
+
+export async function setSelfTeaching(on: boolean): Promise<void> {
+  await setSetting("self_teaching", on ? "1" : "0");
 }
 
 export async function deviceId(): Promise<string> {
@@ -229,14 +239,18 @@ export async function checkCourseUpdates(read: (uri: string) => Promise<PackageF
 // ---------------------------------------------------------------- teacher feedback
 
 export interface FeedbackImport {
-  applied: { course: string; title: string; result: ApplyResult }[];
+  applied: { course: string; title: string; result: ApplyResult; desktop: DesktopApplyResult | null }[];
   problems: string[];
 }
 
-/** "Get teacher feedback": picked *.feedback.zip files → grades and notes applied to the installed courses. */
+/**
+ * "Get teacher feedback": picked *.feedback.zip files → the PC's study history of this student (if the
+ * file is for this phone's student), then grades and notes, applied to the installed courses.
+ */
 export async function importFeedback(files: PackageFile[]): Promise<FeedbackImport> {
   const { bundles, problems } = parseFeedbackFiles(files);
-  const me = studentSlug((await studentName()) ?? "");
+  const myName = (await studentName()) ?? "";
+  const me = studentSlug(myName);
   const applied: FeedbackImport["applied"] = [];
   for (const b of bundles) {
     const c = await installedCourse(b.course);
@@ -246,7 +260,13 @@ export async function importFeedback(files: PackageFile[]): Promise<FeedbackImpo
     }
     if (b.student && me && b.student !== me) problems.push(`${b.file}: this feedback is for “${b.student}”, not for you (${me}) — only matching answers are updated`);
     const rt = await openCourse(b.course);
-    applied.push({ course: b.course, title: c.title, result: await rt.applyTeacher(b.events) });
+    let desktop: DesktopApplyResult | null = null;
+    if (b.desktop.length) {
+      if (!me) problems.push(`${b.file}: set your name in Settings first — the PC progress in this file is for “${b.student}”`);
+      else if (b.student !== me) problems.push(`${b.file}: the PC progress in this file is for “${b.student}”, not for you (${me}) — not added`);
+      else desktop = await rt.applyDesktop(me, myName, b.desktop, { startDate: b.desktopStart });
+    }
+    applied.push({ course: b.course, title: c.title, result: await rt.applyTeacher(b.events), desktop });
   }
   return { applied, problems };
 }
@@ -262,6 +282,7 @@ export async function openCourse(slug: string): Promise<CourseRuntime> {
     slug,
     title: c.title,
     device: await deviceId(),
+    selfTeaching: await selfTeaching(),
   });
 }
 

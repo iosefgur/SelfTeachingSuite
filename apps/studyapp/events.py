@@ -24,6 +24,9 @@ from typing import Iterable
 
 V = 1
 TEACHER_DEVICE = "teacher"
+# The PC's own study history, exported for the phone (feedback zip member
+# students/<s>/<course>/events-desktop.jsonl). Reserved: never accepted from a phone's export.
+DESKTOP_DEVICE = "desktop"
 
 # type -> data keys that must be present (values may be null where the skill allows it)
 STUDENT_TYPES: dict[str, tuple[str, ...]] = {
@@ -34,6 +37,8 @@ STUDENT_TYPES: dict[str, tuple[str, ...]] = {
     "lesson_done": ("lesson",),
     "exam_submit": ("exam_id", "answers", "score"),
     "run": ("question_id", "status", "matches_expected"),
+    # self-teaching mode: the student graded an open answer of their own (this device's answer event)
+    "self_grade": ("answer_event_id", "score", "feedback"),
 }
 TEACHER_TYPES: dict[str, tuple[str, ...]] = {
     "grade": ("answer_event_id", "score", "feedback"),
@@ -86,12 +91,12 @@ def errors(ev) -> list[str]:
     if ev["type"] not in TYPES:
         return out + [f"unknown type {ev['type']!r}"]
     out += [f"data.{k} missing" for k in TYPES[ev["type"]] if k not in data]
-    if ev["type"] in ("answer", "grade", "exam_submit") and "score" in data:
+    if ev["type"] in ("answer", "grade", "self_grade", "exam_submit") and "score" in data:
         s = data["score"]
         if s is not None and (not isinstance(s, Real) or isinstance(s, bool) or not 0 <= s <= 1):
             out.append("data.score must be null or a number 0..1")
-    if ev["type"] == "grade" and data.get("score") is None:
-        out.append("data.score of a grade cannot be null")
+    if ev["type"] in ("grade", "self_grade") and data.get("score") is None:
+        out.append(f"data.score of a {ev['type']} cannot be null")
     if ev["type"] == "answer" and "difficulty" in data and data["difficulty"] not in (1, 2, 3):
         out.append("data.difficulty must be 1, 2 or 3")
     if ev["type"] == "exam_submit" and not isinstance(data.get("answers", []), list):
@@ -217,6 +222,10 @@ class Layout:
     def events_file(self, student: str, slug: str, device: str) -> Path:
         return self.events_dir(student, slug) / f"events-{device}.jsonl"
 
+    def desktop_events_file(self, student: str, slug: str) -> Path:
+        """The PC's own history of that student (written by sync-drive; a copy of the feedback zip member)."""
+        return self.events_file(student, slug, DESKTOP_DEVICE)
+
     def teacher_dir(self, slug: str) -> Path:
         return self.root / "teacher" / slug
 
@@ -245,7 +254,7 @@ class Layout:
         base = self.root / "students"
         if not base.is_dir():
             return []
-        return sorted(d.name for d in base.iterdir() if (d / slug).is_dir() and any((d / slug).glob("events-*.jsonl")))
+        return sorted(d.name for d in base.iterdir() if (d / slug).is_dir() and any(phone_files(d / slug)))
 
 
 @dataclass
@@ -259,6 +268,11 @@ class StudentLog:
     foreign: int = 0            # valid events whose course/student do not match the folder (ignored)
 
 
+def phone_files(folder: Path) -> list[Path]:
+    """The device logs in students/<s>/<course>/ — every events-*.jsonl except the PC's own events-desktop.jsonl."""
+    return sorted(p for p in folder.glob("events-*.jsonl") if p.name != f"events-{DESKTOP_DEVICE}.jsonl")
+
+
 def read_teacher(layout: Layout, slug: str) -> ReadResult:
     res = ReadResult()
     for p in (layout.grades(slug), layout.notes(slug)):
@@ -270,10 +284,11 @@ def read_teacher(layout: Layout, slug: str) -> ReadResult:
 
 def read_student(layout: Layout, student: str, slug: str, grades: Iterable[dict] = ()) -> StudentLog:
     res = ReadResult()
-    files = sorted(layout.events_dir(student, slug).glob("events-*.jsonl"))
+    files = phone_files(layout.events_dir(student, slug))
     for p in files:
         read_jsonl(p, res)
-    mine = [e for e in res.events if e["course"] == slug and e["student"] == student and e["type"] in STUDENT_TYPES]
+    mine = [e for e in res.events if e["course"] == slug and e["student"] == student and e["type"] in STUDENT_TYPES
+            and e["device"] != DESKTOP_DEVICE]
     merged, dups = merge(mine)
     return StudentLog(student, apply_grades(merged, grades), files=len(files), duplicates=dups,
                       invalid=res.invalid, truncated=res.truncated, foreign=len(res.events) - len(mine))

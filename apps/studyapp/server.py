@@ -53,6 +53,14 @@ class ExamSubmit(BaseModel):
     responses: dict[str, str] = {}
 
 
+class StudentSettings(BaseModel):
+    self_teaching: bool
+
+
+class SelfGrade(BaseModel):
+    score: float
+
+
 class RunRequest(BaseModel):
     language: str
     code: str
@@ -179,7 +187,32 @@ def create_app(topic: Topic, run_enabled: bool = True, allowed_hosts: set[str] |
                 "progress": prog, "due": [{"id": k, **v} for k, v in ss.P.due_list(prog)],
                 "active_session": dict(active) if active else None, "pending_grading": pending, "unseen_notes": notes,
                 "lessons_total": total_lessons, "work_today": has_new or bool(ss.P.due_list(prog)), "can_go_ahead": has_ahead,
-                "feedback": unseen_feedback(conn, s["id"])}
+                "feedback": unseen_feedback(conn, s["id"]), "self_teaching": pb.is_self_teaching(s),
+                "to_self_grade": to_self_grade(conn, s) if pb.is_self_teaching(s) else []}
+
+    def to_self_grade(conn, s) -> list[dict]:
+        """Self-teaching mode: this PC's open answers still waiting for the student's own grade."""
+        rows = conn.execute(
+            """SELECT a.id, a.question_id, a.subtopic_id, a.response, a.exam_attempt_id, q.* FROM answers a
+               JOIN questions q ON q.id = a.question_id LEFT JOIN exam_attempts ea ON ea.id = a.exam_attempt_id
+               WHERE a.student_id = ? AND a.score IS NULL AND a.event_id IS NULL
+                 AND (a.exam_attempt_id IS NULL OR ea.submitted_at IS NOT NULL)
+               ORDER BY a.answered_at, a.id""", (s["id"],)).fetchall()
+        return [{"answer_id": r[0], "question_id": r["question_id"], "subtopic_id": r["subtopic_id"],
+                 "prompt_html": md_to_html(r["prompt_md"]), "response": r["response"], "exam": r["exam_attempt_id"] is not None,
+                 **ss.revealed(r)} for r in rows]
+
+    @app.put("/api/students/{slug}/settings")
+    def student_settings(slug: str, body: StudentSettings, conn=Depends(db)):
+        s = pb.set_self_teaching(conn, student_or_404(conn, slug)["slug"], body.self_teaching)
+        return {"self_teaching": pb.is_self_teaching(s)}
+
+    @app.post("/api/answers/{answer_id}/self-grade")
+    def self_grade(answer_id: int, body: SelfGrade, conn=Depends(db)):
+        a = pb.self_grade(conn, topic, answer_id, body.score)
+        att = conn.execute("SELECT score FROM exam_attempts WHERE id = ?", (a["exam_attempt_id"],)).fetchone()             if a["exam_attempt_id"] is not None else None
+        return {"answer_id": a["id"], "status": "graded", "score": a["score"], "feedback": a["feedback"], "grader": a["grader"],
+                "attempt_score": att["score"] if att else None}
 
     def unseen_feedback(conn, student_id: int) -> list[dict]:
         rows = conn.execute(

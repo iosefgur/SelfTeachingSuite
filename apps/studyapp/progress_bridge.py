@@ -12,6 +12,10 @@ from .grading import apply_hint_cap, auto_feedback, auto_grade
 
 P = progress_module()
 VALID_SCORES = (0.0, 0.5, 1.0)
+# who scored an answer: auto (closed questions), teacher (`grade`), self (self-teaching mode: the student
+# grades their own open answer against the model answer). teacher and self count the same in progress.
+GRADERS = ("auto", "teacher", "self")
+SELF_FEEDBACK = {1.0: "Self-graded: got it.", 0.5: "Self-graded: partly.", 0.0: "Self-graded: missed."}
 
 
 # ---------------------------------------------------------------- students
@@ -43,6 +47,33 @@ def ensure_student(conn: sqlite3.Connection, topic: Topic, name: str, profile: d
         (sd / "profile.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     P.cmd_update(sd)
     return get_student(conn, slug), True
+
+
+def profile_of(student) -> dict:
+    try:
+        p = json.loads(student["profile"] or "{}")
+    except (TypeError, ValueError):
+        return {}
+    return p if isinstance(p, dict) else {}
+
+
+def is_self_teaching(student) -> bool:
+    """Self-teaching mode ("I am my own teacher"): open answers are graded by the student, right away."""
+    return student is not None and profile_of(student).get("self_teaching") is True
+
+
+def set_self_teaching(conn, slug: str, on: bool):
+    s = get_student(conn, slug)
+    if s is None:
+        raise KeyError(f"student '{slug}' not found")
+    prof = profile_of(s)
+    if on:
+        prof["self_teaching"] = True
+    else:
+        prof.pop("self_teaching", None)
+    with conn:
+        conn.execute("UPDATE students SET profile = ? WHERE id = ?", (json.dumps(prof, ensure_ascii=False), s["id"]))
+    return get_student(conn, slug)
 
 
 def progress(topic: Topic, slug: str) -> dict:
@@ -78,7 +109,9 @@ def save_answer(conn, student_id: int, session_id: int | None, q, response: str,
 
 def grade_answer(conn, topic: Topic, answer_id: int, score: float | None = None, feedback: str | None = None,
                  grader: str = "auto", mirror_now: bool = True):
-    """Auto-grade (score=None) or apply a teacher grade. Pending answers stay score=NULL."""
+    """Auto-grade (score=None) or apply a teacher / self grade. Pending answers stay score=NULL."""
+    if grader not in GRADERS:
+        raise ValueError(f"grader must be one of {', '.join(GRADERS)}")
     a = conn.execute("SELECT * FROM answers WHERE id = ?", (answer_id,)).fetchone()
     if a is None:
         raise KeyError(f"answer {answer_id} not found")
@@ -95,13 +128,40 @@ def grade_answer(conn, topic: Topic, answer_id: int, score: float | None = None,
         score = apply_hint_cap(score, bool(a["hint_used"]))
     with conn:
         conn.execute("UPDATE answers SET score = ?, feedback = ?, grader = ?, graded_at = ?, feedback_seen = ? WHERE id = ?",
-                     (score, feedback or "", grader, now(), 1 if grader == "auto" else 0, answer_id))
+                     (score, feedback or "", grader, now(), 0 if grader == "teacher" else 1, answer_id))
         if a["exam_attempt_id"] is not None and grader != "auto":
             recompute_attempt(conn, a["exam_attempt_id"])
     if mirror_now:
         student = conn.execute("SELECT slug FROM students WHERE id = ?", (a["student_id"],)).fetchone()
         mirror(conn, topic, student["slug"])
     return conn.execute("SELECT * FROM answers WHERE id = ?", (answer_id,)).fetchone()
+
+
+def self_grade(conn, topic: Topic, answer_id: int, score: float):
+    """Self-teaching mode: the student grades an open answer of their own (Got it 1 / Partly 0.5 / Missed 0)
+    after seeing the model answer. Only an answer still waiting (or self-graded before) of a student in
+    self-teaching mode, made on this PC (phone answers are self-graded on the phone), exams only after submit.
+    The hint cap still applies; progress is recomputed at once."""
+    a = conn.execute("""SELECT a.*, st.profile, ea.submitted_at AS exam_submitted FROM answers a
+                        JOIN students st ON st.id = a.student_id LEFT JOIN exam_attempts ea ON ea.id = a.exam_attempt_id
+                        WHERE a.id = ?""", (answer_id,)).fetchone()
+    if a is None:
+        raise KeyError(f"answer {answer_id} not found")
+    if not is_self_teaching(a):
+        raise ValueError("self-grading is only for students in self-teaching mode")
+    if a["exam_attempt_id"] is not None and not a["exam_submitted"]:
+        raise ValueError("submit the exam first")
+    if a["event_id"]:
+        raise ValueError("this answer was given on the phone: grade it there")
+    if a["score"] is not None and a["grader"] != "self":
+        raise ValueError("this answer is already graded")
+    try:
+        score = float(score)
+    except (TypeError, ValueError):
+        raise ValueError("score must be 0, 0.5 or 1") from None
+    if score not in VALID_SCORES:
+        raise ValueError("score must be 0, 0.5 or 1")
+    return grade_answer(conn, topic, answer_id, score=score, feedback=SELF_FEEDBACK[score], grader="self")
 
 
 def record_answer(conn, topic: Topic, student, session_id: int | None, q, response: str):

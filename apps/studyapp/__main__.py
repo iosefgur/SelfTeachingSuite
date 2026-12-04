@@ -12,6 +12,7 @@
   python -m apps.studyapp publish    --topic <slug> --drive <StudySuite folder>   # course package for the phones
   python -m apps.studyapp sync-drive --drive <StudySuite folder> [--topic <slug>] [--inbox <dir>]
                                                          # import inbox/ exports, merge, write feedback/
+                                                         # (grades, notes and the PC's own study history)
 
 Drive sharing (apps/studyapp/DRIVE_SHARING.md): <StudySuite folder> is a plain local folder — with
 Google Drive for desktop, the mirrored Drive folder; no Google API is used. After `sync-drive`,
@@ -185,7 +186,8 @@ def cmd_status(topic: Topic, student: str | None) -> int:
         print(f"\n== {s['name']} ({s['slug']}) · started {s['start_date']} · plan day {ss.plan_day_for(conn, s)} · "
               f"sessions {n_sessions}{' (one active: #' + str(active['number']) + ')' if active else ''}")
         print(f"   answers {sm['answers']} · accuracy {sm['overall_accuracy']} · mastery {sm['mastery_pct']}% · "
-              f"coverage {sm['coverage_pct']}% · lessons done {', '.join(prog['lessons_completed']) or '-'} · pending grading {pending}")
+              f"coverage {sm['coverage_pct']}% · lessons done {', '.join(prog['lessons_completed']) or '-'} · "
+              + (f"self-teaching ({pending} to self-grade)" if pb.is_self_teaching(s) else f"pending grading {pending}"))
         print(f"   {'ID':6} {'level':12} {'recent':>6} {'tries':>5} {'reps':>4}  title")
         for sid, v in prog["subtopics"].items():
             rec = "" if v["recent_accuracy"] is None else f"{v['recent_accuracy']:.2f}"
@@ -206,7 +208,8 @@ def cmd_pending(topic: Topic, student: str | None, as_json: bool) -> int:
                     q.language, q.expected, q.solution, a.response, a.hint_used, a.answered_at, a.exam_attempt_id, a.run_result
              FROM answers a JOIN students st ON st.id = a.student_id JOIN questions q ON q.id = a.question_id
              LEFT JOIN exam_attempts ea ON ea.id = a.exam_attempt_id
-             WHERE a.score IS NULL AND (a.exam_attempt_id IS NULL OR ea.submitted_at IS NOT NULL)"""
+             WHERE a.score IS NULL AND (a.exam_attempt_id IS NULL OR ea.submitted_at IS NOT NULL)
+               AND COALESCE(json_extract(st.profile, '$.self_teaching'), 0) != 1      -- self-teaching: graded by the student"""
     args: tuple = ()
     if student:
         sql += " AND st.slug = ?"
@@ -321,6 +324,8 @@ def cmd_sync_drive(drive: str, slug: str | None, inbox: list[str] | None = None)
         if c["unknown_questions"]:
             print(f"   WARNING {c['unknown_questions']} answer(s) for questions not in the local suite — re-import / re-publish?")
         print(f"   totals: {c['answers']} scored answers mirrored, {c['pending']} waiting for grading (see `pending`)")
+        if c.get("desktop_events"):
+            print(f"   PC study history for the phones: {c['desktop_events']} event(s) (in the feedback files)")
         if c["feedback_written"]:
             print(f"   feedback written for {', '.join(c['feedback_written'])} → {Path(drive) / 'feedback'}")
         elif c["feedback_unchanged"]:

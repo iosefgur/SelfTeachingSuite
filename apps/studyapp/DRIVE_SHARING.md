@@ -19,7 +19,7 @@ StudySuite/
   courses/<course>.study.zip         the course, one file per course              ← students pick this
   courses/<course>/…, index.json     the same course as loose files (desktop use)
   inbox/                             students save their progress files here       ← students write here
-  feedback/<student>/<course>.feedback.zip   your grades and notes for that student ← students pick this
+  feedback/<student>/<course>.feedback.zip   your grades and notes for that student, and their PC study ← students pick this
   students/…, teacher/…              working files of the PC (don't edit by hand)
 ```
 
@@ -86,7 +86,30 @@ Run the commands from the project folder. `<folder>` is your `StudySuite` path.
    their name → `<course>.feedback.zip`. Grades appear on the course page, and notes at the start of the
    next session (or next in the running one). Picking the same file again changes nothing.
 
-## 5. Good to know
+## 5. Studying on both the PC and the phone
+
+A student (for example Joseph) can use the desktop Study App and the phone app for the same course
+and see one progress on both:
+
+1. **Same student name** on both: the phone's name (Settings → Student) must be the same student as on
+   the PC (same name → same id, e.g. "Joseph" → `joseph`). A file for another student is not applied.
+2. **Phone → PC**: on the phone, **Send my progress** → `inbox`; on the PC run `sync-drive`.
+3. **PC → phone**: `sync-drive` also writes everything studied on the PC (sessions, answers with their
+   current scores, lessons done, exams) into `feedback/<student>/<course>.feedback.zip`, also for a student
+   who never sent anything from a phone. On the phone, **Get teacher feedback** (in self-teaching mode:
+   **Get progress from the PC**) and pick that file.
+
+Nothing is counted twice: the PC never sends the phone's own answers back, and the phone never sends
+the PC's answers to the PC. PC sessions appear on the phone as history (they can't be resumed there).
+The plan day counts from the earlier start (PC or phone). Picking the same file again changes nothing;
+a newer file updates answers you graded meanwhile.
+
+**Self-teaching mode** (no teacher): tick "I'm teaching myself" on the PC dashboard and in the phone's
+Settings. Open answers are then graded by the student right after answering (Got it / Partly / Missed)
+and count at once; they never wait in `pending`. Each answer is self-graded on the device where it was
+given; `sync-drive` and the feedback file carry the result to the other device.
+
+## 6. Good to know
 
 - The course file contains the answer keys (the phone grades offline). Fine for practice; not for
   secret exams.

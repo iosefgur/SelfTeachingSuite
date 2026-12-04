@@ -87,8 +87,14 @@ describe("LocalApi vs server.py (golden HTTP exchanges)", () => {
     const log = logs.get("ann-lee")!;
     const types = log.events.map((e) => e.type);
     for (const t of ["session_start", "answer", "hint", "lesson_done", "exam_submit", "session_finish"]) expect(types).toContain(t);
-    for (const e of log.events) expect(eventErrors(e)).toEqual([]);
-    expect(log.events.filter((e) => e.type === "answer").length).toBe(
+    const all = [...logs.values()].flatMap((l) => l.events);
+    for (const e of all) expect(eventErrors(e)).toEqual([]);
+    // self-teaching (Bob): each self-grade went out as a self_grade event referencing one of his answer events
+    const bob = logs.get("bob")!.events;
+    const selfGrades = bob.filter((e) => e.type === "self_grade");
+    expect(selfGrades.length).toBe(G.steps.filter((s) => s.status === 200 && /\/self-grade$/.test(s.path)).length);
+    expect(selfGrades.every((g) => bob.some((e) => e.type === "answer" && e.id === g.data.answer_event_id))).toBe(true);
+    expect(all.filter((e) => e.type === "answer").length).toBe(
       G.steps.filter((s) => s.status === 200 && /\/answer$/.test(s.path)).length +
         G.steps
           .filter((s) => s.status === 200 && /\/submit$/.test(s.path))

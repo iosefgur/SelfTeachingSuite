@@ -37,6 +37,14 @@ export interface LocalApiOptions {
   logFor?: (student: string) => DeviceLog | null;
   /** message shown when Run is used on the phone */
   runUnavailable?: (language: string) => string;
+  /**
+   * Self-teaching mode set on this device (phone Settings). When given it overrides the student's
+   * profile flag (the desktop's per-student setting) and the course page shows no toggle.
+   */
+  selfTeaching?: boolean;
+  /** answers / attempts that came from the PC (desktop history): graded there, not here */
+  foreignAnswer?: (answerId: number) => boolean;
+  foreignAttempt?: (attemptId: number) => boolean;
 }
 
 /** What the phone says instead of compiling (skill §7). */
@@ -82,6 +90,8 @@ export class LocalApi {
     r("GET", "/api/students/{slug}/history", (m) => this.history(m[1]));
     r("GET", "/api/students/{slug}/notes", (m) => this.notes(m[1]));
     r("POST", "/api/answers/{id}/feedback-seen", (m) => this.feedbackSeen(int(m[1])));
+    r("PUT", "/api/students/{slug}/settings", (m, req) => this.settings(m[1], req.body));
+    r("POST", "/api/answers/{id}/self-grade", (m, req) => this.selfGrade(int(m[1]), req.body));
     r("GET", "/api/answers/{id}", (m) => this.answerStatus(int(m[1])));
     r("POST", "/api/notes/{id}/seen", (m) => this.noteSeen(int(m[1])));
     r("POST", "/api/students/{slug}/sessions", (m, req) => this.startSession(m[1], req.body));
@@ -258,7 +268,74 @@ export class LocalApi {
       work_today: hasNew || due.length > 0,
       can_go_ahead: hasAhead,
       feedback: this.unseenFeedback(s.id),
+      self_teaching: this.isSelf(s),
+      to_self_grade: this.isSelf(s) ? this.toSelfGrade(s.id) : [],
+      ...(this.opts.selfTeaching === undefined ? {} : { self_teaching_editable: false }),
     };
+  }
+
+  // ---------------------------------------------------------------- self-teaching mode
+
+  /** progress_bridge.is_self_teaching (or this device's setting) */
+  isSelf(s: StudentRow): boolean {
+    if (this.opts.selfTeaching !== undefined) return this.opts.selfTeaching;
+    try {
+      return JSON.parse(s.profile || "{}").self_teaching === true;
+    } catch {
+      return false;
+    }
+  }
+
+  private toSelfGrade(studentId: number) {
+    return this.state
+      .answers(studentId)
+      .filter((a) => {
+        if (a.score !== null || this.content.question(a.question_id) === null || this.opts.foreignAnswer?.(a.id)) return false;
+        return a.exam_attempt_id === null || Boolean(this.state.attempt(a.exam_attempt_id)?.submitted_at);
+      })
+      .sort((x, y) => cmpSqlText(x.answered_at, y.answered_at) || x.id - y.id)
+      .map((a) => {
+        const q = this.content.question(a.question_id)!;
+        return {
+          answer_id: a.id,
+          question_id: a.question_id,
+          subtopic_id: a.subtopic_id,
+          prompt_html: mdToHtml(q.prompt_md),
+          response: a.response,
+          exam: a.exam_attempt_id !== null,
+          ...this.revealed(q),
+        };
+      });
+  }
+
+  settings(slug: string, body: unknown) {
+    const s = this.studentOr404(slug);
+    const b = obj(body);
+    if (typeof b.self_teaching !== "boolean") throw new ApiError(422, "self_teaching (true/false) is required");
+    if (this.opts.selfTeaching !== undefined) throw new ApiError(400, "Change self-teaching in the app's Settings.");
+    let prof: Record<string, unknown> = {};
+    try {
+      prof = JSON.parse(s.profile || "{}");
+    } catch {
+      /* replaced */
+    }
+    if (b.self_teaching) prof.self_teaching = true;
+    else delete prof.self_teaching;
+    this.state.updateStudent?.(s.id, { profile: JSON.stringify(prof) });
+    return { self_teaching: this.isSelf(this.studentOr404(slug)) };
+  }
+
+  selfGrade(answerId: number, body: unknown) {
+    const a = this.state.answer(answerId);
+    if (!a) throw new ApiError(404, `answer ${answerId} not found`);
+    const s = this.studentById(a.student_id);
+    if (!this.isSelf(s)) throw new ApiError(400, "self-grading is only for students in self-teaching mode");
+    if (this.opts.foreignAnswer?.(answerId)) throw new ApiError(400, "this answer was given on the PC: grade it there");
+    const b = obj(body);
+    if (typeof b.score !== "number") throw new ApiError(422, "score is required");
+    const r = this.engine.selfGrade(answerId, b.score);
+    const att = r.exam_attempt_id !== null ? this.state.attempt(r.exam_attempt_id) : null;
+    return { answer_id: r.id, status: "graded", score: r.score, feedback: r.feedback, grader: r.grader, attempt_score: att ? att.score : null };
   }
 
   private unseenFeedback(studentId: number) {
@@ -443,7 +520,7 @@ export class LocalApi {
     const item = this.engine.getItem(sess.id, itemId);
     if (item.ref_id !== qid) throw new ApiError(400, "item does not match question");
     const r = this.engine.answerItem(sess.id, itemId, b.response as string);
-    return { ...r, ...this.revealed(this.content.question(item.ref_id)!) };
+    return { ...r, ...this.revealed(this.content.question(item.ref_id)!), self_grade: r.score === null && this.isSelf(this.studentById(sess.student_id)) };
   }
 
   hint(qid: string, sessionId: number | null, attemptId: number | null) {
@@ -494,11 +571,14 @@ export class LocalApi {
 
   examResults(attemptId: number) {
     const r = this.engine.examResults(attemptId);
+    const att = this.engine.getAttempt(attemptId);
+    const ids = new Map(this.state.answers(att.student_id).filter((a) => a.exam_attempt_id === attemptId).map((a) => [a.question_id, a.id]));
     return {
       ...r,
       items: r.items.map((it) => {
         const q = this.content.question(it.question_id)!;
         return {
+          answer_id: ids.get(it.question_id) ?? null,
           question_id: it.question_id,
           subtopic_id: it.subtopic_id,
           prompt_html: mdToHtml(q.prompt_md),
@@ -511,6 +591,7 @@ export class LocalApi {
           ...this.revealed(q),
         };
       }),
+      self_grade: this.isSelf(this.studentById(att.student_id)) && !this.opts.foreignAttempt?.(attemptId),
     };
   }
 

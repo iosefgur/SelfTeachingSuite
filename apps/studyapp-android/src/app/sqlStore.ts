@@ -88,7 +88,17 @@ export const STATE_SCHEMA: string[] = [
     event TEXT NOT NULL, PRIMARY KEY (student, seq))`,
   // teacher grade/note events already applied from a feedback file (importing it again changes nothing)
   `CREATE TABLE IF NOT EXISTS teacher_events (id TEXT PRIMARY KEY, type TEXT NOT NULL, applied_at TEXT NOT NULL)`,
+  // the PC's own study history (events-desktop.jsonl in a feedback file) already applied: event id → local row
+  // (session / answer / attempt id) + a signature of the content that can still change (an answer's score)
+  `CREATE TABLE IF NOT EXISTS desktop_events (id TEXT PRIMARY KEY, type TEXT NOT NULL, row_id INTEGER, sig TEXT NOT NULL DEFAULT '',
+    applied_at TEXT NOT NULL)`,
 ];
+
+export interface AppliedDesktopEvent {
+  type: string;
+  row_id: number | null;
+  sig: string;
+}
 
 const COLS = {
   students: ["id", "name", "slug", "start_date", "profile", "created_at"],
@@ -125,6 +135,7 @@ export class SqlStateStore implements StateStore {
   /** answers.id → id of the `answer` event it was sent as (answers.event_id; grades reference it) */
   private answerEvents = new Map<number, string>();
   private teacherApplied = new Set<string>();
+  private desktopApplied = new Map<string, AppliedDesktopEvent>();
   private pending: SqlStatement[] = [];
   private flushing: Promise<void> = Promise.resolve();
 
@@ -148,6 +159,9 @@ export class SqlStateStore implements StateStore {
     }
     for (const r of await db.query("SELECT id, event_id FROM answers WHERE event_id IS NOT NULL")) s.answerEvents.set(r.id, r.event_id);
     for (const r of await db.query("SELECT id FROM teacher_events")) s.teacherApplied.add(r.id);
+    for (const r of await db.query("SELECT id, type, row_id, sig FROM desktop_events")) {
+      s.desktopApplied.set(r.id, { type: r.type, row_id: r.row_id ?? null, sig: r.sig ?? "" });
+    }
     for (const r of await db.query("SELECT student, event FROM device_events ORDER BY student, seq")) {
       if (!s.events.has(r.student)) s.events.set(r.student, []);
       s.events.get(r.student)!.push(JSON.parse(r.event));
@@ -216,6 +230,9 @@ export class SqlStateStore implements StateStore {
   insertStudent(row: NoId<StudentRow>) {
     if (this.t.students.some((s) => s.slug === row.slug)) throw new Error("UNIQUE constraint failed: students.slug");
     return this.insert<StudentRow>("students", row);
+  }
+  updateStudent(id: number, patch: Partial<StudentRow>) {
+    this.update("students", id, patch);
   }
   sessions(studentId: number) {
     return this.where<SessionRow>("sessions", (s) => s.student_id === studentId);
@@ -346,6 +363,20 @@ export class SqlStateStore implements StateStore {
     if (this.teacherApplied.has(id)) return;
     this.teacherApplied.add(id);
     this.q("INSERT OR IGNORE INTO teacher_events (id, type, applied_at) VALUES (?, ?, ?)", [id, type, at]);
+  }
+
+  // ---------------------------------------------------------------- the PC's history (desktop events)
+
+  desktopEvent(id: string): AppliedDesktopEvent | null {
+    const r = this.desktopApplied.get(id);
+    return r ? { ...r } : null;
+  }
+
+  markDesktopEvent(id: string, type: string, rowId: number | null, sig: string, at: string): void {
+    const old = this.desktopApplied.get(id);
+    if (old && old.row_id === rowId && old.sig === sig) return;
+    this.desktopApplied.set(id, { type, row_id: rowId, sig });
+    this.q("INSERT OR REPLACE INTO desktop_events (id, type, row_id, sig, applied_at) VALUES (?, ?, ?, ?, ?)", [id, type, rowId, sig, at]);
   }
 
   /** students with events on this device */

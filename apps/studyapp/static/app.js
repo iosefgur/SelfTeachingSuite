@@ -8,7 +8,7 @@ const $main = document.getElementById("main");
 const BASE = location.pathname.replace(/\/+$/, "");
 const IN_HUB = /^\/c\/[^/]+$/.test(BASE);
 const $nav = document.getElementById("nav");
-const state = { meta: null, slug: null, exam: null };
+const state = { meta: null, slug: null, exam: null, selfTeaching: false };
 const LEVELS = {
   "not-started": "Not started", struggling: "Struggling", developing: "Developing",
   proficient: "Proficient", mastered: "Mastered",
@@ -410,7 +410,17 @@ async function viewDashboard() {
       <div class="tile"><div class="k">Accuracy</div><div class="v">${pct(sm.overall_accuracy)}</div></div>
       <div class="tile"><div class="k">Lessons</div><div class="v">${p.lessons_completed.length}/${d.lessons_total}</div></div>
     </div>
-    ${d.feedback.length ? `<section class="card" aria-labelledby="fb"><h2 id="fb" style="margin-top:0">New feedback from your tutor</h2>
+    ${d.to_self_grade && d.to_self_grade.length ? `<section class="card" aria-labelledby="sg"><h2 id="sg" style="margin-top:0">Grade your own answers</h2>
+      <p class="small muted">Compare each answer with the model answer and the grading notes, then grade it.</p>
+      ${d.to_self_grade.map(f => `<div class="feedback pending" data-sgrow="${f.answer_id}">
+        <div class="title">${esc(f.question_id)}${f.exam ? " · exam" : ""}</div>
+        <div class="content small">${f.prompt_html}</div>
+        <p class="small"><strong>Your answer:</strong> ${esc(f.response) || "<em>(empty)</em>"}</p>
+        ${f.answer_html ? `<div class="content small"><strong>Model answer:</strong> ${f.answer_html}</div>` : ""}
+        ${f.explanation_html ? `<div class="content small muted">${f.explanation_html}</div>` : ""}
+        ${f.solution_code ? `<details><summary class="small"><strong>Reference solution</strong></summary><pre class="out src">${esc(f.solution_code)}</pre></details>` : ""}
+        ${selfGradeButtons(f.answer_id)}</div>`).join("")}</section>` : ""}
+    ${d.feedback.length ? `<section class="card" aria-labelledby="fb"><h2 id="fb" style="margin-top:0">${d.self_teaching ? "New feedback" : "New feedback from your tutor"}</h2>
       ${d.feedback.map(f => `<div class="feedback ${scoreClass(f.score)}" data-fb="${f.answer_id}">
         <div class="title">${esc(f.question_id)} · ${scoreLabel(f.score)}</div>
         <div class="content small">${f.prompt_html}</div>
@@ -421,7 +431,7 @@ async function viewDashboard() {
       <h2 style="margin-top:0">${active ? `Session ${active.number} in progress` : "Today"}</h2>
       <p>${esc(todayText)}</p>
       ${d.due.length ? `<p><strong>Due for repetition:</strong> ${d.due.map(x => `${esc(x.title)} ${badge(x.level)}`).join(", ")}</p>` : ""}
-      ${d.pending_grading ? `<p class="muted small">${d.pending_grading} answer(s) are waiting for your tutor's feedback.</p>` : ""}
+      ${d.pending_grading && !d.self_teaching ? `<p class="muted small">${d.pending_grading} answer(s) are waiting for your tutor's feedback.</p>` : ""}
       ${d.unseen_notes ? `<p class="small"><strong>${d.unseen_notes} new note(s) from your tutor</strong> will be shown first.</p>` : ""}
       <div class="row" style="margin-top:12px">
         ${active || d.work_today
@@ -437,7 +447,21 @@ async function viewDashboard() {
           <div class="bar lvl-${v.level}" role="img" aria-label="recent accuracy ${pct(v.recent_accuracy)}"><span style="width:${Math.round((v.recent_accuracy || 0) * 100)}%"></span></div>
           <div class="small muted">${v.attempts} answer(s)${v.recent_accuracy != null ? ` · recent ${pct(v.recent_accuracy)}` : ""}${v.repetitions_required ? ` · ${v.repetitions_required} repetition question(s) next` : ""}</div></li>`).join("")}
       </ul>
-    </section>`);
+    </section>
+    ${d.self_teaching_editable === false ? "" : `<section class="card"><label class="row" style="gap:8px;align-items:center">
+      <input type="checkbox" id="selfmode" ${d.self_teaching ? "checked" : ""}>
+      <span>I'm teaching myself: I grade my own open answers</span></label>
+      <p class="small muted" style="margin:4px 0 0">${d.self_teaching
+        ? "After an open answer you see the model answer and grade it yourself (Got it / Partly / Missed); progress updates at once."
+        : "Off: open answers wait for your tutor's grade."}</p></section>`}`);
+  state.selfTeaching = !!d.self_teaching;
+  document.getElementById("selfmode")?.addEventListener("change", async e => {
+    try {
+      await api(`/api/students/${encodeURIComponent(state.slug)}/settings`, { method: "PUT", body: { self_teaching: e.target.checked } });
+      viewDashboard();
+    } catch (err) { toast(err.message); e.target.checked = !e.target.checked; }
+  });
+  wireSelfGrade($main, () => viewDashboard());
   const start = async ahead => {
     try {
       const s = await api(`/api/students/${encodeURIComponent(state.slug)}/sessions`, { method: "POST", body: { ahead } });
@@ -466,7 +490,26 @@ function describeDay(t) {
   return parts.join(" · ");
 }
 const scoreClass = s => (s == null ? "pending" : s >= 1 ? "ok" : s > 0 ? "partial" : "bad");
-const scoreLabel = s => (s == null ? "Awaiting tutor" : s >= 1 ? "Correct" : s > 0 ? "Partly correct (0.5)" : "Incorrect");
+const scoreLabel = s => (s == null ? (state.selfTeaching ? "Grade it yourself" : "Awaiting tutor") : s >= 1 ? "Correct" : s > 0 ? "Partly correct (0.5)" : "Incorrect");
+
+/* self-teaching mode: the student grades an open answer after seeing the model answer */
+function selfGradeButtons(answerId) {
+  return `<div class="row selfgrade" style="margin-top:8px" role="group" aria-label="Grade your answer">
+    <button class="btn" type="button" data-sg="${answerId}" data-score="1">Got it</button>
+    <button class="btn" type="button" data-sg="${answerId}" data-score="0.5">Partly</button>
+    <button class="btn" type="button" data-sg="${answerId}" data-score="0">Missed</button></div>`;
+}
+function wireSelfGrade(root, onDone) {
+  for (const b of root.querySelectorAll("[data-sg]")) {
+    b.addEventListener("click", async () => {
+      for (const x of b.parentElement.querySelectorAll("button")) x.disabled = true;
+      try {
+        const r = await api(`/api/answers/${b.dataset.sg}/self-grade`, { method: "POST", body: { score: +b.dataset.score } });
+        await onDone(r, b);
+      } catch (err) { toast(err.message); for (const x of b.parentElement.querySelectorAll("button")) x.disabled = false; }
+    });
+  }
+}
 
 /* ---------------------------------------------------------------- learn session */
 async function viewLearn(sessionId) {
@@ -877,20 +920,32 @@ function attachCodeRunner(q) {
 
 function showResult(r, next) {
   const box = document.getElementById("result");
+  const self = r.status === "pending" && r.self_grade;
   box.innerHTML = `<div class="feedback ${scoreClass(r.score)}" tabindex="-1" id="fbk">
-      <div class="title">${r.status === "pending" ? "Sent to your tutor for grading" : scoreLabel(r.score)}</div>
+      <div class="title">${self ? "Check your answer" : r.status === "pending" ? "Sent to your tutor for grading" : scoreLabel(r.score)}</div>
       ${r.feedback ? `<p>${esc(r.feedback)}</p>` : ""}
-      ${r.status === "pending" ? `<p class="small">Your tutor will review this answer; feedback appears on your dashboard. Compare with the model answer meanwhile:</p>` : ""}
+      ${self ? `<p class="small">Compare it with the model answer and the grading notes, then grade it yourself${r.hint_used ? " (a hint was used: max 0.5)" : ""}:</p>`
+        : r.status === "pending" ? `<p class="small">Your tutor will review this answer; feedback appears on your dashboard. Compare with the model answer meanwhile:</p>` : ""}
       ${r.answer_html ? `<div class="content"><strong>${r.status === "pending" ? "Model answer" : "Answer"}:</strong> ${r.answer_html}</div>` : ""}
       ${r.explanation_html ? `<div class="content small muted">${r.explanation_html}</div>` : ""}
       ${r.expected_output ? `<div class="small"><strong>Expected output</strong></div><pre class="out">${esc(r.expected_output)}</pre>` : ""}
       ${r.solution_code ? `<details><summary class="small"><strong>Reference solution</strong></summary><pre class="out src">${esc(r.solution_code)}</pre></details>` : ""}
     </div>
     ${r.run_result ? runResultHtml(r.run_result, "Your submitted code") : ""}
+    ${self ? `<div id="sgbox">${selfGradeButtons(r.answer_id)}</div>` : ""}
     ${r.reteach ? `<div class="notice">Let's look at this from another angle — extra explanation was added next.</div>` : ""}
     <div class="row" style="margin-top:12px"><button class="btn primary" id="nextq" type="button">Continue</button></div>`;
   document.getElementById("nextq").addEventListener("click", next);
-  document.getElementById("nextq").focus();
+  if (self) {
+    wireSelfGrade(box, g => {
+      const fb = document.getElementById("fbk");
+      fb.className = `feedback ${scoreClass(g.score)}`;
+      fb.querySelector(".title").textContent = scoreLabel(g.score);
+      document.getElementById("sgbox").innerHTML = `<p class="small">${esc(g.feedback)} Progress updated.</p>`;
+      document.getElementById("nextq").focus();
+    });
+    box.querySelector("[data-sg]").focus();
+  } else document.getElementById("nextq").focus();
 }
 
 /* ---------------------------------------------------------------- exams */
@@ -963,9 +1018,11 @@ function renderExamQuestion() {
 function renderResults(res, onContinue) {
   const subs = Object.fromEntries(state.meta.subtopics.map(s => [s.id, s.title]));
   render(`<article class="card"><div class="eyebrow">Results</div><h1>${esc(res.exam.title)}</h1>
-    <p style="font-size:1.4rem;font-weight:700">${res.score == null ? "Waiting for tutor grading" : pct(res.score)}
+    <p style="font-size:1.4rem;font-weight:700">${res.score == null ? (res.self_grade ? "Grade your open answers" : "Waiting for tutor grading") : pct(res.score)}
       ${res.passed == null ? "" : res.passed ? `<span class="badge lvl-mastered">Passed</span>` : `<span class="badge lvl-struggling">Below 70%</span>`}</p>
-    ${res.pending ? `<p class="muted small">${res.pending} open answer(s) will be graded by your tutor; the score updates then.</p>` : ""}
+    ${res.pending ? `<p class="muted small">${res.self_grade
+      ? `${res.pending} open answer(s): compare each with the model answer below and grade it yourself; the score updates as you go.`
+      : `${res.pending} open answer(s) will be graded by your tutor; the score updates then.`}</p>` : ""}
     <div class="table-scroll"><table class="data"><thead><tr><th>Subtopic</th><th class="num">Points</th><th class="num">Questions</th></tr></thead><tbody>
       ${Object.entries(res.by_subtopic).map(([id, v]) => `<tr><td>${esc(subs[id] || id)}</td><td class="num">${v.points}${v.pending ? ` (+${v.pending} pending)` : ""}</td><td class="num">${v.questions}</td></tr>`).join("")}
     </tbody></table></div>
@@ -981,8 +1038,17 @@ function renderResults(res, onContinue) {
         <div class="content"><strong>Answer:</strong> ${it.answer_html}</div>
         ${it.explanation_html ? `<div class="content small muted">${it.explanation_html}</div>` : ""}
         ${it.expected_output ? `<div class="small"><strong>Expected output</strong></div><pre class="out">${esc(it.expected_output)}</pre>` : ""}
-        ${it.solution_code ? `<details><summary class="small"><strong>Reference solution</strong></summary><pre class="out src">${esc(it.solution_code)}</pre></details>` : ""}</div></section>`).join("")}`);
+        ${it.solution_code ? `<details><summary class="small"><strong>Reference solution</strong></summary><pre class="out src">${esc(it.solution_code)}</pre></details>` : ""}
+        ${res.self_grade && it.status === "pending" ? selfGradeButtons(it.answer_id) : ""}</div></section>`).join("")}`);
   document.getElementById("cont2")?.addEventListener("click", onContinue);
+  if (res.self_grade) {
+    state.selfTeaching = true;
+    wireSelfGrade($main, async () => {
+      const y = window.scrollY;
+      renderResults(await api(`/api/exam-attempts/${res.attempt_id}/results`), onContinue);
+      window.scrollTo(0, y);
+    });
+  }
 }
 
 async function viewResultsPage(attemptId) {

@@ -283,7 +283,8 @@ def answer_item(conn, topic: Topic, session, student, item_id: int, response: st
         reteach = maybe_insert_remedial(conn, session, student, q, item)
     return {"answer_id": a["id"], "status": "graded" if a["score"] is not None else "pending",
             "score": a["score"], "feedback": a["feedback"], "hint_used": bool(a["hint_used"]),
-            "reteach": reteach, "run_result": run_result, **revealed(q)}
+            "reteach": reteach, "run_result": run_result, **revealed(q),
+            "self_grade": a["score"] is None and pb.is_self_teaching(student)}
 
 
 def maybe_insert_remedial(conn, session, student, q, item) -> bool:
@@ -401,7 +402,7 @@ def exam_results(conn, attempt_id: int) -> dict:
                                     q.solution, q.language, q.subtopic_id AS sub
                              FROM answers a JOIN questions q ON q.id = a.question_id
                              WHERE a.exam_attempt_id = ? ORDER BY q.ord""", (attempt_id,)):
-        items.append({"question_id": a["question_id"], "subtopic_id": a["sub"], "prompt_html": md_to_html(a["prompt_md"]),
+        items.append({"answer_id": a["id"], "question_id": a["question_id"], "subtopic_id": a["sub"], "prompt_html": md_to_html(a["prompt_md"]),
                       "response": a["response"], "language": a["language"] or None,
                       "score": a["score"], "status": "graded" if a["score"] is not None else "pending",
                       "feedback": a["feedback"], "run_result": json.loads(a["run_result"]) if a["run_result"] else None,
@@ -412,9 +413,11 @@ def exam_results(conn, attempt_id: int) -> dict:
             s["pending"] += 1
         else:
             s["points"] += a["score"]
+    student = conn.execute("SELECT * FROM students WHERE id = ?", (att["student_id"],)).fetchone()
     return {"attempt_id": attempt_id, "exam": {"id": e["id"], "title": e["title"], "kind": e["kind"]},
             "score": att["score"], "passed": None if att["score"] is None else att["score"] >= 0.7,
-            "pending": sum(1 for i in items if i["status"] == "pending"), "by_subtopic": by_sub, "items": items}
+            "pending": sum(1 for i in items if i["status"] == "pending"), "by_subtopic": by_sub, "items": items,
+            "self_grade": pb.is_self_teaching(student) and att["event_id"] is None}
 
 
 # ---------------------------------------------------------------- finish
