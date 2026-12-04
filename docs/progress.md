@@ -14,7 +14,7 @@
   Verified by clicking in headless Chrome (2026-12-04).
   Phone: same links; library PDFs show as "on the PC".
 - **Courses imported**: `cpp-for-c-programmers` (21 d, 264 q), `coding-interview` (14 d,
-  215 q), `bava-kamma` (Hebrew, 65 q), `demo-graph-basics`. No real students yet.
+  215 q), `bava-kamma` (Hebrew, 65 q; local only, not in git), `demo-graph-basics`. No real students yet.
 - **Android app** (`apps/studyapp-android`, 95 vitest passing): Capacitor shell, golden
   parity with Python, debug APK verified offline on the emulator (phase B).
 - **`claude-code-advanced` course (imported 2026-12-03; committed on branch `claude-code-course`)** — from

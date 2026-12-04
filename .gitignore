@@ -19,3 +19,6 @@ topics/launcher.json
 
 # Local Claude Code settings
 .claude/settings.local.json
+
+# Courses kept on this machine only (not published)
+topics/bava-kamma_collection/

@@ -14,7 +14,6 @@ Everything is plain Markdown and JSON on disk, so every step can be read, checke
 | `claude-code-advanced` | 21 days × 75 min | 217 | Advanced Claude Code for experienced engineers: context, CLAUDE.md, permissions and hooks, skills and MCP, subagents and worktrees, headless/CI/Agent SDK, autonomy and governance, plus a capstone. Hands-on labs in disposable git worktrees. |
 | `cpp-for-c-programmers` | 21 days × 45 min | 264 | Modern C++ for experienced C programmers, with runnable examples. |
 | `coding-interview` | 14 days × 60 min | 215 | Interview problem solving based on *Cracking the Coding Interview*, in modern C++. |
-| `bava-kamma` | 2 days × 90 min | 65 | Talmud, Bava Kamma 65 (Hebrew, right-to-left). |
 | `demo-graph-basics` | 7 days × 30 min | 35 | Small sample course, also the test fixture. |
 
 Each course lives in `topics/<slug>_collection/`. The `sources/` folder holds one summary per
@@ -49,7 +48,7 @@ A local FastAPI + SQLite app with a plain JavaScript UI (`apps/studyapp/`).
   Python 3) in a temporary folder with time limits. `--no-run` turns it off.
 - **References:** click a citation such as `[S021]` to see what the source is and where to read it.
   Web pages and library PDFs open in a new tab, so a lesson or exam is never interrupted.
-- **Read-aloud** and **right-to-left** layout for Hebrew courses.
+- **Read-aloud** and a **right-to-left** layout for Hebrew courses.
 - **Safety:** the server listens on 127.0.0.1 only and checks the Host and Origin headers.
 - **Phone:** an offline Android app (`apps/studyapp-android/`, Capacitor) reuses the same UI.
   Courses and progress travel as files through a shared Google Drive folder, with no Google API

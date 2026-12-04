@@ -9,8 +9,9 @@
  *   www/bundled/            with --bundle: course packages published by the desktop app
  *
  * Bundling (development builds):  node scripts/build-web.mjs --bundle
- *   default courses: cpp-for-c-programmers, coding-interview, bava-kamma
- *   or choose:       STUDYAPP_BUNDLE=cpp-for-c-programmers,bava-kamma node scripts/build-web.mjs --bundle
+ *   default courses: claude-code-advanced, cpp-for-c-programmers, coding-interview, plus
+ *                    local-only courses (bava-kamma) when their folder exists on this machine
+ *   or choose:       STUDYAPP_BUNDLE=cpp-for-c-programmers,coding-interview node scripts/build-web.mjs --bundle
  * Each course is published with `python -m apps.studyapp publish --topic <slug> --drive build/drive`
  * (a local folder; the real Drive folder is not touched) and copied into the APK.
  */
@@ -23,10 +24,12 @@ const HERE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = resolve(HERE, "../..");
 const DESKTOP = join(ROOT, "apps/studyapp/static");
 const WWW = join(HERE, "www");
-const DEFAULT_BUNDLE = ["cpp-for-c-programmers", "coding-interview", "bava-kamma"];
+const DEFAULT_BUNDLE = ["claude-code-advanced", "cpp-for-c-programmers", "coding-interview", "bava-kamma"];
+const hasCourse = (slug) => existsSync(join(ROOT, "topics", `${slug}_collection`, "plan"));
 
 const bundle = process.argv.includes("--bundle") || !!process.env.STUDYAPP_BUNDLE;
-const courses = process.env.STUDYAPP_BUNDLE ? process.env.STUDYAPP_BUNDLE.split(",").map((s) => s.trim()).filter(Boolean) : DEFAULT_BUNDLE;
+// a chosen list must exist; the default skips courses this checkout doesn't have (not every course is in git)
+const courses = process.env.STUDYAPP_BUNDLE ? process.env.STUDYAPP_BUNDLE.split(",").map((s) => s.trim()).filter(Boolean) : DEFAULT_BUNDLE.filter(hasCourse);
 
 if (!existsSync(join(WWW, "assets/studyapp.js"))) throw new Error("www/assets/studyapp.js missing — run `vite build` first");
 mkdirSync(join(WWW, "static"), { recursive: true });

@@ -38,7 +38,7 @@ against API 36. Gradle installs platform 36 and build-tools 35 the first time if
 **Bundled courses (development)**: `build:dev` (or `node scripts/build-web.mjs --bundle`) runs
 `python -m apps.studyapp publish --topic <slug> --drive build/drive` for each course and copies the
 package into `www/bundled/`. The default courses are `cpp-for-c-programmers`, `coding-interview`
-and `bava-kamma`. Choose others with `STUDYAPP_BUNDLE=a,b`. The app installs the bundled packages
+and `claude-code-advanced`, plus local-only courses such as `bava-kamma` when present. Choose others with `STUDYAPP_BUNDLE=a,b`. The app installs the bundled packages
 on first launch, and a newer bundled version later replaces an older one.
 
 **Pinned versions** (exact, in `package.json`): Capacitor 8.6.2, sqlite 8.1.1, text-to-speech 8.0.2,
