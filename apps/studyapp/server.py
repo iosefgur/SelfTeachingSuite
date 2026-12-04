@@ -14,6 +14,7 @@ from pydantic import BaseModel
 from . import progress_bridge as pb
 from . import runner
 from . import sessions as ss
+from .citations import LIBRARY_TYPES
 from .config import Topic, library_root
 from .db import connect, now
 from .importer import plan_hash
@@ -341,9 +342,10 @@ def create_app(topic: Topic, run_enabled: bool = True, allowed_hosts: set[str] |
     def library_file(path: str):
         root = library_root().resolve()
         f = (root / path).resolve()
-        if not f.is_relative_to(root) or f.suffix.lower() != ".pdf" or not f.is_file():
-            raise HTTPException(404, "not a library PDF")
-        return FileResponse(f, media_type="application/pdf", headers={"Content-Disposition": "inline"})
+        kind = LIBRARY_TYPES.get(f.suffix.lower())          # PDFs and plain text only
+        if not f.is_relative_to(root) or not kind or not f.is_file():
+            raise HTTPException(404, "not a library file the app can show")
+        return FileResponse(f, media_type=kind, headers={"Content-Disposition": "inline"})
 
     # ------------------------------------------------------------ UI
     app.mount("/static", StaticFiles(directory=STATIC), name="static")

@@ -670,13 +670,18 @@ document.addEventListener("click", e => {
   function sourceHtml(a) {
     let links = [];
     try { links = JSON.parse(a.dataset.links || "[]"); } catch { /* keep none */ }
-    const items = links.map(l => l.library && onPhone
-      ? `<li class="muted">${esc(l.label)} (in the library folder on the PC)</li>`
-      : `<li><a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a></li>`).join("");
+    // href → opens in a new tab; no href (an e-book the browser can't show) → name + where it is
+    const items = links.map(l => !l.href
+      ? `<li>${esc(l.label)}${l.note ? `<br><span class="small muted">${esc(l.note)}</span>` : ""}</li>`
+      : l.library && onPhone
+        ? `<li>${esc(l.label)}<br><span class="small muted">in the library folder on the PC</span></li>`
+        : `<li><a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a></li>`).join("");
+    const opens = links.some(l => l.href && !(l.library && onPhone));
     return `<div class="eyebrow">Source ${esc(a.dataset.src)}</div>
       <p><strong>${esc(a.dataset.title || "")}</strong></p>
       ${a.dataset.about ? `<p>${esc(a.dataset.about)}</p>` : ""}
-      ${items ? `<p class="small muted">Read it (opens in a new tab):</p><ul>${items}</ul>` : `<p class="small muted">No location recorded.</p>`}
+      ${items ? `<p class="small muted">${opens ? "Read it (links open in a new tab):" : "Where to read it:"}</p><ul>${items}</ul>`
+        : `<p class="small muted">No location recorded.</p>`}
       ${a.dataset.accessed ? `<p class="small muted">Checked ${esc(a.dataset.accessed)}</p>` : ""}`;
   }
 

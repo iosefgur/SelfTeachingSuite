@@ -30,6 +30,20 @@ def test_source_links_web_and_pdf_pages():
     assert source_links("library/X/book.pdf (33 pp.)")[0]["href"] == "library/X/book.pdf"
 
 
+def test_source_links_text_files_and_ebooks():
+    txt = source_links("library/code interview/notes.txt")
+    assert txt == [{"label": "notes.txt", "href": "library/code interview/notes.txt", "library": True}]
+    ebook = source_links("library/code interview/Cracking the Book - A. Author.mobi, Chapter 4 "
+                         "(extract ctci.txt lines ~10–20)")
+    assert len(ebook) == 1 and "href" not in ebook[0]           # a browser can't open a .mobi
+    assert ebook[0]["label"] == "Cracking the Book - A. Author — Chapter 4"
+    assert "library\\code interview\\" in ebook[0]["note"] and ".mobi" in ebook[0]["note"]
+    # a citation of an e-book-only source has no href to follow: it only opens the panel
+    from apps.studyapp.citations import cite_anchor
+    a = cite_anchor("S002", {"title": "Book", "authors": "", "accessed": "", "links": ebook})
+    assert "href=" not in a.split("data-src")[0] and 'role="button"' in a
+
+
 def test_link_citations_groups_and_code_untouched():
     md = ("Fact [S021]. Two [S001, S021 N9]. Unknown [S999].\n\n"
           "`inline [S021]`\n\n```python\nprint('[S021]')\n```\nAfter [S001].\n")
@@ -96,18 +110,23 @@ def test_index_loads_versioned_scripts(client):
     assert 'src="static/app.js?v=' in page and 'href="static/app.css?v=' in page
 
 
-def test_library_route_serves_pdfs_only(tmp_path, monkeypatch, topic):
+def test_library_route_serves_pdfs_and_text_only(tmp_path, monkeypatch, topic):
     lib = tmp_path / "lib"
     (lib / "X").mkdir(parents=True)
     (lib / "X" / "book.pdf").write_bytes(b"%PDF-1.4 demo")
-    (lib / "X" / "notes.txt").write_text("secret", encoding="utf-8")
+    (lib / "X" / "notes.txt").write_text("my notes", encoding="utf-8")
+    (lib / "X" / "book.mobi").write_bytes(b"BOOKMOBI")
+    (lib / "X" / "settings.json").write_text("{}", encoding="utf-8")
     (tmp_path / "outside.pdf").write_bytes(b"%PDF-1.4 outside")
     monkeypatch.setenv("STUDYAPP_LIBRARY", str(lib))
     with TestClient(create_app(topic, allowed_hosts={"testserver"})) as c:
         r = c.get("/library/X/book.pdf")
         assert r.status_code == 200 and r.headers["content-type"] == "application/pdf"
         assert r.content.startswith(b"%PDF")
-        assert c.get("/library/X/notes.txt").status_code == 404
+        r = c.get("/library/X/notes.txt")
+        assert r.status_code == 200 and r.headers["content-type"].startswith("text/plain") and r.text == "my notes"
+        assert c.get("/library/X/book.mobi").status_code == 404
+        assert c.get("/library/X/settings.json").status_code == 404
         assert c.get("/library/../outside.pdf").status_code == 404
         assert c.get("/library/X/..%2F..%2Foutside.pdf").status_code == 404
         assert c.get("/library/X/missing.pdf").status_code == 404

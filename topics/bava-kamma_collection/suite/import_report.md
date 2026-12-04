@@ -1,5 +1,5 @@
 # Import report — bava-kamma
-Imported: 2026-12-04T08:18:06  ·  plan hash `6130bac04978e8d9`
+Imported: 2026-12-04T08:58:08  ·  plan hash `6130bac04978e8d9`
 
 | Item | Count |
 |---|---|

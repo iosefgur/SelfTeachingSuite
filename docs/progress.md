@@ -9,7 +9,8 @@
   **Clickable references (`citations.py`, 71 tests):** `[S###]` and `▶ Check: L##-Q#` open an
   in-page panel (source overview + where to read it; or the check question's text) and never
   navigate, so lessons and exams aren't interrupted; panel links open in a new tab (library PDFs
-  via `/library/<path>.pdf`, PDFs only). `app.js`/`app.css` load with `?v=<mtime>` (no stale cache).
+  via `/library/<path>`: PDFs at their page and .txt/.md only; e-books such as .mobi are named
+  with the chapter and their folder on the PC). `app.js`/`app.css` load with `?v=<mtime>`.
   Verified by clicking in headless Chrome (2026-12-04).
   Phone: same links; library PDFs show as "on the PC".
 - **Courses imported**: `cpp-for-c-programmers` (21 d, 264 q), `coding-interview` (14 d,

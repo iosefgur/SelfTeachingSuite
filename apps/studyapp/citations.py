@@ -24,7 +24,9 @@ from pathlib import Path
 CITE_GROUP_RE = re.compile(r"\[(S\d{3}\b[^\]\n]*)\]")
 SOURCE_ID_RE = re.compile(r"\bS\d{3}\b")
 URL_RE = re.compile(r"https?://[^\s;,)\"'<>]+")
-LIB_RE = re.compile(r"(library/[^,;]+?\.pdf)\b", re.I)
+LIB_RE = re.compile(r"(library/[^,;\"]+?\.(?:pdf|txt|md|mobi|epub|azw3?|djvu|docx?))\b", re.I)
+# library files the app serves (/library/<path>) and their content types; PDFs open at a page
+LIBRARY_TYPES = {".pdf": "application/pdf", ".txt": "text/plain; charset=utf-8", ".md": "text/plain; charset=utf-8"}
 PDF_PAGE_RES = (re.compile(r"PDF pp?\.\s*(\d+)"), re.compile(r"\bpp?\.\s*(\d+)[^;]*?\(PDF pages"))
 FENCE_LINE_RE = re.compile(r"^\s*(```|~~~)")
 INLINE_CODE_RE = re.compile(r"(`+)(?:.+?)\1")
@@ -44,14 +46,33 @@ def _front_matter(text: str) -> dict[str, str]:
     return out
 
 
+def _library_detail(location: str, path: str) -> str:
+    """'Chapter 4' from 'library/x.mobi, Chapter 4 (extract ctci.txt lines …)': where in the book."""
+    rest = location.split(path, 1)[1].split(";", 1)[0]
+    rest = re.sub(r"\((?:[^()]*\bextract\b[^()]*)\)", "", rest)          # our own text-extract notes
+    return re.sub(r"\s+", " ", rest).strip(" ,.–—-")
+
+
 def source_links(location: str) -> list[dict]:
-    """Every place a source can be opened: web URLs, and library PDFs (at their first page if known)."""
+    """Every place a source can be read.
+
+    Web URLs and library files the browser can show (PDF at its first page if known; plain text)
+    get an ``href``. Other library files (e-books such as .mobi/.epub) get no ``href`` but a label
+    naming the book and the part cited, and a ``note`` saying where the file is on the PC."""
     links = [{"label": u.split("://", 1)[1].rstrip("/"), "href": u} for u in URL_RE.findall(location)]
     for path in dict.fromkeys(LIB_RE.findall(location)):
-        page = next((int(m.group(1)) for r in PDF_PAGE_RES for m in [r.search(location)] if m), None)
-        href = path + (f"#page={page}" if page else "")
-        label = Path(path).name + (f" — page {page}" if page else "")
-        links.append({"label": label, "href": href, "library": True})
+        name, ext = Path(path).name, Path(path).suffix.lower()
+        detail = _library_detail(location, path)
+        if ext == ".pdf":
+            page = next((int(m.group(1)) for r in PDF_PAGE_RES for m in [r.search(location)] if m), None)
+            links.append({"label": name + (f" — page {page}" if page else ""),
+                          "href": path + (f"#page={page}" if page else ""), "library": True})
+        elif ext in LIBRARY_TYPES:
+            links.append({"label": name + (f" — {detail}" if detail else ""), "href": path, "library": True})
+        else:
+            folder = str(Path(path).parent).replace("/", "\\")
+            links.append({"label": Path(path).stem + (f" — {detail}" if detail else ""), "library": True,
+                          "note": f"E-book ({ext}) on the PC in {folder}\\ — open it in your e-book reader"})
     return links
 
 
@@ -101,7 +122,8 @@ def cite_anchor(sid: str, src: dict) -> str:
     data = attr(json.dumps(links, ensure_ascii=False))
     # The app opens a panel and never leaves the page. Without the app's script (an old cached
     # copy, a plain HTML view) the link still opens in a new tab, so a lesson or exam is never left.
-    target = f'href="{attr(links[0]["href"])}" target="_blank" rel="noopener"' if links else 'role="button" tabindex="0"'
+    first = next((l["href"] for l in links if l.get("href")), None)
+    target = f'href="{attr(first)}" target="_blank" rel="noopener"' if first else 'role="button" tabindex="0"'
     return (f'<a class="cite" {target} data-src="{sid}" data-title="{attr(tip)}" '
             f'data-about="{attr(src.get("about", ""))}" data-accessed="{attr(src["accessed"])}" '
             f'data-links="{data}" title="{attr(tip)}">{sid}</a>')
