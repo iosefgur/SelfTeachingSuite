@@ -100,3 +100,7 @@ study.cmd                 double-click launcher for students
 
 Not in the repository (git-ignored): `library/` books, the course databases
 (`topics/*/suite/*.db`, rebuilt by `import`), students' progress folders and `topics/launcher.json`.
+
+## License
+
+[MIT](LICENSE). The books in `library/` are not part of the repository; course sources summarize them in our own words.
