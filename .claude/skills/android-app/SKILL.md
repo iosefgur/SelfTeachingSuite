@@ -142,7 +142,7 @@ the user's Google Cloud access. Client IDs are not secrets; keystores and passwo
 ## 7. Run button on the phone
 - **Python**: Pyodide (bundled with the app, works offline) behind the same `/api/run`
   shape (`status, stdout, stderr, exit_code, duration_ms, matches_expected`).
-- **C / C++**: no compiler on Android. Default: Run shows "Run C++ on the desktop app";
+- **C / C++ / Rust**: no compiler on Android. Default: Run shows "Run C++ on the desktop app";
   optional setting for a teacher-hosted runner URL (opt-in, shown to the user, never a
   third-party service by default). Code is never uploaded to Drive.
 
@@ -201,7 +201,9 @@ the hosted-server option instead.
   read-only "NC" connections. State is in `state-<slug>SQLite.db`, and settings in `studyappSQLite.db`.
 - `GoogleDriveStore` (REST v3) and `SyncDriver` exist and are tested with fakes, but nothing calls
   them (see §6).
-- Run on the phone always returns `unavailable`. Pyodide is not bundled yet.
+- Run on the phone always returns `unavailable`. Pyodide is not bundled yet. `/api/run/info` lists
+  cpp, c, python and rust (`PHONE_RUN_LABEL`), so code questions in every language show their
+  editor and starter; there is no syntax highlighter (same as the desktop).
 
 ## 12. As built (phase C: file-based Drive sharing)
 - Desktop (`drive.py`): `write_course_zip` (in `publish`), `read_export` / `ingest_export` /

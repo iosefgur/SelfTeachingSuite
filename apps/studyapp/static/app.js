@@ -567,8 +567,8 @@ async function finishSession(sessionId) {
 }
 
 /* ---------------------------------------------------------------- code editor + Run */
-const LANG_OF_CLASS = { cpp: "cpp", "c++": "cpp", cxx: "cpp", cc: "cpp", c: "c", python: "python", py: "python" };
-const LANG_LABEL = { cpp: "C++", c: "C", python: "Python" };
+const LANG_OF_CLASS = { cpp: "cpp", "c++": "cpp", cxx: "cpp", cc: "cpp", c: "c", python: "python", py: "python", rust: "rust", rs: "rust" };
+const LANG_LABEL = { cpp: "C++", c: "C", python: "Python", rust: "Rust" };
 
 function codeArea(id, value, label = "Your code") {
   return `<div class="field"><label for="${id}">${esc(label)}</label>
@@ -670,10 +670,11 @@ function flash(el) {
   el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
 }
 
-/* "main.cpp(12,5)" (MSVC), "main.cpp:12:5" (GCC/Clang) and Python's 'File "main.py", line 12'
+/* "main.cpp(12,5)" (MSVC), "main.cpp:12:5" (GCC/Clang), "--> main.rs:12:5" (rustc, also panics)
+   and Python's 'File "main.py", line 12'
    become links that jump to that line in the editor (or in the code shown above). */
 function linkDiagnostics(text) {
-  const re = /main\.(?:cpp|c)\((\d+)(?:,\d+)?\)|main\.(?:cpp|c|py):(\d+)(?::\d+)?|File "(?:[^"]*[\\/])?main\.py", line (\d+)/g;
+  const re = /main\.(?:cpp|c)\((\d+)(?:,\d+)?\)|main\.(?:cpp|c|py|rs):(\d+)(?::\d+)?|File "(?:[^"]*[\\/])?main\.py", line (\d+)/g;
   let html = "", last = 0;
   for (const m of text.matchAll(re)) {
     const line = m[1] || m[2] || m[3];

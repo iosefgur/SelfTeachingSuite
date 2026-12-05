@@ -130,15 +130,23 @@ Two consecutive 0 scores on a subtopic → insert the remedial lesson chunk
 | POST /run {language, code, stdin, question_id?} | compile & run; `matches_expected` only for non-exam questions |
 
 ## 7a. Run button (`runner.py`)
-- Languages: `cpp` (C++20), `c` (C17), `python`. Toolchain order: `STUDYAPP_CXX`/`STUDYAPP_CC`
-  → g++/clang++ on PATH → MSVC (`cl` on PATH, else newest Visual Studio via vswhere, env captured
-  once from `vcvars64.bat`). Python = the app's interpreter.
+- Languages: `cpp` (C++20), `c` (C17), `python`, `rust` (alias `rs`; edition 2024). Toolchain order:
+  `STUDYAPP_CXX`/`STUDYAPP_CC` → g++/clang++ on PATH → MSVC (`cl` on PATH, else newest Visual Studio
+  via vswhere, env captured once from `vcvars64.bat`). Python = the app's interpreter.
+  Rust: `STUDYAPP_RUSTC` → `rustc` on PATH → `%CARGO_HOME%\bin` / `%USERPROFILE%\.cargo\bin` (rustup's
+  folder, often not on PATH of processes started before the install). Compiled as one file, no Cargo
+  or crates: `rustc --edition 2024 -C debuginfo=0 -C opt-level=0 main.rs -o prog.exe` (the MSVC target
+  finds the Visual Studio linker itself). The language set lives in `runner.LANG_ALIASES`,
+  `importer.LANGUAGES`, `__main__.CODE_BLOCK_RE`/`MAIN_RE`, `static/app.js` (`LANG_OF_CLASS`,
+  `LANG_LABEL`, `linkDiagnostics`) and the phone's `localApi.ts` (`PHONE_RUN_LABEL`, `LANG_ALIASES`,
+  `LANG_NAME`): change them together.
 - Each run: fresh temp dir, compile timeout 60 s, run timeout 5 s, output capped at 20 000 chars,
   max 2 concurrent runs; temp paths are stripped from compiler messages.
 - Code questions (`language` set) get an editor (Tab indents, Esc+Tab leaves, Ctrl+Enter runs),
   optional `starter` code, stdin box and Run. On submission the code is run again server-side and
   the result stored in `answers.run_result` (shown in results and in `studyapp pending`).
-- Lesson code blocks tagged `cpp`/`c`/`python` get a "Try it" button (edit + run in place).
+- Lesson code blocks tagged `cpp`/`c`/`python`/`rust` get a "Try it" button (edit + run in place).
+  There is no syntax highlighter (desktop or phone): code is plain monospace with line numbers.
 - **Safety**: code runs as the local user. The server binds 127.0.0.1 and rejects requests whose
   Host is not 127.0.0.1/localhost (DNS rebinding) and unsafe/run requests whose Origin is foreign
   (other web pages). `serve --no-run` disables execution entirely.
@@ -159,7 +167,7 @@ Two consecutive 0 scores on a subtopic → insert the remedial lesson chunk
    reference solution and the student's code (`pre.out.src`) via CSS counters on the
    per-line `.ln` spans, and every code editor via a `.gutter` whose rows `lineGutter()`
    sizes to wrapped lines; the editor shows `Ln, Col`. Compiler/traceback references
-   (`main.cpp(12)`, `main.cpp:12:5`, `File "main.py", line 12`) become `a.lnref` links that
+   (`main.cpp(12)`, `main.cpp:12:5`, `--> main.rs:12:5`, `File "main.py", line 12`) become `a.lnref` links that
    select that line in the editor (or flash it in the shown code). Numbers are never part
    of `textContent`, so Try it / copy get the exact code.
 8. **Right-to-left content** (Hebrew/Arabic courses): `rtl()` in `app.js` gives every text

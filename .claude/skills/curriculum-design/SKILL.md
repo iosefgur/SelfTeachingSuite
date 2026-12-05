@@ -86,7 +86,7 @@ a **Run** button that compiles and runs on the student's machine:
 - subtopic: ST06
 - type: exercise
 - difficulty: 2
-- language: cpp                 # cpp | c | python
+- language: cpp                 # cpp | c | python | rust
 - question: Rewrite this C function so it cannot leak on the early return:
   ```c
   int load(const char *path) {
@@ -128,14 +128,16 @@ a **Run** button that compiles and runs on the student's machine:
   compiled and run on submission and the result is shown to topic-teacher,
   who still grades with the rubric (style, idiom, correctness beyond output).
 - Toolchain: C++20 / C17 (MSVC, GCC or Clang, whichever is installed),
-  Python 3. Programs must finish within 5 s; stdin is available but avoid
+  Python 3, Rust (edition 2024, `rustc` on one file: std only, no Cargo or
+  crates — programs needing crates become Cargo labs outside the Run button;
+  the program must have `fn main`). Programs must finish within 5 s; stdin is available but avoid
   requiring it unless the exercise is about input.
 - Every code question with `expected` needs a `solution` whose output equals it.
   Before reporting done, run
   `python -m apps.studyapp validate --topic <slug> --files <your files> --run-code`
   from the project root and fix every PROBLEM (and compiler warnings in solutions).
 - In lessons, write worked examples as **complete, compilable programs** in
-  fenced blocks tagged `cpp`, `c` or `python` wherever practical: the app
+  fenced blocks tagged `cpp`, `c`, `python` or `rust` wherever practical: the app
   adds a "Try it" button that lets the student edit and run them. Use
   fragments only when a full program would obscure the point.
 

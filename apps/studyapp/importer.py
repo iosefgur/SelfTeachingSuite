@@ -25,7 +25,8 @@ TYPE_ALIASES = {
 }
 KNOWN_FIELDS = {"subtopic", "type", "difficulty", "question", "options", "answer", "accept", "hint", "grading",
                 "language", "starter", "expected", "solution"}
-LANGUAGES = {"cpp": "cpp", "c++": "cpp", "cxx": "cpp", "c": "c", "python": "python", "py": "python"}
+LANGUAGES = {"cpp": "cpp", "c++": "cpp", "cxx": "cpp", "c": "c", "python": "python", "py": "python",
+             "rust": "rust", "rs": "rust"}
 FENCE_RE = re.compile(r"^\s*```[^\n]*\n(.*?)\n\s*```\s*$", re.S)
 
 QHEAD_RE = re.compile(r"^#{3,4}\s+\**([A-Z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+)\**\b")
@@ -195,7 +196,7 @@ def build_question(qid: str, f: dict, res: ImportResult, file: Path, line: int,
     if f.get("language", "").strip():
         language = LANGUAGES.get(f["language"].strip().lower(), "")
         if not language:
-            res.problem(file, line, f"{qid}: unknown language '{f['language'].strip()}' (use cpp, c or python) — Run disabled")
+            res.problem(file, line, f"{qid}: unknown language '{f['language'].strip()}' (use cpp, c, python or rust) — Run disabled")
     if (f.get("starter") or f.get("expected")) and not language:
         res.problem(file, line, f"{qid}: starter/expected given without a language — ignored")
     if errors:

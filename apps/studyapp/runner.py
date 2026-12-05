@@ -5,6 +5,9 @@ Toolchains, in order of preference:
   2. g++ / clang++ (and gcc / clang) on PATH
   3. MSVC: `cl` already on PATH (Developer prompt), else the newest Visual Studio found by vswhere,
      whose environment is captured once from vcvars64.bat
+Rust: STUDYAPP_RUSTC, else rustc on PATH, else rustup's default %USERPROFILE%/.cargo/bin (or
+$CARGO_HOME/bin) — that folder is often missing from PATH of processes started before rustup was installed.
+Single-file programs only (no Cargo, no crates); the MSVC target finds the Visual Studio linker itself.
 Python always uses the interpreter running the app.
 
 Safety: code runs as the local user, in a fresh temp directory, with compile/run timeouts, output caps
@@ -24,7 +27,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 LANG_ALIASES = {"cpp": "cpp", "c++": "cpp", "cxx": "cpp", "cc": "cpp", "c": "c", "python": "python", "py": "python",
-                "python3": "python"}
+                "python3": "python", "rust": "rust", "rs": "rust"}
+LANG_LABEL = {"cpp": "C++", "c": "C", "python": "Python", "rust": "Rust"}
+SOURCE_FILE = {"cpp": "main.cpp", "c": "main.c", "python": "main.py", "rust": "main.rs"}
+RUST_EDITION = "2024"
 MAX_CODE = 100_000
 MAX_OUTPUT = 20_000
 COMPILE_TIMEOUT = 60
@@ -38,7 +44,7 @@ _cache: dict | None = None
 
 @dataclass
 class Toolchain:
-    kind: str                       # gnu | msvc | python
+    kind: str                       # gnu | msvc | python | rust
     name: str                       # human readable incl. version
     cxx: str = ""
     cc: str = ""
@@ -93,13 +99,32 @@ def _which_in(env: dict, exe: str) -> str | None:
     return shutil.which(exe, path=env.get("PATH") or env.get("Path"))
 
 
+def _find_rustc() -> str | None:
+    """STUDYAPP_RUSTC → rustc on PATH → rustup's cargo bin folder (not on PATH for older processes)."""
+    if os.environ.get("STUDYAPP_RUSTC"):
+        return os.environ["STUDYAPP_RUSTC"]
+    found = shutil.which("rustc")
+    if found:
+        return found
+    homes = [Path(os.environ["CARGO_HOME"])] if os.environ.get("CARGO_HOME") else []
+    homes.append(Path.home() / ".cargo")
+    exe = "rustc.exe" if os.name == "nt" else "rustc"
+    return next((str(h / "bin" / exe) for h in homes if (h / "bin" / exe).is_file()), None)
+
+
 def detect(force: bool = False) -> dict[str, Toolchain | None]:
     global _cache
     with _detect_lock:
         if _cache is not None and not force:
             return _cache
         found: dict[str, Toolchain | None] = {"cpp": None, "c": None,
-                                              "python": Toolchain("python", f"Python {sys.version.split()[0]}", cxx=sys.executable)}
+                                              "python": Toolchain("python", f"Python {sys.version.split()[0]}", cxx=sys.executable),
+                                              "rust": None}
+        rustc = _find_rustc()
+        if rustc:
+            ver = _version([rustc, "--version"])
+            m = re.match(r"rustc\s+(\S+)", ver)
+            found["rust"] = Toolchain("rust", f"rustc {m.group(1)}" if m else (ver or Path(rustc).name), cxx=rustc)
         cxx = os.environ.get("STUDYAPP_CXX") or shutil.which("g++") or shutil.which("clang++")
         cc = os.environ.get("STUDYAPP_CC") or shutil.which("gcc") or shutil.which("clang")
         if cxx:
@@ -142,6 +167,8 @@ def _clean(out: str, workdir: str, src_name: str) -> str:
 
 
 def _compile_cmd(tc: Toolchain, language: str, src: str, exe: str) -> list[str]:
+    if tc.kind == "rust":
+        return [tc.cxx, "--edition", RUST_EDITION, "-C", "debuginfo=0", "-C", "opt-level=0", src, "-o", exe]
     if tc.kind == "msvc":
         std = "/std:c++20" if language == "cpp" else "/std:c17"
         extra = ["/EHsc", "/permissive-", "/Zc:__cplusplus"] if language == "cpp" else []
@@ -178,6 +205,9 @@ def run_code(language: str, code: str, stdin: str = "", run_timeout: int = RUN_T
         return {**base, "status": "rejected", "stderr": "Code is too long."}
     tc = detect().get(lang)
     if tc is None:
+        if lang == "rust":
+            return {**base, "stderr": "No Rust compiler found. Install Rust (winget install Rustlang.Rustup, then "
+                                      "rustup default stable), or set STUDYAPP_RUSTC to the path of rustc."}
         return {**base, "stderr": f"No {lang} compiler found. Install GCC/Clang or Visual Studio with C++ tools, "
                                   "or set STUDYAPP_CXX / STUDYAPP_CC."}
     base["compiler"] = tc.name
@@ -185,7 +215,7 @@ def run_code(language: str, code: str, stdin: str = "", run_timeout: int = RUN_T
     _sweep_leftovers()
     # ignore_cleanup_errors: on Windows antivirus may still hold the fresh .exe; _sweep_leftovers retries later
     with _run_slots, tempfile.TemporaryDirectory(prefix="studyapp-run-", ignore_cleanup_errors=True) as wd:
-        ext = {"cpp": "main.cpp", "c": "main.c", "python": "main.py"}[lang]
+        ext = SOURCE_FILE[lang]
         Path(wd, ext).write_text(code, encoding="utf-8")
         env = tc.env or None
         if lang == "python":

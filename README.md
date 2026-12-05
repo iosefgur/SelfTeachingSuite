@@ -13,6 +13,8 @@ Everything is plain Markdown and JSON on disk, so every step can be read, checke
 |---|---|---|---|
 | `claude-code-advanced` | 21 days × 75 min | 217 | Advanced Claude Code for experienced engineers: context, CLAUDE.md, permissions and hooks, skills and MCP, subagents and worktrees, headless/CI/Agent SDK, autonomy and governance, plus a capstone. Hands-on labs in disposable git worktrees. |
 | `cpp-for-c-programmers` | 21 days × 45 min | 264 | Modern C++ for experienced C programmers, with runnable examples. |
+| `cpp-concurrency` | 15 days × 75 min | 220 | Concurrency in modern C++20 (MSVC): threads and `jthread`, locks and deadlock, condition variables, latch/barrier/semaphore, futures, thread pools, the memory model and atomics, lock-free code, parallel algorithms. |
+| `rust-for-cpp` | 18 days × 75 min | 249 | Rust for C/C++ programmers (edition 2024): Cargo, ownership and borrowing, traits and generics, enums and errors, testing, concurrency, `unsafe` and FFI, plus a capstone port. Runnable Rust needs `rustup`. |
 | `coding-interview` | 14 days × 60 min | 215 | Interview problem solving based on *Cracking the Coding Interview*, in modern C++. |
 | `demo-graph-basics` | 7 days × 30 min | 35 | Small sample course, also the test fixture. |
 
@@ -23,7 +25,8 @@ plan, the lessons and the exams.
 ## Quick start (Windows)
 
 Requirements: Python 3.11+. Run code questions need a C/C++ compiler (MSVC, GCC or Clang) for
-the C and C++ courses; Python questions use the app's own Python.
+the C and C++ courses, and Rust (`winget install Rustlang.Rustup`) for `rust-for-cpp`; Python questions
+use the app's own Python.
 
 1. Double-click **`study.cmd`**. The first time, it installs the Python packages from
    `apps/studyapp/requirements.txt`.

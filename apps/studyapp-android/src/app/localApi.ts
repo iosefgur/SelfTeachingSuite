@@ -52,10 +52,11 @@ export const PHONE_RUN_LABEL: Record<string, string> = {
   cpp: "C++ runs in the desktop Study App",
   c: "C runs in the desktop Study App",
   python: "Python runs in the desktop Study App",
+  rust: "Rust runs in the desktop Study App",
 };
 
-const LANG_ALIASES: Record<string, string> = { cpp: "cpp", "c++": "cpp", cxx: "cpp", cc: "cpp", c: "c", python: "python", py: "python", python3: "python" };
-const LANG_NAME: Record<string, string> = { cpp: "C++", c: "C", python: "Python" };
+const LANG_ALIASES: Record<string, string> = { cpp: "cpp", "c++": "cpp", cxx: "cpp", cc: "cpp", c: "c", python: "python", py: "python", python3: "python", rust: "rust", rs: "rust" };
+const LANG_NAME: Record<string, string> = { cpp: "C++", c: "C", python: "Python", rust: "Rust" };
 
 export interface Request {
   method: string;

@@ -206,3 +206,157 @@ def test_cpp_compile_and_errors(code_client):
     assert bad["status"] == "compile_error" and "main.cpp" in bad["compile_output"] and "studyapp-run-" not in bad["compile_output"]
     loop = runner.run_code("cpp", "int main() { for (;;) {} }\n", run_timeout=1)
     assert loop["status"] == "timeout"
+
+
+# ---------------------------------------------------------------- Rust
+
+RUST_LESSON = '''---
+id: L05
+title: "Rust practice"
+subtopics: [ST01]
+---
+## Theory
+### Ownership
+```rust
+fn main() {
+    let v = vec![1, 2, 3];
+    println!("{}", v.iter().sum::<i32>());
+}
+```
+
+A fragment (no `main`, so validate skips it):
+```rust
+let s = String::from("x");
+```
+
+## Check questions
+### L05-Q1
+- subtopic: ST01
+- type: exercise
+- difficulty: 2
+- language: rust
+- question: Print 6, the sum of 1, 2 and 3.
+- starter:
+  ```rust
+  fn main() {
+      // your code
+  }
+  ```
+- expected:
+  ```
+  6
+  ```
+- answer: `println!("{}", 1 + 2 + 3);`
+- solution:
+  ```rust
+  fn main() {
+      println!("{}", [1, 2, 3].iter().sum::<i32>());
+  }
+  ```
+- grading: 1 = prints 6; 0 = otherwise.
+'''
+
+has_rust = pytest.mark.skipif(runner.detect().get("rust") is None, reason="no Rust toolchain (rustc) on this machine")
+
+
+def test_rust_aliases():
+    assert runner.normalize_language("rust") == runner.normalize_language(" RS ") == "rust"
+    assert runner.normalize_language("rustlang") is None
+    assert runner.SOURCE_FILE["rust"] == "main.rs" and runner.LANG_LABEL["rust"] == "Rust"
+
+
+def test_rustc_detection_order(tmp_path, monkeypatch):
+    home = tmp_path / "home"
+    fake = home / ".cargo" / "bin" / ("rustc.exe" if runner.os.name == "nt" else "rustc")
+    for var in ("STUDYAPP_RUSTC", "CARGO_HOME"):
+        monkeypatch.delenv(var, raising=False)
+    monkeypatch.setenv("USERPROFILE", str(home))
+    monkeypatch.setenv("HOME", str(home))
+    on_path = {"rustc": None}
+    monkeypatch.setattr(runner.shutil, "which", lambda name, *a, **k: on_path.get(name))
+    assert runner._find_rustc() is None                      # nothing anywhere
+    fake.parent.mkdir(parents=True)
+    fake.write_text("")
+    assert runner._find_rustc() == str(fake)                 # rustup's folder, not on PATH
+    cargo_home = tmp_path / "cargo"
+    (cargo_home / "bin").mkdir(parents=True)
+    (cargo_home / "bin" / fake.name).write_text("")
+    monkeypatch.setenv("CARGO_HOME", str(cargo_home))
+    assert runner._find_rustc() == str(cargo_home / "bin" / fake.name)
+    on_path["rustc"] = r"C:\tools\rustc.exe"
+    assert runner._find_rustc() == r"C:\tools\rustc.exe"     # PATH beats the cargo folders
+    monkeypatch.setenv("STUDYAPP_RUSTC", r"D:\rust\bin\rustc.exe")
+    assert runner._find_rustc() == r"D:\rust\bin\rustc.exe"  # the override beats everything
+
+
+def test_rust_missing_message(monkeypatch):
+    monkeypatch.setattr(runner, "detect", lambda force=False: {"rust": None})
+    r = runner.run_code("rust", "fn main() {}")
+    assert r["status"] == "unavailable" and "No Rust compiler found" in r["stderr"] and "STUDYAPP_RUSTC" in r["stderr"]
+
+
+def test_rust_compile_command():
+    tc = runner.Toolchain("rust", "rustc 1.0", cxx="rustc")
+    assert runner._compile_cmd(tc, "rust", "main.rs", "prog.exe") == [
+        "rustc", "--edition", "2024", "-C", "debuginfo=0", "-C", "opt-level=0", "main.rs", "-o", "prog.exe"]
+
+
+@has_rust
+def test_rust_compile_run_and_errors(code_client):
+    assert code_client.get("/api/run/info").json()["languages"]["rust"].startswith("rustc ")
+    ok = code_client.post("/api/run", json={"language": "rust", "code":
+        'use std::io::Read;\nfn main() {\n    let mut s = String::new();\n    std::io::stdin().read_to_string(&mut s).unwrap();\n'
+        '    println!("Hello, {}!", s.trim());\n}\n', "stdin": "Rust\n"}).json()
+    assert ok["status"] == "ok" and ok["stdout"].strip() == "Hello, Rust!" and ok["compiler"].startswith("rustc"), ok
+    bad = code_client.post("/api/run", json={"language": "rs", "code": 'fn main() {\n    let x: i32 = "a";\n}\n'}).json()
+    assert bad["status"] == "compile_error" and "main.rs:2:" in bad["compile_output"] and "E0308" in bad["compile_output"]
+    assert "studyapp-run-" not in bad["compile_output"]
+    panic = runner.run_code("rust", 'fn main() {\n    let v: Vec<i32> = Vec::new();\n    println!("{}", v[3]);\n}\n')
+    assert panic["status"] == "runtime_error" and panic["exit_code"] == 101 and "main.rs:3:" in panic["stderr"]
+    loop = runner.run_code("rust", "fn main() { loop { std::hint::spin_loop(); } }\n", run_timeout=1)
+    assert loop["status"] == "timeout"
+
+
+@pytest.fixture
+def rust_topic(topic):
+    (topic.plan / "lessons" / "L05-rust.md").write_text(RUST_LESSON, encoding="utf-8")
+    res = import_topic(topic)
+    assert res.problems == [], res.problems
+    return topic
+
+
+def test_rust_question_import(rust_topic, conn):
+    q = conn.execute("SELECT * FROM questions WHERE id = 'L05-Q1'").fetchone()
+    assert q["language"] == "rust" and q["expected"] == "6"
+    assert q["starter"] == "fn main() {\n    // your code\n}"
+    l05 = json.loads(conn.execute("SELECT chunks FROM lessons WHERE id = 'L05'").fetchone()[0])
+    assert 'class="language-rust"' in l05[0]["html"]
+
+
+def test_rust_alias_in_question(topic):
+    (topic.plan / "lessons" / "L05-rust.md").write_text(RUST_LESSON.replace("- language: rust", "- language: RS"), encoding="utf-8")
+    assert import_topic(topic).problems == []
+    (topic.plan / "lessons" / "L05-rust.md").write_text(RUST_LESSON.replace("- language: rust", "- language: go"), encoding="utf-8")
+    assert any("unknown language 'go' (use cpp, c, python or rust)" in m for _, _, m in import_topic(topic).problems)
+
+
+@has_rust
+def test_validate_runs_rust(rust_topic, capsys):
+    assert cli.main(["validate", "--topic", "demo", "--files", "L05-rust.md", "--run-code"]) == 0
+    out = capsys.readouterr().out
+    assert "2 program(s) compiled/run" in out and "OK" in out          # the solution + the full lesson program
+    bad = RUST_LESSON.replace('[1, 2, 3].iter().sum::<i32>()', '7').replace("L05", "L06")
+    (rust_topic.plan / "lessons" / "L06-bad.md").write_text(bad, encoding="utf-8")
+    assert cli.main(["validate", "--topic", "demo", "--files", "L06-bad.md", "--run-code"]) == 1
+    assert "L06-Q1 solution: output differs from expected" in capsys.readouterr().out
+    broken = RUST_LESSON.replace('let v = vec![1, 2, 3];', 'let v: i32 = vec![1, 2, 3];').replace("L05", "L07")
+    (rust_topic.plan / "lessons" / "L07-broken.md").write_text(broken, encoding="utf-8")
+    assert cli.main(["validate", "--topic", "demo", "--files", "L07-broken.md", "--run-code"]) == 1
+    assert "L07-broken.md code block 1 (rust): compile_error" in capsys.readouterr().out
+
+
+def test_validate_warns_without_rustc(rust_topic, capsys, monkeypatch):
+    real = runner.detect()
+    monkeypatch.setattr(runner, "detect", lambda force=False: {**real, "rust": None})
+    assert cli.main(["validate", "--topic", "demo", "--files", "L05-rust.md", "--run-code"]) == 0
+    assert "no Rust toolchain found (rustc)" in capsys.readouterr().out

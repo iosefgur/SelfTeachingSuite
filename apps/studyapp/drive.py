@@ -406,7 +406,8 @@ def inbox_files(lay: ev.Layout, extra_dirs: list[Path] = ()) -> list[Path]:
             raise FileNotFoundError(f"Inbox folder not found: {d}")
         found += [p for p in d.iterdir() if p.is_file() and PROGRESS_ZIP.fullmatch(p.name)]
     seen, out = set(), []
-    for p in sorted(found, key=lambda p: (p.stat().st_mtime, str(p))):     # oldest first
+    # oldest first; on a tie (a file downloaded twice at once) the original name before its "x (1).zip" copy
+    for p in sorted(found, key=lambda p: (p.stat().st_mtime, re.sub(r" \(\d+\)(?=\.zip$)", "", str(p)), len(p.name), str(p))):
         if p.resolve() not in seen:
             seen.add(p.resolve())
             out.append(p)

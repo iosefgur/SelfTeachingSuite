@@ -114,7 +114,7 @@ describe("LocalApi vs server.py (golden HTTP exchanges)", () => {
     api.handle({ method: "POST", path: "/api/students", body: { name: "Ann Lee" } });
     const info = api.handle({ method: "GET", path: "/api/run/info" }) as any;
     expect(info.enabled).toBe(true);
-    expect(Object.keys(info.languages).sort()).toEqual(["c", "cpp", "python"]);
+    expect(Object.keys(info.languages).sort()).toEqual(["c", "cpp", "python", "rust"]);
     const qid = content.questions[0].id;
     const r = api.handle({ method: "POST", path: "/api/run", body: { language: "c++", code: "int main(){}", stdin: "", question_id: qid }, student: "ann-lee" }) as any;
     expect(r.status).toBe("unavailable");
@@ -123,5 +123,23 @@ describe("LocalApi vs server.py (golden HTTP exchanges)", () => {
     expect(ev.type).toBe("run");
     expect(ev.data).toEqual({ question_id: qid, status: "unavailable", matches_expected: null });
     expect(JSON.stringify(ev)).not.toContain("int main");
+  });
+
+  it("shows Rust code questions like the other languages (no Run on the phone)", () => {
+    const { api } = setup();
+    expect(mdToHtml('```rust\nfn main() { println!("hi"); }\n```\n')).toContain('<pre><code class="language-rust">fn main()');
+    expect((api.handle({ method: "GET", path: "/api/run/info" }) as any).languages.rust).toMatch(/Rust runs in the desktop/);
+    api.handle({ method: "POST", path: "/api/students", body: { name: "Ann Lee" } });
+    const r = api.handle({ method: "POST", path: "/api/run", body: { language: "rs", code: "fn main() {}" }, student: "ann-lee" }) as any;
+    expect(r.language).toBe("rust");
+    expect(r.status).toBe("unavailable");
+    expect(r.stderr).toMatch(/^Running Rust code is unavailable on the phone/);
+    const starter = "fn main() {\n    // your code\n}";
+    const q = { ...content.questions[0], language: "rust", starter, expected: "42", solution: 'fn main() { println!("42"); }' };
+    const pub = api.publicQuestion(q);
+    expect(pub.language).toBe("rust");
+    expect(pub.starter).toBe(starter);
+    expect(pub.has_expected).toBe(true);
+    expect(JSON.stringify(pub)).not.toContain("println");
   });
 });

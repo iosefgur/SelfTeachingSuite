@@ -1,0 +1,895 @@
+{
+  "topic": "rust-for-cpp",
+  "title": "Rust for C/C++ Programmers",
+  "language": "en",
+  "period_days": 18,
+  "level": "intermediate",
+  "daily_minutes": 75,
+  "assumes": "Experienced C and C++ programmer (RAII, templates, smart pointers, std::thread, pointers, CMake). No Rust. Programming basics are skipped; every Rust concept is mapped to its C/C++ counterpart.",
+  "toolchain": "rustc/cargo/clippy 1.100.1 stable, x86_64-pc-windows-msvc, edition 2024. Study App Run = rustc --edition 2024 -C debuginfo=0 -C opt-level=0 main.rs (single file, std only, fn main, 5 s run limit; opt-level 0 means debug assertions and overflow checks are on). Cargo labs run in a throwaway folder outside the repo. Miri is NOT installed (needs nightly): concept-only. Features and error codes probed 2026-12-04 (see index.md, Analyst decisions).",
+  "authoring_rules": [
+    "Edition 2024 everywhere. Every 'Does this compile?' item states 'edition 2024'. Old (2021) syntax appears only as 'what you will see in older code', never as code the student is asked to write.",
+    "Error codes in answer keys must be probe- or validate-verified, never written from memory (the probe found E0502, not E0499, for a closure capture case; Copy+Drop is E0184). Quote the code and the gist of the message, never the exact wording (it changes between releases) [S014].",
+    "Some edition-2024 errors have no E-code: 'extern blocks must be unsafe', 'unsafe attribute used without unsafe', match-ergonomics 'cannot mutably bind by value within an implicitly-borrowing pattern', and deny-by-default lints (static_mut_refs, arithmetic_overflow). Ask for the rule or lint name, not a code.",
+    "expected = stdout only. Never grade stderr: panic messages include a thread id that changes every run ('thread 'main' (8316) panicked at ...'). A panicking program (exit 101, status runtime_error) is a Try-it or a prediction item, never an expected output.",
+    "Layout numbers: grade only guaranteed facts, printed as comparisons (size_of::<Option<&T>>() == size_of::<&T>() -> true) or values the Reference defines (repr(C) layout, (), primitive sizes). Observed-only values (Option<u32> = 8, repr(Rust) reordering 8 vs repr(C) 12, fat pointers 16, String 24) are notes 'on this course's x86_64 rustc 1.100.1' [S009, S010].",
+    "Concurrency code with expected must have one correct output: join totals, thread::scope results, sorted channel results, atomic totals. Never grade scheduling order, thread ids or timing. Deadlocks hit the 5 s limit (status timeout): Try-it/prediction only.",
+    "Single-file rule: #[test] functions are not run by the Run button. Testing, Cargo features, profiles, Clippy, workspaces and C-library linking are evidence labs or concept questions. Inside Run code use assert!/assert_eq! in main.",
+    "Solutions must compile without warnings (the runner shows dead_code/unused warnings): use every field and function, or add a narrowly scoped #[allow(...)] with a comment.",
+    "Before L11 (enums, Option, Result in depth), use Option/Result/enums only in shallow forms introduced as a preview in L02: match on Some/None, if let, unwrap/expect. Before L09, traits appear only as derive(Clone, Copy, Debug) and impl Drop.",
+    "No doubly linked list as an exercise anywhere (user brief). Too Many Lists ch. 4 (S015) is a cautionary demo only. Graph-shaped data uses arenas/indices or Weak [S003 case study 2, S015].",
+    "Copyright/attribution: Comprehensive Rust (S001/S002, code Apache-2.0, prose CC-BY-4.0) and Microsoft RustTraining c-cpp-book (S003/S004, MIT + CC-BY-4.0) may be adapted with attribution; our text and code stay our own. S017 Rust Atomics and Locks: summarize only, no code or diagrams. S006 Brown quizzes/diagrams: cite and redraw, never copy. S024 (MPL-2.0): summarize. Never copy Rustlings exercises (S013): our own items in its style.",
+    "C++-side facts: cite the sibling collections' cppreference/standard sources by path in a separate bracket, e.g. '[S005] [C++: cpp-for-c-programmers/S008]'. Never put a sibling ID inside an [S###...] group: the Study App links any S### in such a group to THIS collection's source. A C++ fact with no source (see cpp_sources and RR-001) appears in prose only and is never tested.",
+    "Version notes ('since Rust 1.xx') come from S012 and are never tested, except 'edition 2024 = Rust 1.85' and 'let chains are edition-2024 only'.",
+    "Conflict items (index.md, Analyst decisions, conflicts 1-11 and 12-17) follow the stated teaching position; a disputed claim may appear only as a wrong option."
+  ],
+  "modules": [
+    {
+      "id": "M1",
+      "title": "Compile in 10 minutes: Cargo and syntax habits rewired",
+      "subtopics": [
+        "ST01",
+        "ST02",
+        "ST03",
+        "ST04"
+      ],
+      "lessons": [
+        "L01",
+        "L02",
+        "L03"
+      ],
+      "lab": "Lab 1 (L03)"
+    },
+    {
+      "id": "M2",
+      "title": "Ownership, borrowing and smart pointers",
+      "subtopics": [
+        "ST05",
+        "ST06",
+        "ST07",
+        "ST08",
+        "ST09",
+        "ST10",
+        "ST11"
+      ],
+      "lessons": [
+        "L04",
+        "L05",
+        "L06",
+        "L07",
+        "L08"
+      ],
+      "lab": "Lab 2 (L06)",
+      "exam": "W1-review (day 8, ST01-ST11)"
+    },
+    {
+      "id": "M3",
+      "title": "Data modeling, polymorphism and errors",
+      "subtopics": [
+        "ST12",
+        "ST13",
+        "ST14",
+        "ST15",
+        "ST16"
+      ],
+      "lessons": [
+        "L09",
+        "L10",
+        "L11",
+        "L12"
+      ],
+      "lab": "Lab 3 (L12)"
+    },
+    {
+      "id": "TE",
+      "title": "Code organization, testing and the ecosystem",
+      "subtopics": [
+        "ST17",
+        "ST18",
+        "ST19"
+      ],
+      "lessons": [
+        "L13",
+        "L14"
+      ],
+      "lab": "evidence labs in L13, L14",
+      "exam": "W2-review (day 14, mainly ST12-ST19)"
+    },
+    {
+      "id": "M4",
+      "title": "Concurrency, unsafe and C/C++ interop",
+      "subtopics": [
+        "ST20",
+        "ST21",
+        "ST22"
+      ],
+      "lessons": [
+        "L15",
+        "L16",
+        "L17"
+      ],
+      "lab": "Lab 4 (L17)"
+    },
+    {
+      "id": "CAP",
+      "title": "Capstone: port a C++ ring buffer to idiomatic Rust",
+      "subtopics": [
+        "ST23"
+      ],
+      "lessons": [
+        "L18"
+      ],
+      "exam": "final (day 18, all subtopics)"
+    }
+  ],
+  "labs": [
+    {
+      "id": "Lab 0",
+      "lesson": "L01",
+      "minutes": 10,
+      "subtopics": [
+        "ST01"
+      ],
+      "mode": "evidence",
+      "content": "cargo new in a throwaway folder; paste Cargo.toml (edition = \"2024\", probe-verified default), cargo run, cargo build --release paths, cargo clippy and cargo fmt --check output."
+    },
+    {
+      "id": "Lab 1",
+      "lesson": "L03",
+      "minutes": 25,
+      "subtopics": [
+        "ST02",
+        "ST03",
+        "ST04"
+      ],
+      "mode": "runnable + optional evidence",
+      "content": "Port a small C tool (word counter and hex dump) to idiomatic Rust. Runnable core: input embedded as const INPUT: &[u8] / &str, auto-graded stdout (counts; {:08x} offsets, {:02x} bytes). Optional evidence: the same code as a Cargo binary reading a file named in std::env::args, run on a real file."
+    },
+    {
+      "id": "Lab 2",
+      "lesson": "L06",
+      "minutes": 20,
+      "subtopics": [
+        "ST03",
+        "ST06",
+        "ST07"
+      ],
+      "mode": "runnable",
+      "content": "Bug zoo: the classic C++ bugs written in Rust (use after move E0382, iterator invalidation E0502, dangling reference E0597/E0515, two mutable aliases E0499, reference to a temporary E0716). Run each, record the code, fix it; the fixed program is auto-graded."
+    },
+    {
+      "id": "Lab 3",
+      "lesson": "L12",
+      "minutes": 25,
+      "subtopics": [
+        "ST12",
+        "ST14",
+        "ST15",
+        "ST16"
+      ],
+      "mode": "runnable",
+      "content": "A command interpreter / state machine: enum states and tokens, parse with Result and ?, a custom error enum with Display, commands behind a trait (Vec<Box<dyn Command>> as the plugin point), iterators over the input lines. Auto-graded on a fixed embedded script."
+    },
+    {
+      "id": "Lab T",
+      "lesson": "L13",
+      "minutes": 10,
+      "subtopics": [
+        "ST18"
+      ],
+      "mode": "evidence",
+      "content": "cargo new --lib: a unit test in #[cfg(test)] mod tests, an integration test in tests/, a doc test, a #[should_panic] test; paste cargo test output showing the three sections."
+    },
+    {
+      "id": "Lab E",
+      "lesson": "L14",
+      "minutes": 10,
+      "subtopics": [
+        "ST19",
+        "ST02",
+        "ST09"
+      ],
+      "mode": "evidence",
+      "content": "The same overflow program under cargo run (panic) and cargo run --release (wraps); one Clippy lint enabled through the [lints] table; optional: cargo rustc --release -- --emit asm showing Option<&u64> compiled to a single null test (probe-verified)."
+    },
+    {
+      "id": "Lab 4",
+      "lesson": "L17",
+      "minutes": 25,
+      "subtopics": [
+        "ST22",
+        "ST21"
+      ],
+      "mode": "runnable + evidence",
+      "content": "Runnable core (probe-verified in the Run button): call CRT functions through unsafe extern \"C\" (abs, strlen with a c\"...\" literal, a safe fn declaration), pass a Rust extern \"C\" fn comparator to qsort (C calls back into Rust), print a #[repr(C)] struct size. Evidence part (x64 Native Tools prompt): (a) C -> Rust: compile a tiny C file with cl /c + lib, link it from build.rs (cargo:rustc-link-lib / rustc-link-search, std only, no crates); (b) Rust -> C: a staticlib exporting #[unsafe(no_mangle)] pub extern \"C\" fn, linked into a C main with cl. cxx/bindgen: concept-only (crates; bindgen needs LLVM)."
+    },
+    {
+      "id": "Capstone",
+      "lesson": "L18",
+      "minutes": 30,
+      "subtopics": [
+        "ST23"
+      ],
+      "mode": "runnable",
+      "content": "Port a given fixed-capacity C++ ring buffer (class template, raw array, head/tail indices, overwrite-oldest policy) to idiomatic generic Rust: RingBuffer<T> over Vec<Option<T>> or a boxed slice, push/pop returning Option, iter(), len/is_full, Drop of the remaining elements observed via a Drop-printing type, no unsafe. Auto-graded. Optional stretch: an LRU cache with HashMap + index-linked arena (no Rc<RefCell>)."
+    }
+  ],
+  "subtopics": [
+    {
+      "id": "ST01",
+      "title": "Toolchain and Cargo vs CMake/vcpkg: cargo new/build/run/check/test/fmt/clippy, Cargo.toml vs Cargo.lock, crates, editions, no headers; the Run button as plain rustc",
+      "prerequisites": [],
+      "weight": 2,
+      "minutes": 25,
+      "sources": [
+        "S001",
+        "S003",
+        "S005",
+        "S021",
+        "S022",
+        "S011",
+        "S012",
+        "S013",
+        "S026"
+      ],
+      "cpp_sources": [
+        "cpp-for-c-programmers/S013"
+      ],
+      "lessons": [
+        "L01"
+      ],
+      "versions": "edition 2024 = Rust 1.85 (2025-02-20); course PC 1.100.1; cargo new writes edition = \"2024\" (probe-verified, closes S011's UNVERIFIED note)",
+      "runnable": "hello-world only",
+      "evidence": "Lab 0"
+    },
+    {
+      "id": "ST02",
+      "title": "Syntax habits rewired: let/let mut vs const, shadowing, exact-size integers, no promotion or implicit conversion, overflow (panic vs wrap, never UB), as casts, const ~ constexpr and static; blocks, if, loop and match as expressions",
+      "prerequisites": [
+        "ST01"
+      ],
+      "weight": 2,
+      "minutes": 45,
+      "sources": [
+        "S001",
+        "S003",
+        "S004",
+        "S005",
+        "S008",
+        "S010",
+        "S014",
+        "S018",
+        "S021",
+        "S012",
+        "S026"
+      ],
+      "cpp_sources": [
+        "cpp-for-c-programmers/S031"
+      ],
+      "lessons": [
+        "L01",
+        "L02"
+      ],
+      "versions": "\"{ident}\" format capture 1.58; let-else 1.65 (preview only)",
+      "runnable": "yes (overflow panic is Try-it only; wrapping_/checked_/saturating_ results and as-cast values are gradable, probe-verified)",
+      "conflicts": [
+        1,
+        9
+      ]
+    },
+    {
+      "id": "ST03",
+      "title": "Move by default (destructive) vs std::move; Copy vs Clone vs copy constructors; E0382",
+      "prerequisites": [
+        "ST02"
+      ],
+      "weight": 3,
+      "minutes": 30,
+      "sources": [
+        "S001",
+        "S003",
+        "S005",
+        "S007",
+        "S014",
+        "S016",
+        "S018"
+      ],
+      "cpp_sources": [
+        "cpp-for-c-programmers/S006",
+        "cpp-for-c-programmers/S017"
+      ],
+      "lessons": [
+        "L02",
+        "L06"
+      ],
+      "versions": "-",
+      "runnable": "yes (+ 'Does this compile?' items, E0382/E0184 probe-verified)",
+      "flag": "C++ 'valid but unspecified' moved-from state is sourced only through S001 (RR-001): prose only, not tested."
+    },
+    {
+      "id": "ST04",
+      "title": "Strings, slices, arrays and Vec: String/&str vs std::string/string_view/char*, &[T] vs std::span, UTF-8, bounds-checked indexing",
+      "prerequisites": [
+        "ST03"
+      ],
+      "weight": 2,
+      "minutes": 25,
+      "sources": [
+        "S001",
+        "S003",
+        "S004",
+        "S005",
+        "S007",
+        "S018"
+      ],
+      "cpp_sources": [
+        "cpp-for-c-programmers/S008"
+      ],
+      "lessons": [
+        "L03"
+      ],
+      "versions": "-",
+      "runnable": "yes (index out of bounds panic = Try-it only)",
+      "evidence": "Lab 1 optional part"
+    },
+    {
+      "id": "ST05",
+      "title": "Ownership and Drop vs destructors/RAII: scope-based drop, drop order (variables reverse, fields in declaration order), overwrite drops the old value, rule of 3/5/0 in Rust, no move constructors, mem::take/replace, leaks are safe",
+      "prerequisites": [
+        "ST03"
+      ],
+      "weight": 3,
+      "minutes": 50,
+      "sources": [
+        "S001",
+        "S003",
+        "S005",
+        "S007",
+        "S008",
+        "S010",
+        "S016",
+        "S024"
+      ],
+      "cpp_sources": [
+        "cpp-for-c-programmers/S006"
+      ],
+      "lessons": [
+        "L04"
+      ],
+      "versions": "-",
+      "runnable": "yes (drop-order predict-the-output, probe-verified: fields first->second, variables reverse, overwrite drops old immediately)",
+      "conflicts": [
+        4
+      ]
+    },
+    {
+      "id": "ST06",
+      "title": "Borrowing: &T ~ const T&, &mut T ~ exclusive T&; aliasing XOR mutation; NLL; iterator invalidation as a compile error; permissions model (R/W/O); E0499/E0502/E0505/E0506/E0507/E0596",
+      "prerequisites": [
+        "ST05"
+      ],
+      "weight": 3,
+      "minutes": 50,
+      "sources": [
+        "S001",
+        "S003",
+        "S005",
+        "S006",
+        "S014",
+        "S018"
+      ],
+      "cpp_sources": [
+        "cpp-for-c-programmers/S008",
+        "cpp-for-c-programmers/S011"
+      ],
+      "lessons": [
+        "L05",
+        "L06"
+      ],
+      "versions": "NLL with edition 2018 (1.31)",
+      "runnable": "yes ('Does this compile?' core; all listed codes probe-verified)"
+    },
+    {
+      "id": "ST07",
+      "title": "Lifetimes: dangling references (E0597, E0515), annotations, the three elision rules, structs holding references, 'static, temporaries in edition 2024 (E0716, tail-expression and if-let scopes)",
+      "prerequisites": [
+        "ST06"
+      ],
+      "weight": 3,
+      "minutes": 30,
+      "sources": [
+        "S001",
+        "S003",
+        "S005",
+        "S006",
+        "S010",
+        "S011",
+        "S014"
+      ],
+      "cpp_sources": [
+        "cpp-for-c-programmers/S011"
+      ],
+      "lessons": [
+        "L06"
+      ],
+      "versions": "edition 2024 tail-expression and if-let temporary scopes (1.85)",
+      "runnable": "yes (E0106/E0515/E0597/E0716 probe-verified; tail-expression case compiles in 2024, E0597 in 2021 - probe-verified)",
+      "conflicts": [
+        3,
+        11
+      ]
+    },
+    {
+      "id": "ST08",
+      "title": "Smart pointers: Box ~ unique_ptr (never null, Option<Box>), recursive types (E0072), Rc/Arc ~ shared_ptr (non-atomic vs atomic count), Weak, Deref, Rc::clone convention",
+      "prerequisites": [
+        "ST05",
+        "ST07"
+      ],
+      "weight": 3,
+      "minutes": 30,
+      "sources": [
+        "S001",
+        "S003",
+        "S005",
+        "S009",
+        "S015",
+        "S016"
+      ],
+      "cpp_sources": [
+        "cpp-for-c-programmers/S007"
+      ],
+      "lessons": [
+        "L07"
+      ],
+      "versions": "-",
+      "runnable": "yes (Rc::strong_count outputs are deterministic)"
+    },
+    {
+      "id": "ST09",
+      "title": "Zero-cost layout: size_of proofs (Option<&T> = &T, Option<Box<T>> = Box<T>, NonZero niches), fat pointers for slices and dyn, repr(Rust) may reorder fields, ZSTs; where to look at the assembly",
+      "prerequisites": [
+        "ST08"
+      ],
+      "weight": 2,
+      "minutes": 20,
+      "sources": [
+        "S001",
+        "S009",
+        "S010",
+        "S016",
+        "S018",
+        "S005",
+        "S026"
+      ],
+      "cpp_sources": [],
+      "lessons": [
+        "L07",
+        "L14"
+      ],
+      "versions": "-",
+      "runnable": "yes, guaranteed comparisons only (see authoring rule on layout numbers)",
+      "evidence": "Lab E optional --emit asm step",
+      "flag": "Assembly is shown through an optional evidence step and a probe-verified listing (RR-003 decision); no Compiler Explorer dependency."
+    },
+    {
+      "id": "ST10",
+      "title": "Interior mutability: Cell, RefCell (runtime borrow check, panics), OnceCell/LazyCell; the ladder to Mutex/RwLock/atomics; no const_cast",
+      "prerequisites": [
+        "ST06",
+        "ST08"
+      ],
+      "weight": 2,
+      "minutes": 15,
+      "sources": [
+        "S001",
+        "S003",
+        "S005",
+        "S009",
+        "S017",
+        "S004"
+      ],
+      "cpp_sources": [
+        "cpp-for-c-programmers/S031"
+      ],
+      "lessons": [
+        "L08"
+      ],
+      "versions": "OnceCell 1.70; LazyCell 1.80",
+      "runnable": "yes (RefCell double-borrow panic 'RefCell already borrowed' = Try-it only)"
+    },
+    {
+      "id": "ST11",
+      "title": "Cyclic and graph-shaped data: why no doubly linked list first, Rc<RefCell<T>> + Weak parent pointers, arenas/indices (shared_ptr tree -> arena), leaks from Rc cycles",
+      "prerequisites": [
+        "ST08",
+        "ST10"
+      ],
+      "weight": 2,
+      "minutes": 15,
+      "sources": [
+        "S003",
+        "S004",
+        "S005",
+        "S009",
+        "S015",
+        "S024",
+        "S027"
+      ],
+      "cpp_sources": [
+        "cpp-for-c-programmers/S007"
+      ],
+      "lessons": [
+        "L08",
+        "L18"
+      ],
+      "versions": "-",
+      "runnable": "yes (arena/index graph; Weak upgrade results)"
+    },
+    {
+      "id": "ST12",
+      "title": "Structs, impl and traits vs classes and inheritance: associated fns as constructors, methods/self forms, traits as interfaces, default methods, derive, orphan rule (E0117), operator traits, From/Into/TryFrom, the four C++ casts mapped, composition over inheritance, Deref-polymorphism anti-pattern",
+      "prerequisites": [
+        "ST05"
+      ],
+      "weight": 3,
+      "minutes": 50,
+      "sources": [
+        "S001",
+        "S002",
+        "S003",
+        "S004",
+        "S005",
+        "S007",
+        "S018",
+        "S023",
+        "S024"
+      ],
+      "cpp_sources": [
+        "cpp-for-c-programmers/S031",
+        "cpp-for-c-programmers/S009"
+      ],
+      "lessons": [
+        "L09"
+      ],
+      "versions": "-",
+      "runnable": "yes (E0117/E0599/E0040 probe-verified)"
+    },
+    {
+      "id": "ST13",
+      "title": "Generics and dispatch: monomorphization vs templates, bounds/where vs concepts/SFINAE (bodies checked at definition, E0369), impl Trait vs dyn Trait (vtables, fat pointers, dyn compatibility E0038), trait upcasting, enum vs dyn vs generic choice",
+      "prerequisites": [
+        "ST12"
+      ],
+      "weight": 3,
+      "minutes": 50,
+      "sources": [
+        "S001",
+        "S002",
+        "S003",
+        "S004",
+        "S005",
+        "S007",
+        "S010",
+        "S012"
+      ],
+      "cpp_sources": [
+        "cpp-for-c-programmers/S010",
+        "cpp-for-c-programmers/S023"
+      ],
+      "lessons": [
+        "L10"
+      ],
+      "versions": "impl Trait 1.26; const generics 1.51; GATs 1.65; RPITIT 1.75; use<..> 1.82; edition-2024 RPIT captures all lifetimes; trait upcasting 1.86 (probe-verified)",
+      "runnable": "yes",
+      "conflicts": [
+        5
+      ]
+    },
+    {
+      "id": "ST14",
+      "title": "Enums as safe tagged unions (std::variant + exhaustive match, E0004), patterns and destructuring, if let / let-else / let chains, Option instead of nullptr, match ergonomics (2024 reservations)",
+      "prerequisites": [
+        "ST12"
+      ],
+      "weight": 3,
+      "minutes": 25,
+      "sources": [
+        "S001",
+        "S003",
+        "S005",
+        "S007",
+        "S009",
+        "S011",
+        "S012",
+        "S018"
+      ],
+      "cpp_sources": [
+        "cpp-for-c-programmers/S027"
+      ],
+      "lessons": [
+        "L11"
+      ],
+      "versions": "let-else 1.65; let chains 1.88, edition 2024 only (probe-verified); match-ergonomics reservations edition 2024 (probe-verified, no E-code)",
+      "runnable": "yes"
+    },
+    {
+      "id": "ST15",
+      "title": "Error handling: Result + ? vs exceptions/errno/std::expected, From conversion in ?, custom error enums with Display/Error, Box<dyn Error>, panic vs Result, panic safety as an analogy (thiserror/anyhow named only)",
+      "prerequisites": [
+        "ST14"
+      ],
+      "weight": 3,
+      "minutes": 25,
+      "sources": [
+        "S001",
+        "S003",
+        "S004",
+        "S005",
+        "S007",
+        "S009",
+        "S012"
+      ],
+      "cpp_sources": [
+        "cpp-for-c-programmers/S014",
+        "cpp-for-c-programmers/S005"
+      ],
+      "lessons": [
+        "L11",
+        "L12"
+      ],
+      "versions": "? operator 1.13",
+      "runnable": "yes (? in main without Result return = E0277, probe-verified)",
+      "conflicts": [
+        10
+      ]
+    },
+    {
+      "id": "ST16",
+      "title": "Closures and iterators: capture modes, move, Fn/FnMut/FnOnce vs lambdas and std::function, Iterator/IntoIterator (iter/iter_mut/into_iter), adapters and collect vs STL algorithms/ranges, laziness, zero-cost",
+      "prerequisites": [
+        "ST13",
+        "ST06"
+      ],
+      "weight": 2,
+      "minutes": 25,
+      "sources": [
+        "S001",
+        "S003",
+        "S004",
+        "S005",
+        "S007",
+        "S008"
+      ],
+      "cpp_sources": [
+        "cpp-for-c-programmers/S009"
+      ],
+      "lessons": [
+        "L12"
+      ],
+      "versions": "edition 2024: Box<[T]>::into_iter yields values (probe-verified)",
+      "runnable": "yes (FnOnce called twice = E0382, probe-verified)"
+    },
+    {
+      "id": "ST17",
+      "title": "Replacing headers and the preprocessor: modules and files, visibility (pub, pub(crate), pub(super)), use vs using namespace, no friend/protected, #[cfg] vs #ifdef, macro_rules! vs #define (hygiene, no double evaluation), common std macros",
+      "prerequisites": [
+        "ST12"
+      ],
+      "weight": 2,
+      "minutes": 25,
+      "sources": [
+        "S001",
+        "S003",
+        "S004",
+        "S005",
+        "S007",
+        "S008"
+      ],
+      "cpp_sources": [
+        "cpp-for-c-programmers/S013",
+        "cpp-for-c-programmers/S016"
+      ],
+      "lessons": [
+        "L13"
+      ],
+      "versions": "edition 2024 macro fragment changes (note only)",
+      "runnable": "yes (inline mod blocks and macro_rules! in one file); multi-file layout = concept/evidence"
+    },
+    {
+      "id": "ST18",
+      "title": "Testing: #[test], assert macros, #[cfg(test)] unit tests (private access), tests/ integration crates, doc tests, #[should_panic], Result-returning tests; C++ test frameworks vs built-in",
+      "prerequisites": [
+        "ST17",
+        "ST15"
+      ],
+      "weight": 2,
+      "minutes": 25,
+      "sources": [
+        "S001",
+        "S003",
+        "S005",
+        "S007",
+        "S008",
+        "S013",
+        "S023"
+      ],
+      "cpp_sources": [],
+      "lessons": [
+        "L13"
+      ],
+      "versions": "edition 2024 combined doctests (note only)",
+      "runnable": "assert-in-main only; #[test] is not run by the Run button",
+      "evidence": "Lab T"
+    },
+    {
+      "id": "ST19",
+      "title": "Ecosystem and performance: dependencies and SemVer, crates.io, features (additive, unification), workspaces, profiles (dev vs release: overflow-checks, opt-level, panic=abort), Clippy groups and [lints], rustfmt, API guidelines, zero-cost abstractions and how to measure",
+      "prerequisites": [
+        "ST01",
+        "ST18"
+      ],
+      "weight": 2,
+      "minutes": 30,
+      "sources": [
+        "S005",
+        "S021",
+        "S022",
+        "S023",
+        "S003",
+        "S007",
+        "S011",
+        "S012",
+        "S026"
+      ],
+      "cpp_sources": [],
+      "lessons": [
+        "L14"
+      ],
+      "versions": "[lints] 1.74; #[expect] 1.81; resolver 3 with edition 2024; #[bench] needs nightly (E0554, probe-verified)",
+      "runnable": "concept + small Try-it only",
+      "evidence": "Lab E",
+      "flag": "Benchmarking is thin (RR-003 decision): taught as 'measure release builds; #[bench] is nightly; criterion is a crate' - concept only, no timings ever graded."
+    },
+    {
+      "id": "ST20",
+      "title": "Concurrency: thread::spawn (+move, E0373) and thread::scope, Send/Sync (E0277 for Rc/RefCell), Arc<Mutex<T>> (mutex owns its data, poisoning), RwLock, Condvar, mpsc channels, atomics and Ordering mapped to the C++20 memory model (no consume), lock-guard lifetimes in if let/match",
+      "prerequisites": [
+        "ST08",
+        "ST10",
+        "ST16"
+      ],
+      "weight": 3,
+      "minutes": 50,
+      "sources": [
+        "S002",
+        "S003",
+        "S004",
+        "S005",
+        "S009",
+        "S011",
+        "S016",
+        "S017"
+      ],
+      "cpp_sources": [
+        "cpp-concurrency/S006",
+        "cpp-concurrency/S011",
+        "cpp-for-c-programmers/S007"
+      ],
+      "lessons": [
+        "L15"
+      ],
+      "versions": "thread::scope 1.63; mpsc rebuilt on crossbeam 1.67; Sender: Sync 1.72; OnceLock 1.70; LazyLock 1.80",
+      "runnable": "yes, deterministic totals/joins only (probe-verified); deadlock demos are Try-it only (match-guard RwLock case timed out at 5 s)",
+      "conflicts": [
+        3
+      ]
+    },
+    {
+      "id": "ST21",
+      "title": "Unsafe Rust: the five capabilities, raw pointers (&raw const/mut), what unsafe does not switch off, UB list vs C/C++, safe abstractions (split_at_mut pattern), unsafe fn and unsafe_op_in_unsafe_fn, static mut refs denied, unsafe impl Send/Sync, checking with Miri (concept)",
+      "prerequisites": [
+        "ST07",
+        "ST20"
+      ],
+      "weight": 3,
+      "minutes": 50,
+      "sources": [
+        "S001",
+        "S002",
+        "S005",
+        "S010",
+        "S011",
+        "S015",
+        "S016",
+        "S024",
+        "S025"
+      ],
+      "cpp_sources": [
+        "cpp-for-c-programmers/S011"
+      ],
+      "lessons": [
+        "L16"
+      ],
+      "versions": "&raw 1.82; edition 2024: unsafe_op_in_unsafe_fn warns, static_mut_refs deny, env::set_var unsafe (all probe-verified)",
+      "runnable": "yes (sound unsafe only; UB is never run, only explained)",
+      "concept_only": "Miri (nightly not installed)",
+      "conflicts": [
+        6,
+        7
+      ]
+    },
+    {
+      "id": "ST22",
+      "title": "FFI and C/C++ interop: #[repr(C)]/repr(transparent)/integer reprs, unsafe extern \"C\" blocks and safe fn items, #[unsafe(no_mangle)] exports, CStr/CString/c\"..\", callbacks, Option<extern fn> as nullable, C-unwind, linking; bindgen, cbindgen, cxx (which tool when; C++ objects cannot be moved by Rust)",
+      "prerequisites": [
+        "ST21",
+        "ST09"
+      ],
+      "weight": 2,
+      "minutes": 25,
+      "sources": [
+        "S002",
+        "S003",
+        "S005",
+        "S007",
+        "S009",
+        "S010",
+        "S011",
+        "S016",
+        "S018",
+        "S019",
+        "S020"
+      ],
+      "cpp_sources": [
+        "cpp-for-c-programmers/S012"
+      ],
+      "lessons": [
+        "L17"
+      ],
+      "versions": "c\"..\" literals 1.77; unsafe extern and unsafe attributes 1.82, mandatory in edition 2024 (probe-verified)",
+      "runnable": "yes: CRT calls and a qsort callback in the Run button (probe-verified)",
+      "evidence": "Lab 4 (cl.exe + build.rs; staticlib into C)",
+      "concept_only": "bindgen, cbindgen, cxx",
+      "conflicts": [
+        2
+      ]
+    },
+    {
+      "id": "ST23",
+      "title": "Capstone: port a C++ component (fixed-capacity ring buffer) to idiomatic Rust; C++ idiom -> Rust idiom map; API-guideline review",
+      "prerequisites": [
+        "ST13",
+        "ST15",
+        "ST16",
+        "ST11"
+      ],
+      "weight": 2,
+      "minutes": 30,
+      "sources": [
+        "S003",
+        "S004",
+        "S007",
+        "S015",
+        "S023",
+        "S024",
+        "S027"
+      ],
+      "cpp_sources": [],
+      "lessons": [
+        "L18"
+      ],
+      "versions": "-",
+      "runnable": "yes (auto-graded port)",
+      "flag": "synthesis: no source walks through this component; code is original and must pass validate --run-code. VecDeque/HashMap std docs still requested (RR-002) for the 'use VecDeque in production' note and the LRU stretch."
+    }
+  ],
+  "pacing_notes": [
+    "18 new-material days, one lesson per day (L01-L18 = days 1-18). User-approved proposal: no separate review or buffer days; the daily repetition slot replaces them (deviation from the 15-30-day pacing row, as in cpp-concurrency).",
+    "Normal day (75 min): lesson incl. lab ~50, quiz Q-L## ~10, repetitions ~15. Lab days (3, 6, 12, 17): theory ~25 + lab ~25 inside the 50.",
+    "Day 8 (W1) and day 14 (W2): lesson ~30, quiz ~7, weekly review ~25 (14 items, 2 code), repetitions ~13.",
+    "Day 18 fits 75 min only without a repetition block: capstone L18 ~30 (scaffolded port, starter given), final ~45 (46 items = 2 per subtopic, >= 40 quick items, 3 code items that change a few lines). Q-L18 (5 items) is post-course practice, not timed on day 18. Due repetitions move to the next session. If the capstone overruns, the final is a second sitting the same day; it is never shortened.",
+    "Final exceeds the skill's 20-40 range (46) because '>= 2 per subtopic' with 23 subtopics needs it (same decision as cpp-concurrency). Subtopics were merged from 25 to 23 (expressions into ST02, closures into ST16) to keep the day-18 final within 45 min.",
+    "Question bank target ~240 (floor 23 x 8 = 184): ~72 lesson checks (incl. ~10 lab evidence items), quizzes of 5 items (7 on two-subtopic days L01, L02, L07, L08, L11, L13) = ~102, W1 14, W2 14, final 46. ~70-80 runnable programs (worked examples + code questions + labs). At-risk for the 8-item floor: ST09, ST10, ST11, ST19, ST23 - lesson_specs must count them."
+  ]
+}

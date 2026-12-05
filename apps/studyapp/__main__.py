@@ -64,7 +64,8 @@ def cmd_import(topic: Topic) -> int:
     return 0
 
 
-CODE_BLOCK_RE = re.compile(r"^```[ \t]*(cpp|c\+\+|cxx|c|python|py)[ \t]*\n(.*?)\n```[ \t]*$", re.S | re.M)
+CODE_BLOCK_RE = re.compile(r"^```[ \t]*(cpp|c\+\+|cxx|c|python|py|rust|rs)[ \t]*\n(.*?)\n```[ \t]*$", re.S | re.M)
+MAIN_RE = {"cpp": re.compile(r"\bmain\s*\("), "c": re.compile(r"\bmain\s*\("), "rust": re.compile(r"\bfn\s+main\s*\(")}
 
 
 def cmd_validate(topic: Topic, files: list[str] | None, run_code: bool) -> int:
@@ -89,6 +90,10 @@ def cmd_validate(topic: Topic, files: list[str] | None, run_code: bool) -> int:
     if run_code:
         if not runner.info()["languages"].get("cpp"):
             warnings.append("no C++ toolchain found — C/C++ code was not compiled")
+        uses_rust = any(q["language"] == "rust" and q["solution"] for q in pp.questions) or any(
+            runner.normalize_language(m.group(1)) == "rust" for l in pp.lessons for m in CODE_BLOCK_RE.finditer(l["body_md"]))
+        if uses_rust and not runner.info()["languages"].get("rust"):
+            warnings.append("no Rust toolchain found (rustc) — Rust code was not compiled")
         for q in pp.questions:
             if not (q["language"] and q["solution"]):
                 continue
@@ -106,7 +111,7 @@ def cmd_validate(topic: Topic, files: list[str] | None, run_code: bool) -> int:
         for l in pp.lessons:
             for i, m in enumerate(CODE_BLOCK_RE.finditer(l["body_md"]), 1):
                 lang, code = runner.normalize_language(m.group(1)), m.group(2)
-                if lang in ("cpp", "c") and not re.search(r"\bmain\s*\(", code):
+                if lang in MAIN_RE and not MAIN_RE[lang].search(code):
                     continue                      # fragment, not a complete program
                 r = runner.run_code(lang, code)
                 ran += 1
