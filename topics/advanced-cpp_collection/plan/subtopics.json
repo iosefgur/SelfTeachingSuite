@@ -1,0 +1,446 @@
+{
+  "topic": "advanced-cpp",
+  "period_days": 14,
+  "level": "intermediate",
+  "daily_minutes": 45,
+  "toolchain": "MSVC /std:c++20 /W4 /EHsc /permissive- (Study App Run); portable to GCC/Clang -std=c++20",
+  "id_map": "ST## = draft D## (same number)",
+  "subtopics": [
+    {
+      "id": "ST01",
+      "title": "Value categories and move semantics (lvalue/xvalue/prvalue, std::move, noexcept moves, returning locals)",
+      "prerequisites": [],
+      "weight": 3,
+      "minutes": 22,
+      "sources": [
+        "S007",
+        "S013",
+        "S005"
+      ],
+      "lessons": [
+        "L01"
+      ],
+      "draft": "D01"
+    },
+    {
+      "id": "ST02",
+      "title": "Perfect forwarding and forwarding (universal) references (std::forward, reference collapsing, move-only arguments)",
+      "prerequisites": [
+        "ST01"
+      ],
+      "weight": 3,
+      "minutes": 22,
+      "sources": [
+        "S007",
+        "S013"
+      ],
+      "lessons": [
+        "L01"
+      ],
+      "draft": "D02"
+    },
+    {
+      "id": "ST03",
+      "title": "Special member functions in depth: rule of 0/3/5, swap, =default/=delete",
+      "prerequisites": [
+        "ST01"
+      ],
+      "weight": 3,
+      "minutes": 22,
+      "sources": [
+        "S007",
+        "S013",
+        "S005",
+        "S006"
+      ],
+      "lessons": [
+        "L02"
+      ],
+      "draft": "D03"
+    },
+    {
+      "id": "ST04",
+      "title": "Variadic templates, fold expressions and CTAD",
+      "prerequisites": [
+        "ST02"
+      ],
+      "weight": 2,
+      "minutes": 22,
+      "sources": [
+        "S008",
+        "S013"
+      ],
+      "lessons": [
+        "L03"
+      ],
+      "draft": "D04",
+      "flag": "thin: reference-only sources; tutorial source S017+ pending"
+    },
+    {
+      "id": "ST05",
+      "title": "SFINAE vs concepts; type traits",
+      "prerequisites": [
+        "ST04"
+      ],
+      "weight": 3,
+      "minutes": 22,
+      "sources": [
+        "S008",
+        "S013",
+        "S006"
+      ],
+      "lessons": [
+        "L04"
+      ],
+      "draft": "D05"
+    },
+    {
+      "id": "ST06",
+      "title": "constexpr, consteval, constinit, if constexpr and compile-time computation",
+      "prerequisites": [
+        "ST04"
+      ],
+      "weight": 2,
+      "minutes": 22,
+      "sources": [
+        "S008",
+        "S005"
+      ],
+      "lessons": [
+        "L03"
+      ],
+      "draft": "D06",
+      "flag": "thin: reference-only sources; tutorial source S017+ pending"
+    },
+    {
+      "id": "ST07",
+      "title": "Ranges and views (algorithms with projections, adaptors, pipelines, laziness, dangling)",
+      "prerequisites": [
+        "ST05"
+      ],
+      "weight": 2,
+      "minutes": 22,
+      "sources": [
+        "S009",
+        "S010"
+      ],
+      "lessons": [
+        "L04"
+      ],
+      "draft": "D07",
+      "flag": "thin: reference-only; tutorial source S017+ pending"
+    },
+    {
+      "id": "ST08",
+      "title": "Coroutines: promise, handle, awaiter and a hand-written generator",
+      "prerequisites": [
+        "ST01",
+        "ST07"
+      ],
+      "weight": 2,
+      "minutes": 40,
+      "sources": [
+        "S010",
+        "S013"
+      ],
+      "lessons": [
+        "L05"
+      ],
+      "draft": "D08",
+      "flag": "thin: two sources; tutorial/MSVC source S017+ pending"
+    },
+    {
+      "id": "ST09",
+      "title": "Type erasure: std::function, std::any, hand-written erasure",
+      "prerequisites": [
+        "ST03"
+      ],
+      "weight": 3,
+      "minutes": 22,
+      "sources": [
+        "S011",
+        "S005",
+        "S006",
+        "S003"
+      ],
+      "lessons": [
+        "L06"
+      ],
+      "draft": "D09"
+    },
+    {
+      "id": "ST10",
+      "title": "Polymorphism alternatives: CRTP, std::variant + std::visit (deducing this as a C++23 preview)",
+      "prerequisites": [
+        "ST04",
+        "ST09"
+      ],
+      "weight": 3,
+      "minutes": 22,
+      "sources": [
+        "S011",
+        "S014",
+        "S005",
+        "S006"
+      ],
+      "lessons": [
+        "L06"
+      ],
+      "draft": "D10"
+    },
+    {
+      "id": "ST11",
+      "title": "Allocators and PMR basics (memory_resource, polymorphic_allocator, monotonic buffer)",
+      "prerequisites": [
+        "ST03",
+        "ST09"
+      ],
+      "weight": 1,
+      "minutes": 18,
+      "sources": [
+        "S012",
+        "S006"
+      ],
+      "lessons": [
+        "L09"
+      ],
+      "draft": "D11",
+      "flag": "thin: reference-only; S006 link inferred from file names; S017+ pending"
+    },
+    {
+      "id": "ST12",
+      "title": "Exception safety guarantees (no-throw, strong, basic) and copy-and-swap",
+      "prerequisites": [
+        "ST03"
+      ],
+      "weight": 3,
+      "minutes": 22,
+      "sources": [
+        "S015",
+        "S013",
+        "S006",
+        "S007"
+      ],
+      "lessons": [
+        "L02"
+      ],
+      "draft": "D12"
+    },
+    {
+      "id": "ST13",
+      "title": "API design: ownership in interfaces, strong types, error contracts, pimpl/ABI",
+      "prerequisites": [
+        "ST01",
+        "ST12"
+      ],
+      "weight": 2,
+      "minutes": 22,
+      "sources": [
+        "S013",
+        "S014",
+        "S015",
+        "S005"
+      ],
+      "lessons": [
+        "L07"
+      ],
+      "draft": "D13",
+      "flag": "ABI/strong-type claims rest on S013/S014 only (RR-002)"
+    },
+    {
+      "id": "ST14",
+      "title": "Creational patterns: factory, builder, singleton and its pitfalls",
+      "prerequisites": [
+        "ST03",
+        "ST09",
+        "ST13"
+      ],
+      "weight": 2,
+      "minutes": 20,
+      "sources": [
+        "S004",
+        "S005",
+        "S006",
+        "S013"
+      ],
+      "lessons": [
+        "L08"
+      ],
+      "draft": "D14",
+      "flag": "singleton thread-safe static init needs a docs source (RR-001)"
+    },
+    {
+      "id": "ST15",
+      "title": "Structural patterns: adapter, decorator, pimpl/bridge, proxy",
+      "prerequisites": [
+        "ST13"
+      ],
+      "weight": 2,
+      "minutes": 22,
+      "sources": [
+        "S004",
+        "S005",
+        "S006",
+        "S014"
+      ],
+      "lessons": [
+        "L07"
+      ],
+      "draft": "D15"
+    },
+    {
+      "id": "ST16",
+      "title": "Behavioural patterns: strategy, command, observer, state, visitor via variant",
+      "prerequisites": [
+        "ST09",
+        "ST10",
+        "ST14"
+      ],
+      "weight": 3,
+      "minutes": 25,
+      "sources": [
+        "S004",
+        "S005",
+        "S006",
+        "S011"
+      ],
+      "lessons": [
+        "L08"
+      ],
+      "draft": "D16",
+      "flag": "observer lifetime advice from repo READMEs only (RR-003)"
+    },
+    {
+      "id": "ST17",
+      "title": "C++ idioms: RAII/ScopeGuard, NVI, policy-based design",
+      "prerequisites": [
+        "ST10",
+        "ST12"
+      ],
+      "weight": 2,
+      "minutes": 25,
+      "sources": [
+        "S014",
+        "S006",
+        "S005",
+        "S013"
+      ],
+      "lessons": [
+        "L09"
+      ],
+      "draft": "D17",
+      "flag": "ScopeGuard rests on S006 file names + S013 E.19 (RR-004)"
+    },
+    {
+      "id": "ST18",
+      "title": "Threads: std::thread vs std::jthread, stop_token and cooperative cancellation",
+      "prerequisites": [
+        "ST01"
+      ],
+      "weight": 2,
+      "minutes": 14,
+      "sources": [
+        "S016",
+        "S003",
+        "S013"
+      ],
+      "lessons": [
+        "L10"
+      ],
+      "draft": "D18"
+    },
+    {
+      "id": "ST19",
+      "title": "Mutexes and deadlock avoidance (scoped_lock, lock order, guidelines)",
+      "prerequisites": [
+        "ST18"
+      ],
+      "weight": 3,
+      "minutes": 16,
+      "sources": [
+        "S001",
+        "S016",
+        "S013"
+      ],
+      "lessons": [
+        "L10"
+      ],
+      "draft": "D19"
+    },
+    {
+      "id": "ST20",
+      "title": "Condition variables (predicate waits, spurious and lost wake-ups, blocking queue)",
+      "prerequisites": [
+        "ST19"
+      ],
+      "weight": 2,
+      "minutes": 15,
+      "sources": [
+        "S001",
+        "S016",
+        "S013"
+      ],
+      "lessons": [
+        "L10"
+      ],
+      "draft": "D20"
+    },
+    {
+      "id": "ST21",
+      "title": "Futures, async, promise, packaged_task",
+      "prerequisites": [
+        "ST18"
+      ],
+      "weight": 2,
+      "minutes": 14,
+      "sources": [
+        "S001",
+        "S016",
+        "S003"
+      ],
+      "lessons": [
+        "L11"
+      ],
+      "draft": "D21"
+    },
+    {
+      "id": "ST22",
+      "title": "Atomics and the memory model (seq_cst default, acquire/release at concept level)",
+      "prerequisites": [
+        "ST19"
+      ],
+      "weight": 2,
+      "minutes": 15,
+      "sources": [
+        "S002",
+        "S016",
+        "S013"
+      ],
+      "lessons": [
+        "L11"
+      ],
+      "draft": "D22"
+    },
+    {
+      "id": "ST23",
+      "title": "Thread-safe queue and thread pool",
+      "prerequisites": [
+        "ST09",
+        "ST20",
+        "ST21"
+      ],
+      "weight": 2,
+      "minutes": 16,
+      "sources": [
+        "S001",
+        "S003",
+        "S005",
+        "S016"
+      ],
+      "lessons": [
+        "L11"
+      ],
+      "draft": "D23"
+    }
+  ]
+}
