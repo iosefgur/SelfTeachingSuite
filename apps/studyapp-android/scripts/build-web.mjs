@@ -9,7 +9,8 @@
  *   www/bundled/            with --bundle: course packages published by the desktop app
  *
  * Bundling (development builds):  node scripts/build-web.mjs --bundle
- *   default courses: claude-code-advanced, cpp-for-c-programmers, coding-interview, plus
+ *   default courses: claude-code-advanced, cpp-for-c-programmers, cpp-concurrency, advanced-cpp,
+ *                    rust-for-cpp, coding-interview, plus
  *                    local-only courses (bava-kamma) when their folder exists on this machine
  *   or choose:       STUDYAPP_BUNDLE=cpp-for-c-programmers,coding-interview node scripts/build-web.mjs --bundle
  * Each course is published with `python -m apps.studyapp publish --topic <slug> --drive build/drive`
@@ -24,7 +25,7 @@ const HERE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = resolve(HERE, "../..");
 const DESKTOP = join(ROOT, "apps/studyapp/static");
 const WWW = join(HERE, "www");
-const DEFAULT_BUNDLE = ["claude-code-advanced", "cpp-for-c-programmers", "cpp-concurrency", "rust-for-cpp", "coding-interview", "bava-kamma"];
+const DEFAULT_BUNDLE = ["claude-code-advanced", "cpp-for-c-programmers", "cpp-concurrency", "advanced-cpp", "rust-for-cpp", "coding-interview", "bava-kamma"];
 const hasCourse = (slug) => existsSync(join(ROOT, "topics", `${slug}_collection`, "plan"));
 
 const bundle = process.argv.includes("--bundle") || !!process.env.STUDYAPP_BUNDLE;
