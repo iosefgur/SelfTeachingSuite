@@ -6,8 +6,8 @@
 - **Courses:** `cpp-for-c-programmers` (264 q), `coding-interview` (215), `claude-code-advanced` (21 d, 217), `cpp-concurrency` (15 d, 220), `rust-for-cpp` (18 d, 249), **`advanced-cpp`** (new: 14 d, 11 lessons, 206 q, 102 programs, sources S001–S034), `bava-kamma` (local only, git-ignored, never published to Drive), `demo-graph-basics`.
 - **Android app** (`apps/studyapp-android`, 113 vitest): a Capacitor app held to the Python app by golden parity tests. The debug APK bundles 7 courses, including advanced-cpp (`DEFAULT_BUNDLE` in `scripts/build-web.mjs`).
 - **Phone ↔ PC through Drive:** courses, progress, feedback and PC history (manifest v2). Self-teaching mode (`self_grade` event). `sync-phone.cmd` does it in one click.
-- **Library index:** `tools/library_index.py` with `tools/tests` (written but not yet committed).
-- **GitHub:** `iosefgur/SelfTeachingSuite`, MIT. `main` is 2 commits ahead of origin (advanced-cpp), not yet pushed.
+- **Library index:** `tools/library_index.py` with `tools/tests` (5 pytest). Agents have `model:` and report-size limits (see `ClaudeModeSetup.md`).
+- **GitHub:** `iosefgur/SelfTeachingSuite`, MIT. `main` is pushed to origin.
 
 ## Architectural decisions
 - Agents talk only through files; the main session orchestrates. The proven course pipeline: researcher plus one gap round, then analyst design (`lesson_specs.md`), parallel lesson writers, parallel quiz and exam writers, `validate --run-code`, `import`.
@@ -25,8 +25,7 @@
 - Some Claude-lab and Rust facts are still marked unverified. MSVC is the only C/C++ compiler, the phone has no Run, and answer keys ship inside phone packages.
 
 ## Next steps
-1. Push `main`. Commit or decide on the pending agent/skill/CLAUDE.md edits and `tools/library_index.py`.
-2. Install the new APK; test PC ↔ phone on the device with `sync-phone.cmd`.
-3. Add advanced-cpp for a student in `topics/launcher.json`, then run a pilot week.
-4. Release build (icon, keystore); decide on Pyodide for Run on the phone.
-5. Next courses: Python (14 d), Git (7 d), CMake (10 d).
+1. Install the new APK; test PC ↔ phone on the device with `sync-phone.cmd`.
+2. Add advanced-cpp for a student in `topics/launcher.json`, then run a pilot week.
+3. Release build (icon, keystore); decide on Pyodide for Run on the phone.
+4. Next courses: Python (14 d), Git (7 d), CMake (10 d).

@@ -9,14 +9,20 @@ description: How to find, vet and summarize books and web sources for a topic co
 1. **Map the topic first**: one broad search ("<topic> syllabus", "<topic>
    textbook table of contents", "<topic> course lecture notes") to list the
    candidate subtopics. Write them into `index.md` → *Draft subtopics*.
-2. **Books in `library/`**: Glob `library/**/*`, Grep for topic keywords, read
-   tables of contents first, then only relevant chapters (PDF page ranges ≤ 20).
+2. **Books in `library/`**: run `python tools/library_index.py build` (incremental), then
+   `python tools/library_index.py find "<subtopic keywords>" [--book <text>]` for each draft
+   subtopic (batch them in one script). Read only the returned page/line ranges (≤ 20 pages
+   per Read) and record them in the summary's `location` field. Never Read a whole book.
+   The index holds headings, ranges and keywords only — no book text.
 3. **Web**, preferring in this order:
    1. Official docs / standards / government or institutional pages
    2. University course notes, open textbooks (OpenStax, LibreTexts, MIT OCW…)
    3. Peer-reviewed reviews / survey papers
    4. Reputable encyclopedias and well-known expert sites
    5. Blogs/forums — only for examples or misconceptions, never sole support for a fact
+
+   Fetch candidate pages in one batch and judge them from title, headings and length
+   before reading any page in full; read in full only pages you will summarize.
 4. Target per collection: **8–20 sources**, every draft subtopic covered by
    ≥ 2 sources, at least one source with worked examples/exercises.
 

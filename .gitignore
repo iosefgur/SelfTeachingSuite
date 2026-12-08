@@ -30,3 +30,6 @@ topics/*/suite/drive.json
 # Per-machine Drive sync state: the StudySuite folder chosen by sync-phone.cmd and each course's last sync
 topics/drive-folder.txt
 topics/*/suite/drive.json
+
+# Generated library index (tools/library_index.py)
+.cache/
