@@ -102,6 +102,7 @@ def test_auto_grading_pending_and_hint_cap(client, conn, topic):
 
 def test_teacher_grades_via_cli(client, conn, topic, capsys):
     slug = new_student(client)
+    client.put(f"/api/students/{slug}/settings", json={"self_teaching": False})   # a teacher grades
     sid = start(client, slug)["session_id"]
     item = conn.execute("SELECT id FROM session_items WHERE session_id = ? AND ref_id = 'L01-Q4'", (sid,)).fetchone()
     r = client.post("/api/questions/L01-Q4/answer", json={"session_id": sid, "item_id": item["id"], "response": "sum is 2E"}).json()

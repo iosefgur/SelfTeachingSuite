@@ -281,7 +281,7 @@ export class LocalApi {
   isSelf(s: StudentRow): boolean {
     if (this.opts.selfTeaching !== undefined) return this.opts.selfTeaching;
     try {
-      return JSON.parse(s.profile || "{}").self_teaching === true;
+      return JSON.parse(s.profile || "{}").self_teaching !== false; // on by default
     } catch {
       return false;
     }
@@ -320,8 +320,7 @@ export class LocalApi {
     } catch {
       /* replaced */
     }
-    if (b.self_teaching) prof.self_teaching = true;
-    else delete prof.self_teaching;
+    prof.self_teaching = b.self_teaching; // stored either way: a missing key means on
     this.state.updateStudent?.(s.id, { profile: JSON.stringify(prof) });
     return { self_teaching: this.isSelf(this.studentOr404(slug)) };
   }

@@ -72,7 +72,7 @@ filesystem 8.1.5, share 8.0.3, Vite 8.3.8, marked 18.2.1, fflate 0.8.3.
     Importing the same file again changes nothing, and none of it is sent back to the PC. In self-teaching
     mode the button is called **Get progress from the PC**.
 - **Course** (`course.html?c=<course>#/s/<student>`): the desktop UI. "All courses" goes back.
-- **Settings**: student, **"I'm teaching myself"** (self-teaching mode: open answers are graded by the
+- **Settings**: student, **"I'm teaching myself"** (self-teaching mode, on by default: open answers are graded by the
   student right after the model answer — Got it / Partly / Missed — and count at once; sent to the PC as
   `self_grade` events), device id (a random UUID made on first launch), last sent, "How sharing works", About.
 - **Read aloud** (`src/platform/tts.ts`) uses Android TTS with the desktop's Listen/Pause/Stop.

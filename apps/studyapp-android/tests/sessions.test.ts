@@ -81,7 +81,7 @@ function replay(steps: { step: any; out: any; next: any }[], events: EngineEvent
         break;
       }
       case "self_mode":
-        state.updateStudent(student!.id, { profile: JSON.stringify(step.on ? { self_teaching: true } : {}) });
+        state.updateStudent(student!.id, { profile: JSON.stringify({ self_teaching: step.on }) });
         break;
       case "self_grade": {
         const a = state.answers(student!.id).filter((x) => x.question_id === step.qid).sort((x, y) => y.id - x.id)[0];

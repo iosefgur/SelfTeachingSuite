@@ -84,8 +84,8 @@ Indexes: answers(student_id, subtopic_id), answers(score) WHERE score IS NULL.
 - Graders (`answers.grader`, `progress_bridge.GRADERS`): `auto`, `teacher` (`grade`), `self`.
   `teacher` and `self` count the same in progress (score only; rule 10). Only a teacher grade is
   shown as "new feedback" (`feedback_seen = 0`).
-- **Self-teaching mode** ("I am my own teacher", off by default): per student, `students.profile`
-  `{"self_teaching": true}`, toggled on the dashboard (`PUT /students/{slug}/settings`); on the
+- **Self-teaching mode** ("I am my own teacher", **on by default**): per student, `students.profile`
+  `{"self_teaching": false}` turns it off (a missing key means on), toggled on the dashboard (`PUT /students/{slug}/settings`); on the
   phone it is a device setting (Settings). For open answers (explain, exercise incl. lab/evidence
   and code questions, short answers not in `accept`) in practice, repetitions and exams: after
   submitting (exams: after the whole exam), the model answer and grading notes are shown with

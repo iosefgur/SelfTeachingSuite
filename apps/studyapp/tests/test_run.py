@@ -134,6 +134,7 @@ def test_public_question_has_editor_fields_but_no_expected(code_client, code_top
 
 def test_pending_shows_run_result(code_client, code_topic, conn, capsys):
     slug = new_student(code_client)
+    code_client.put(f"/api/students/{slug}/settings", json={"self_teaching": False})   # a teacher grades
     sid = start(code_client, slug)["session_id"]
     with conn:
         iid = conn.execute("INSERT INTO session_items (session_id, seq, kind, ref_id, origin) VALUES (?,?,?,?,?)",

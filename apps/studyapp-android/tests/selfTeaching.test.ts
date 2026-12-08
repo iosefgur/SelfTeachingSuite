@@ -73,13 +73,21 @@ async function answerUntil(rt: CourseRuntime, slug: string, target: string, opts
 const post = (rt: CourseRuntime, path: string, body: unknown, slug: string) => rt.request(path, { method: "POST", body: JSON.stringify(body) }, slug);
 
 describe("self-teaching mode on the phone", () => {
-  it("off (default): open answers wait for the teacher, no self-grading", async () => {
+  it("on by default (no device setting, no profile flag)", async () => {
     const rt = await open(new DatabaseSync(":memory:"));
+    const r = await answerUntil(rt, "ann", "L01-Q4");
+    expect(r).toMatchObject({ status: "pending", self_grade: true });
+    const d: any = await rt.request("/api/students/ann", {}, "ann");
+    expect(d).toMatchObject({ self_teaching: true });
+    expect(d.self_teaching_editable).toBeUndefined();
+  });
+
+  it("off: open answers wait for the teacher, no self-grading", async () => {
+    const rt = await open(new DatabaseSync(":memory:"), false);
     const r = await answerUntil(rt, "ann", "L01-Q4");
     expect(r).toMatchObject({ status: "pending", self_grade: false });
     const d: any = await rt.request("/api/students/ann", {}, "ann");
-    expect(d).toMatchObject({ self_teaching: false, to_self_grade: [], pending_grading: 1 });
-    expect(d.self_teaching_editable).toBeUndefined();
+    expect(d).toMatchObject({ self_teaching: false, to_self_grade: [], pending_grading: 1, self_teaching_editable: false });
     await expect(post(rt, `/api/answers/${r.answer_id}/self-grade`, { score: 1 }, "ann")).rejects.toThrow(/self-teaching/);
   });
 

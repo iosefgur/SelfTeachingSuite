@@ -31,5 +31,8 @@ topics/*/suite/drive.json
 topics/drive-folder.txt
 topics/*/suite/drive.json
 
+# Built APKs copied for installing (may bundle private courses such as bava-kamma)
+android_install/*.apk
+
 # Generated library index (tools/library_index.py)
 .cache/

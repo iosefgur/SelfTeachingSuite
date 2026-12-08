@@ -126,7 +126,7 @@ means bumping `v` and updating **both** the TypeScript and the Python side in th
   of phone and PC. Applied ids go to `desktop_events` (id → local row + score signature): idempotent, and
   never written to `device_events`, so never sent back. Then grades and notes as above.
   In self-teaching mode the button reads **Get progress from the PC**.
-- **Self-teaching mode** (phone Settings, kv `self_teaching`): open answers are self-graded on the phone
+- **Self-teaching mode** (phone Settings, kv `self_teaching`; on unless it is `"0"`): open answers are self-graded on the phone
   (study-app skill §5); each self-grade is logged as `self_grade` (answer referenced by its event id) and
   reaches the PC with "Send my progress". Answers that came from the PC are self-graded on the PC.
 

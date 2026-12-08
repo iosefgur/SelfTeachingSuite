@@ -35,8 +35,10 @@ def answer_until(client, conn, slug, sid, target, response, hint=False):
     raise AssertionError(f"{target} never came up")
 
 
-def test_off_by_default_open_answers_wait_for_the_teacher(client, conn, capsys):
+def test_on_by_default_off_means_open_answers_wait_for_the_teacher(client, conn, capsys):
     slug = new_student(client)
+    assert client.get(f"/api/students/{slug}").json()["self_teaching"] is True          # the default
+    assert client.put(f"/api/students/{slug}/settings", json={"self_teaching": False}).json() == {"self_teaching": False}
     d = client.get(f"/api/students/{slug}").json()
     assert d["self_teaching"] is False and d["to_self_grade"] == []
     r = answer_until(client, conn, slug, start(client, slug)["session_id"], "L01-Q4", EXPLAIN)
@@ -76,7 +78,7 @@ def test_self_grade_scores_at_once(client, conn, topic, capsys):
 
     # off again → back to the teacher's queue for new answers
     assert client.put(f"/api/students/{slug}/settings", json={"self_teaching": False}).json() == {"self_teaching": False}
-    assert "self_teaching" not in json.loads(pb.get_student(conn, slug)["profile"])
+    assert json.loads(pb.get_student(conn, slug)["profile"])["self_teaching"] is False
 
 
 def test_hint_cap_still_applies(client, conn):
@@ -151,6 +153,7 @@ def test_desktop_export_carries_the_self_grade(client, conn, topic, tmp_path):
 
 def test_grader_validation(conn, topic):
     s, _ = pb.ensure_student(conn, topic, "Val")
+    pb.set_self_teaching(conn, "val", False)
     q = conn.execute("SELECT * FROM questions WHERE id = 'L01-Q4'").fetchone()
     aid = pb.save_answer(conn, s["id"], None, q, "x")
     with pytest.raises(ValueError):

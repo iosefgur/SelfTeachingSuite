@@ -58,8 +58,9 @@ def profile_of(student) -> dict:
 
 
 def is_self_teaching(student) -> bool:
-    """Self-teaching mode ("I am my own teacher"): open answers are graded by the student, right away."""
-    return student is not None and profile_of(student).get("self_teaching") is True
+    """Self-teaching mode ("I am my own teacher", the default): open answers are graded by the student, right away.
+    Off only when the profile says `"self_teaching": false` (a teacher grades them)."""
+    return student is not None and profile_of(student).get("self_teaching", True) is not False
 
 
 def set_self_teaching(conn, slug: str, on: bool):
@@ -67,10 +68,7 @@ def set_self_teaching(conn, slug: str, on: bool):
     if s is None:
         raise KeyError(f"student '{slug}' not found")
     prof = profile_of(s)
-    if on:
-        prof["self_teaching"] = True
-    else:
-        prof.pop("self_teaching", None)
+    prof["self_teaching"] = bool(on)                     # stored either way: a missing key means on
     with conn:
         conn.execute("UPDATE students SET profile = ? WHERE id = ?", (json.dumps(prof, ensure_ascii=False), s["id"]))
     return get_student(conn, slug)

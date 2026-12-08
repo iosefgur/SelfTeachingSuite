@@ -46,9 +46,9 @@ A local FastAPI + SQLite app with a plain JavaScript UI (`apps/studyapp/`).
   remedial explanation and an easier question.
 - **Grading:** multiple-choice, true/false and short answers are graded automatically. Explanations
   and lab evidence go to the teacher queue (`pending` / `grade`). Answer keys stay hidden until
-  you answer. **No teacher?** Tick "I'm teaching myself" on the dashboard (phone: Settings): after an
+  you answer. **Self-teaching is the default** ("I'm teaching myself" on the dashboard; phone: Settings): after an
   open answer you see the model answer and grading notes and grade it yourself (Got it / Partly /
-  Missed); it counts at once, like a teacher's grade.
+  Missed); it counts at once, like a teacher's grade. Untick it to send open answers to a teacher instead.
 - **Run button:** code questions and "Try it" examples compile and run locally (C++20, C17,
   Python 3) in a temporary folder with time limits. `--no-run` turns it off.
 - **References:** click a citation such as `[S021]` to see what the source is and where to read it.

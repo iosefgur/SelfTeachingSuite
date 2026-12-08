@@ -214,7 +214,7 @@ def cmd_pending(topic: Topic, student: str | None, as_json: bool) -> int:
              FROM answers a JOIN students st ON st.id = a.student_id JOIN questions q ON q.id = a.question_id
              LEFT JOIN exam_attempts ea ON ea.id = a.exam_attempt_id
              WHERE a.score IS NULL AND (a.exam_attempt_id IS NULL OR ea.submitted_at IS NOT NULL)
-               AND COALESCE(json_extract(st.profile, '$.self_teaching'), 0) != 1      -- self-teaching: graded by the student"""
+               AND COALESCE(json_extract(st.profile, '$.self_teaching'), 1) != 1      -- self-teaching (default): graded by the student"""
     args: tuple = ()
     if student:
         sql += " AND st.slug = ?"

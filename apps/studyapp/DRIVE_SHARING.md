@@ -104,8 +104,8 @@ the PC's answers to the PC. PC sessions appear on the phone as history (they can
 The plan day counts from the earlier start (PC or phone). Picking the same file again changes nothing;
 a newer file updates answers you graded meanwhile.
 
-**Self-teaching mode** (no teacher): tick "I'm teaching myself" on the PC dashboard and in the phone's
-Settings. Open answers are then graded by the student right after answering (Got it / Partly / Missed)
+**Self-teaching mode** (no teacher) is the default: "I'm teaching myself" is ticked on the PC dashboard and in
+the phone's Settings. Untick both to have a teacher grade open answers. Open answers are then graded by the student right after answering (Got it / Partly / Missed)
 and count at once; they never wait in `pending`. Each answer is self-graded on the device where it was
 given; `sync-drive` and the feedback file carry the result to the other device.
 

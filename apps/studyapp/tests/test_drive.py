@@ -199,7 +199,8 @@ def test_sync_drive_merges_and_is_idempotent(topic, conn, drive, capsys):
     for k in ("students_new", "answers_new", "sessions_new", "lessons_new", "exams_new", "hints_new", "grades_applied"):
         assert r2[k] == 0, k
 
-    # status / pending / export work on the merged student
+    # status / pending / export work on the merged student (a teacher grades: self-teaching off)
+    pb.set_self_teaching(conn, "ann-lee", False)
     assert cli.main(["status", "--topic", "demo"]) == 0
     assert cli.main(["pending", "--topic", "demo"]) == 0
     out = capsys.readouterr().out

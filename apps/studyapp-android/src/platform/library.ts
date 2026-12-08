@@ -55,9 +55,9 @@ export async function setSetting(key: string, value: string): Promise<void> {
   await (await app()).execute([{ sql: "INSERT OR REPLACE INTO kv (key, value) VALUES (?, ?)", values: [key, value] }]);
 }
 
-/** Self-teaching mode on this device ("I'm teaching myself"): open answers are graded by the student. */
+/** Self-teaching mode on this device ("I'm teaching myself", on unless switched off): open answers are graded by the student. */
 export async function selfTeaching(): Promise<boolean> {
-  return (await getSetting("self_teaching")) === "1";
+  return (await getSetting("self_teaching")) !== "0";
 }
 
 export async function setSelfTeaching(on: boolean): Promise<void> {
