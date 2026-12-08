@@ -58,7 +58,7 @@ if (bundle) {
   const drive = join(HERE, "build/drive");
   const index = [];
   for (const slug of courses) {
-    execFileSync("python", ["-m", "apps.studyapp", "publish", "--topic", slug, "--drive", drive], { cwd: ROOT, stdio: "inherit" });
+    execFileSync("python", ["-m", "apps.studyapp", "publish", "--topic", slug, "--drive", drive, "--allow-local-only"], { cwd: ROOT, stdio: "inherit" });
     const src = join(drive, "courses", slug);
     const dst = join(WWW, "bundled", slug);
     mkdirSync(dst, { recursive: true });

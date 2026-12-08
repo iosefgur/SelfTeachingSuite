@@ -47,7 +47,7 @@ if not exist "%DRIVE%\" mkdir "%DRIVE%" || (pause & exit /b 1)
 echo StudySuite folder: %DRIVE%
 echo.
 
-rem --- 1. publish the courses (skips unchanged ones; the demo course and bava-kamma are left out)
+rem --- 1. publish the courses (skips unchanged ones; the demo course and local-only courses are left out)
 for /d %%D in (topics\*_collection) do (
     if exist "%%D\suite\study.db" (
         for /f "delims=" %%S in ("%%~nxD") do call :publish "%%S"
@@ -75,6 +75,7 @@ exit /b 0
 set "SLUG=%~1"
 set "SLUG=%SLUG:_collection=%"
 if /i "%SLUG%"=="demo-graph-basics" exit /b 0
+if exist "topics\%~1\.local-only" exit /b 0
 if /i "%SLUG%"=="bava-kamma" exit /b 0
 echo === Publish %SLUG% ===
 %PY% -m apps.studyapp publish --topic %SLUG% --drive "%DRIVE%"

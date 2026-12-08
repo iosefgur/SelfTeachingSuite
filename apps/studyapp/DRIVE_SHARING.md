@@ -111,6 +111,10 @@ given; `sync-drive` and the feedback file carry the result to the other device.
 
 ## 6. Good to know
 
+- **Private courses**: put an empty `.local-only` file in `topics/<course>_collection/`. The course is then
+  never published, `sync-drive` skips it, phone exports for it are not copied into the folder, and grades
+  or notes write nothing to Drive (bava-kamma has one). A local APK build may still bundle it.
+
 - The course file contains the answer keys (the phone grades offline). Fine for practice; not for
   secret exams.
 - Code runs only in the desktop app; the phone shows "Run on the desktop".

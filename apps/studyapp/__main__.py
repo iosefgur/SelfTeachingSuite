@@ -283,11 +283,11 @@ def cmd_note(topic: Topic, student: str, subtopic: str | None, file: str | None,
     return 0
 
 
-def cmd_publish(topic: Topic, drive: str) -> int:
-    from .drive import publish
+def cmd_publish(topic: Topic, drive: str, allow_local_only: bool = False) -> int:
+    from .drive import LocalOnlyError, publish
     try:
-        r = publish(topic, Path(drive))
-    except FileNotFoundError as e:
+        r = publish(topic, Path(drive), allow_local_only)
+    except (FileNotFoundError, LocalOnlyError) as e:
         sys.exit(str(e))
     verb = "Unchanged" if r["status"] == "unchanged" else "Published"
     print(f"{verb} {topic.slug} \"{r['title']}\" version {r['version']} (sha256 {r['sha256'][:12]}…, schema {r['schema_version']})"
@@ -396,6 +396,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("init-demo", help="install the sample topic and import it")
     p = topic_arg(sub.add_parser("publish", help="publish the course package to the shared Drive folder"))
     p.add_argument("--drive", required=True, help="the StudySuite folder (Google Drive for desktop path)")
+    p.add_argument("--allow-local-only", action="store_true", help="also a .local-only course (local APK builds only)")
     p = sub.add_parser("sync-drive", help="merge the phones' event files from the Drive folder into the topic DBs")
     p.add_argument("--drive", required=True, help="the StudySuite folder (Google Drive for desktop path)")
     p.add_argument("--topic", help="only this course (default: every published course present locally)")
@@ -442,7 +443,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "export":
         return cmd_export(topic, a.student)
     if a.cmd == "publish":
-        return cmd_publish(topic, a.drive)
+        return cmd_publish(topic, a.drive, a.allow_local_only)
     return 1
 
 

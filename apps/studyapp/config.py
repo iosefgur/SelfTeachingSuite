@@ -10,6 +10,7 @@ from functools import lru_cache
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+LOCAL_ONLY_MARKER = ".local-only"
 
 
 def topics_root() -> Path:
@@ -58,6 +59,12 @@ class Topic:
 
     def student_dir(self, student_slug: str) -> Path:
         return self.students / student_slug
+
+    @property
+    def local_only(self) -> bool:
+        """A `.local-only` file in the collection keeps the course on this PC: never published to the
+        Drive folder, never synced, no feedback/teacher files (bundling into a local APK build is allowed)."""
+        return (self.collection / LOCAL_ONLY_MARKER).is_file()
 
 
 @lru_cache(maxsize=1)

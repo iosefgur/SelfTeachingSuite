@@ -149,8 +149,15 @@ def course_title(topic: Topic, conn: sqlite3.Connection) -> str:
     return plan_title(topic.plan) or (m[0] if m else None) or topic.slug
 
 
-def publish(topic: Topic, drive: Path) -> dict:
-    """Publish (or refresh) one course package. Unchanged content → nothing rewritten, same version."""
+class LocalOnlyError(PermissionError):
+    """The course has a .local-only marker: it never goes to the shared Drive folder."""
+
+
+def publish(topic: Topic, drive: Path, allow_local_only: bool = False) -> dict:
+    """Publish (or refresh) one course package. Unchanged content → nothing rewritten, same version.
+    A local-only course is refused unless `allow_local_only` (local APK builds into build/drive)."""
+    if topic.local_only and not allow_local_only:
+        raise LocalOnlyError(f"'{topic.slug}' is local-only ({topic.collection.name}/.local-only): not published")
     if not topic.db_path.exists():
         raise FileNotFoundError(f"No suite for '{topic.slug}'. Run: python -m apps.studyapp import --topic {topic.slug}")
     lay = ev.Layout(Path(drive))
@@ -262,6 +269,8 @@ def remember_drive(topic: Topic, drive: Path, counts: dict | None = None) -> Non
 
 
 def drive_for(topic: Topic) -> Path | None:
+    if topic.local_only:
+        return None                     # grades and notes of a local-only course never reach the Drive folder
     cfg = read_json(config_path(topic))
     if isinstance(cfg, dict) and cfg.get("drive") and Path(cfg["drive"]).is_dir():
         return Path(cfg["drive"])
@@ -369,6 +378,9 @@ def ingest_export(lay: ev.Layout, path: Path) -> dict:
         m = EVENTS_ENTRY.fullmatch(name)
         if m:
             student, course, device = m.groups()
+            if Topic.get(course).local_only:
+                row["logs"]["local_only"] += 1           # a local-only course's events stay off the Drive folder
+                continue
             st, n = _merge_device_file(lay.events_file(student, course, device), data, student, course, device)
             row["logs"][st] += 1
             row["events"] += n
@@ -782,7 +794,9 @@ def sync_drive(drive: Path, slugs: list[str] | None = None) -> dict[str, dict | 
     out: dict[str, dict | str] = {}
     for slug in (slugs or published):
         topic = Topic.get(slug)
-        if slug not in published:
+        if topic.local_only:
+            out[slug] = "local-only course: not synced"
+        elif slug not in published:
             out[slug] = "not published in this Drive folder (run publish first)"
         elif not topic.db_path.exists():
             out[slug] = "no local suite (python -m apps.studyapp import --topic " + slug + ")"

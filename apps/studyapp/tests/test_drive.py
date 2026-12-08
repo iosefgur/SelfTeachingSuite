@@ -318,3 +318,41 @@ def test_device_simulator_upload_is_idempotent(drive):
     d.upload()
     assert d.path.read_text(encoding="utf-8") == first
     assert json.loads(ev.Layout(drive).profile("zoe").read_text(encoding="utf-8"))["slug"] == "zoe"
+
+
+# ---------------------------------------------------------------- local-only courses
+
+def test_local_only_course_never_reaches_the_drive_folder(topic, conn, drive, tmp_path, capsys):
+    (topic.collection / ".local-only").write_text("private", encoding="utf-8")
+    assert topic.local_only
+    with pytest.raises(dr.LocalOnlyError):
+        dr.publish(topic, drive)
+    with pytest.raises(SystemExit):
+        cli.main(["publish", "--topic", "demo", "--drive", str(drive)])
+    assert not (drive / "courses" / "demo").exists()
+    # a local APK build may still bundle it
+    assert dr.publish(topic, tmp_path / "apk-build", allow_local_only=True)["status"] == "published"
+    # published earlier (before the marker): sync skips it and writes nothing for it
+    (topic.collection / ".local-only").unlink()
+    published(topic, drive)
+    (topic.collection / ".local-only").write_text("private", encoding="utf-8")
+    assert dr.sync_drive(drive)["demo"] == "local-only course: not synced"
+    assert not (drive / "feedback").exists() and not (topic.suite / "drive.json").exists()
+    assert dr.drive_for(topic) is None
+
+
+def test_local_only_events_in_a_phone_export_are_not_ingested(topic, drive, tmp_path):
+    import zipfile
+    phone = tmp_path / "phone"
+    phone.mkdir()
+    d = Device(phone, "ann-lee", "demo", Clock(), device_id="phone-a", name="Ann Lee")
+    d.start_session(1)
+    exp = tmp_path / "dl" / "ann-lee-phone-a.progress.zip"
+    exp.parent.mkdir()
+    with zipfile.ZipFile(exp, "w") as z:
+        z.writestr("students/ann-lee/profile.json", json.dumps({"name": "Ann Lee", "slug": "ann-lee"}))
+        z.writestr("students/ann-lee/demo/events-phone-a.jsonl", d.path.read_bytes())
+    (topic.collection / ".local-only").write_text("private", encoding="utf-8")
+    row = dr.ingest_export(ev.Layout(drive), exp)
+    assert row["logs"].get("local_only") == 1 and row["events"] == 0
+    assert not (drive / "students" / "ann-lee" / "demo").exists()

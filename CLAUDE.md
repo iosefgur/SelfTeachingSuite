@@ -98,7 +98,7 @@ and `True`/`False` keys. Code questions: `language`, `starter`, `expected`, `sol
 11. **Drive sharing:** never a shared writable database; one writer per file — students
     write only their own progress files into `inbox/`, the PC writes `courses/`,
     `students/`, `teacher/`, `feedback/`. The event schema (v1) changes only on both
-    sides together, with tests.
+    sides together, with tests. A course with a `.local-only` file in its collection never goes to Drive.
 
 ## Token economy
 1. **No whole books in context.** Find pages with `tools/library_index.py find`, then Read
