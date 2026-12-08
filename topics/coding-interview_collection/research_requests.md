@@ -33,3 +33,24 @@ requested_by: topic-analyst
 subtopic: ST11 Dynamic programming / ST12 Sorting & searching
 need: "A source confirming (a) the single-array 0/1 knapsack loop direction (descending capacity) and (b) the O(n log n) LIS by patience sorting with binary search. Course proceeds: L07 shows the 1-D knapsack as 'our derivation, verified by the program' and LIS O(n log n) is mentioned only, never tested."
 resolution: ""
+
+## RR-005
+status: open
+requested_by: topic-researcher
+subtopic: DP-3 / DP-8 Backtracking generation, longest common prefix, rolling hash
+need: "(a) a second source for generating subsets/permutations and pruning (e.g. a university course page; USACO gen-perm URLs returned 404); (b) a source for longest common prefix (vertical scan vs sort-and-compare vs trie) and for rolling hash / repeated-substring detection (Rabin-Karp); (c) manual heap functions std::make_heap/push_heap/pop_heap on cppreference. Course may proceed: these are marked derived in S052/S054."
+resolution: ""
+
+## RR-006
+status: open
+requested_by: topic-researcher
+subtopic: Catalogue verification (S059)
+need: "Verify LeetCode difficulty labels, free (non-premium) status and URL slugs of the 108 mapped problems against the live site (researcher could not access LeetCode automatically). The reference repo has no licence: do not copy its code."
+resolution: ""
+
+## RR-007
+status: open
+requested_by: topic-analyst
+subtopic: ST23 (L16-Q6, tree diameter)
+need: "Source for the two-BFS/DFS tree-diameter property: the vertex farthest from any start vertex is an endpoint of a longest path. Currently marked [unsourced] in L16-Q6; only the program is graded."
+resolution: ""

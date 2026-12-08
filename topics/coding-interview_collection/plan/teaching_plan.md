@@ -1,4 +1,4 @@
-# Coding Interview (CTCI-based) — 14-day plan (experienced C developer learning modern C++, 60 min/day)
+# Coding Interview (CTCI-based) — 30-day plan: 14-day core + 16-day decision-principles extension (experienced C developer learning modern C++, 60 min/day)
 
 Audience: a developer fluent in C (pointers, manual memory, bit work, the preprocessor) who is
 learning modern C++ in a separate course (`topics/cpp-for-c-programmers_collection`). This course
@@ -54,6 +54,22 @@ problems, check questions), then ~10 min quiz `Q-L##`.
 | 12 | new | L09 C/C++ questions, threads & locks | ST14, ST15 | Q-L09 |
 | 13 | new | L10 Math, design & behavioral | ST16, ST17, ST18 | Q-L10 |
 | 14 | exam | — | ST01–ST18 (mixed moderate/hard) | final |
+| 15 | new | L11 Signals, constraints & the decision table | ST19 (+ ST01, ST02) | Q-L11 |
+| 16 | new | L12 Top-K: heap, selection or sort? | ST20 (+ ST19) | Q-L12 |
+| 17 | new | L13 Sorted input & monotone predicates | ST21 (+ ST19) | Q-L13 |
+| 18 | new | L14 Beating O(n²): hash, sort or prefix sums? | ST25 (+ ST19) | Q-L14 |
+| 19 | review | — | ST19–ST21, ST25 (+ ST03, ST08, ST12 cumulative) | W3-review |
+| 20 | new | L15 Combinations: backtracking or BFS? | ST22 (+ ST19) | Q-L15 |
+| 21 | new | L16 Trees & graphs: choosing the traversal | ST23 (+ ST19) | Q-L16 |
+| 22 | new | L17 Recursion to iteration with an explicit stack | ST24 (+ ST19) | Q-L17 |
+| 23 | buffer | — repetitions of ST19–ST25; redo failed code checks; one "which technique?" proposal card per principle P1–P6 from the practice lists | ST19–ST25 | — |
+| 24 | new | L18 Optimisation: DP, greedy or a graph algorithm? | ST26 (+ ST19) | Q-L18 |
+| 25 | new | L19 String collections: hash map or trie? | ST27 (+ ST19) | Q-L19 |
+| 26 | review | — | ST22–ST24, ST26, ST27 (+ ST19) | W4-review |
+| 27 | new | L20 Fast & slow pointers | ST28 (+ ST19) | Q-L20 |
+| 28 | new | L21 Combining methods & proposing an algorithm | ST29 (all of ST19–ST28) | Q-L21 |
+| 29 | buffer | — repetitions (`progress.py due`); timed mock: 3 unseen problems, 15 min each, written proposal + code for one | ST19–ST29 | — |
+| 30 | exam | — | ST19–ST29 (decision principles, cumulative; unlabeled problems) | final-2 |
 
 Buffer day 5: no new material. The teacher runs `progress.py due`, re-teaches the lowest-accuracy
 subtopics (or a remedial `L##R` lesson if one exists), and has the student re-attempt failed code
@@ -101,3 +117,79 @@ are in `research_requests.md`; the course does not wait for them.
 | AVL/red-black, Bellman–Ford, Rabin–Karp | ST08, ST09 | not summarized | Mentioned by name only ("balanced BSTs give O(log n)"; "negative weights need Bellman–Ford", S031); no questions. |
 | Interview currency (2015 company processes, offers) | ST18 | dated | Teach evaluation criteria and communication (S002, S005); company-specific details flagged historical; no questions on them. |
 | `std::hash` / unordered iteration order | all code | determinism | Never printed in expected output; programs sort before printing or use their own documented hash (see writer conventions in `lesson_specs.md`). |
+
+## Extension (days 15–30): choosing the right methods — decision principles
+Brief: `library/SolveEffectively/proposal.md` — the student must **recognise problem signals, choose a
+correct set of methods from the 10 decision principles, and propose an algorithm** with those methods.
+The principles and their mapping to practice problems are recorded in S059; method sources per principle:
+P1 heap/K → S050, S018 · P2 sorted → S051, S033, S021 · P3 combinations → S052, S017, S046 ·
+P4 trees/graphs → S013, S031, S030, S058 · P5 recursion→stack → S053, S012 · P6 O(n²)→hash/sort → S039,
+S010, S037, S058 · P7 optimisation → S057, S017, S036, S035 · P8/P9 strings → S054, S013, S039 ·
+P10 fast/slow → S055, S011 · limits & constraints → S056, S057, S051.
+
+The core course (days 1–14, L01–L10) already **teaches the techniques** (two pointers L03, runner L04,
+heaps/tries L05, graphs L06, backtracking/DP L07, binary search L08). The extension does not re-teach them;
+it teaches **selection**: signal → candidate methods → reject with a constraint or counter-example →
+algorithm outline → complexity → tests. Every lesson's worked problems compare at least two candidate
+methods on the same input, and every lesson ends with the *proposal card*:
+
+| # | Proposal card (Steps 1–4 of S001, condensed) |
+|---|---|
+| 1 | **Signals** — input shape (sorted? linked list? grid/graph? many strings?), output shape (K items, all arrangements, min/max/count, yes/no), constraints (n, extra space, streaming) |
+| 2 | **Candidate methods** — the principle(s) the signals point to, as a *set* (e.g. "hash count + size-K heap") |
+| 3 | **Rejected alternative** — one plausible method and the constraint or counter-example that rules it out |
+| 4 | **Algorithm** — 3–6 numbered steps with the data structures named |
+| 5 | **Complexity** — time and space in named variables, checked against the n table (S056) |
+| 6 | **Tests** — 2–3 cases including an edge case that would break the rejected alternative |
+
+### Extension learning goals
+By day 30 the student can:
+11. Read a problem statement and list its signals, then name the principle(s) and method set that fit, using the decision table and the constraint→complexity table (ST19).
+12. For each of the 10 principles, state the rule, apply it, and give one situation where it misleads and what to use instead (ST20–ST28).
+13. Implement the selection-relevant variants in C++20: size-K heap with the right orientation, `nth_element`/`partial_sort`, predicate binary search and binary search on the answer, backtracking with duplicate skipping, multi-source BFS, DFS topological order with cycle colours, iterative traversals, greedy-vs-DP checks, tries for prefixes, Floyd's three phases (ST20–ST28).
+14. Combine two or three methods for an unseen moderate/hard problem, compare valid candidates and present a written proposal in ≤ 10 minutes (ST29).
+
+### Extension pacing
+16 days: 11 new-material days (69 %), 2 review-exam days (W3 day 19, W4 day 26), 2 buffer days (23, 29),
+the extension's cumulative exam `final-2` on day 30. The core `final` stays on day 14 and is unchanged.
+Same daily shape as the core: ~12 min repetitions first (due repetitions from ST01–ST29 come before new
+material), ~38 min lesson, ~10 min quiz. Lesson files and per-lesson specs: `lesson_specs.md` →
+*Extension (L11–L21)*.
+
+Buffer days 23 and 29: no new material. Day 23 re-teaches the lowest-accuracy subtopics among ST19–ST25
+and has the student write one proposal card per principle P1–P6 for practice problems from L11–L17.
+Day 29 is a timed mock interview: three original problems from `lesson_specs.md` → *Mock problems*,
+15 min each (proposal card), code for one; the teacher grades with the "which technique?" rubric.
+
+**Optional external practice.** Each extension lesson ends with a short list of LeetCode problem numbers
+from S059 as *optional* outside practice (link + title only). S059 is rated C: difficulty labels, free
+status and slugs are unverified (RR-006), and the reference repository has no licence — link to it, never
+copy its code. **No LeetCode statement is copied or paraphrased into our questions**; every lesson,
+quiz and exam problem is written in our own words with our own data.
+
+### Extension assessment
+- **Check questions** (L11, L21: 7; L12–L20: 6) and **quizzes** (L11, L21: 8; L12–L20: 7, each with one
+  interleaved "which technique?" item tagged ST19 whose answer may be a *different* principle).
+- **"Which technique?" items** recur in every quiz and exam: an original 2–4 sentence problem; the student
+  picks the method set (mcq) or writes the proposal card (explain). Rubric for the explain form: 1 = signals,
+  correct method set, a valid rejected alternative with reason, workable outline, correct complexity;
+  0.5 = correct method set but missing the rejection/complexity or a flawed outline; 0 = wrong method set
+  or no workable algorithm. A correct but suboptimal method set (e.g. full sort where a size-K heap is
+  required by a streaming constraint) earns at most 0.5.
+- **W3-review** (day 19, 18 q, ≥ 3 code, ≥ 4 which-technique), **W4-review** (day 26, 18 q, ≥ 3 code,
+  ≥ 4 which-technique), **final-2** (day 30, 32 q, ≥ 6 code, ≥ 8 which-technique incl. ≥ 4 unlabeled
+  moderate/hard problems; every ST19–ST29 ≥ 2 questions; ≈ 30 % d1 / 50 % d2 / 20 % d3).
+- Pass mark 70 %; same mastery and repetition rules as the core course.
+- Planned extension bank: **215** questions (68 check + 79 quiz + 18 W3 + 18 W4 + 32 final-2); every
+  ST19–ST29 ≥ 14 (see `lesson_specs.md` → *Extension question totals*). Course total 430.
+
+### Extension weak areas / flagged items
+| Area | Subtopic | Status | How the extension handles it |
+|---|---|---|---|
+| Principle list and problem catalogue | ST19–ST29 | S059 rated C (RR-006 open) | The ten rules are cited to S059 (which records the brief); every *method* claim cites the A/B method source. S059 problems appear only as optional external links, never as our questions. |
+| Rule wording is heuristic ("DP for any max/min", "a trie is the best fit") | ST19, ST26, ST27 | conflict with S057, S054 | Taught as heuristics with counter-examples: greedy/graph algorithms for some optimisation problems (S057, S031, S035); hash set for whole-word lookup (S054). Questions test the limits, not the slogan. |
+| Longest common prefix, rolling hash / repeated substrings | ST27 | derived only (RR-005) | LCP by vertical scan / sort-and-compare-ends is labelled "our derivation [S054]" and used only in code exercises. Rolling hash / Rabin–Karp named only, never tested. Fixed-length repeated windows use plain hashing of substrings (S039). |
+| Subsets/permutations generation | ST22 | thin (S052 B + S017 + S046) | Skeleton and pruning from S052, examples from S017, library route from S046; no claims beyond those. |
+| Weighted interval scheduling, Kahn's algorithm, 2-D prefix sums, manual `make_heap` | ST26, ST23, ST25, ST20 | not fetched | Not taught (weighted intervals named as "needs DP" only, never tested). Topological order uses the DFS finish-order method (S058) or CTCI's build order (S013). |
+| Brent's algorithm, Morris traversal | ST28, ST24 | named only in S055, S053 | Mentioned by name; no questions. |
+| Wikipedia (B) through summaries | ST22–ST24, ST26–ST28 | reliability B | Facts kept to what the summaries state; numeric claims (e.g. Brent "36 % faster") not tested. |

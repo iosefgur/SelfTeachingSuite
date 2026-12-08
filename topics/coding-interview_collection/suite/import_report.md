@@ -1,13 +1,13 @@
 # Import report — coding-interview
-Imported: 2026-12-04T08:57:58  ·  plan hash `bf8a149893a67268`
+Imported: 2026-12-08T20:28:07  ·  plan hash `166f267134a50545`
 
 | Item | Count |
 |---|---|
-| subtopics | 18 |
-| lessons | 10 |
-| exams | 13 |
-| questions | 215 |
-| plan_days | 14 |
+| subtopics | 29 |
+| lessons | 21 |
+| exams | 27 |
+| questions | 430 |
+| plan_days | 30 |
 
 Retired (no longer in plan/): {'subtopics': 0, 'lessons': 0, 'exams': 0, 'questions': 0}
 
@@ -16,22 +16,33 @@ Retired (no longer in plan/): {'subtopics': 0, 'lessons': 0, 'exams': 0, 'questi
 |---|---|
 | ST01 | 17 |
 | ST02 | 15 |
-| ST03 | 15 |
+| ST03 | 16 |
 | ST04 | 13 |
 | ST05 | 9 |
 | ST06 | 10 |
 | ST07 | 12 |
-| ST08 | 16 |
+| ST08 | 17 |
 | ST09 | 19 |
 | ST10 | 10 |
 | ST11 | 14 |
-| ST12 | 14 |
+| ST12 | 15 |
 | ST13 | 9 |
 | ST14 | 9 |
 | ST15 | 9 |
 | ST16 | 8 |
 | ST17 | 8 |
 | ST18 | 8 |
+| ST19 | 32 |
+| ST20 | 19 |
+| ST21 | 19 |
+| ST22 | 18 |
+| ST23 | 19 |
+| ST24 | 16 |
+| ST25 | 19 |
+| ST26 | 19 |
+| ST27 | 18 |
+| ST28 | 14 |
+| ST29 | 19 |
 
 ## Problems (0)
 - none

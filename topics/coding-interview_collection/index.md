@@ -1,5 +1,5 @@
 # Coding Interview (CTCI-based, C++20 exercises) — Source Index
-Updated: 2026-11-21 (merged R1–R3 fragments; gap round added S030–S049)
+Updated: 2026-12-08 (decision-principles extension: S050–S059 added from library/SolveEffectively/proposal.md; earlier: 2026-11-21 merged R1–R3, gap round S030–S049)
 
 Audience: an experienced C developer preparing for coding interviews in a 14-day course; exercises are in C++20.
 **Primary source:** *Cracking the Coding Interview*, 6th ed. (Gayle Laakmann McDowell, 2015), file `library/code interview/Cracking the Coding Interview - Gayle Laakmann McDowell.mobi`, read from a Calibre text extract (`sources/_extract/ctci.txt`, read-only). The extract has OCR/format gaps: superscripts lost (e.g. "O(N2)" for O(N²)), many code listings and diagrams truncated or missing, Big O exercise answers VI.1–VI.6 absent, page numbers not recoverable (CTCI files cite part/chapter and extract line ranges). The book's code is Java; C++ mappings marked "(ours)" in the CTCI files are our notes, verified where possible by cppreference sources (S018, S028, S045, S046).
@@ -52,6 +52,16 @@ Web sources (S030–S049) fill patterns and topics the book lacks or dates. The 
 | S047 | gcc mailing list (2015) — Segmentation fault with unique_ptr (recursive destruction) | web | C | 13, 4, 8 |
 | S048 | GoogleTest Primer (official docs) | docs | A | 15, 13 |
 | S049 | Wikipedia — Boundary-value analysis | web | B | 15, 1 |
+| S050 | cppreference nth_element, partial_sort + Wikipedia Selection algorithm (top-K) | docs | A | 3, 6, 9, 18 |
+| S051 | cp-algorithms Binary Search + cppreference lower_bound (search on the answer) | web | B | 9, 2, 3, 19, 28 |
+| S052 | Wikipedia — Backtracking | web | B | 8, 20 |
+| S053 | Wikipedia — Tree traversal (iterative DFS/BFS sections) | web | B | 6, 5, 8, 22 |
+| S054 | Wikipedia Trie + Princeton algs4 Tries | web | B | 6, 3, 25, 26 |
+| S055 | Wikipedia — Cycle detection (Floyd, Brent) | web | B | 4, 2, 27 |
+| S056 | USACO Guide — Time complexity (n to feasible complexity) | web | B | 2, 1, 28 |
+| S057 | Wikipedia — Greedy algorithm; Dynamic programming (limits) | web | B | 8, 1, 24, 28 |
+| S058 | USACO prefix sums + cp-algorithms topological sort (EXTENSION) | web | B | 3, 6, 29 |
+| S059 | LeetCode decision-principles catalogue (108 problem mappings; repo licence: none) | web | C | 17, 1, 18–27 |
 
 IDs S007–S009, S019 and S029 are unused. (Subtopic numbers refer to the Draft subtopics list below.)
 
@@ -73,6 +83,20 @@ IDs S007–S009, S019 and S029 are unused. (Subtopic numbers refer to the Draft 
 15. Testing
 16. Interview process, preparation & behavioral
 17. Moderate/hard mixed practice
+
+Decision-principles extension (appended 2026-12-08; brief `library/SolveEffectively/proposal.md`; goal: recognise problem signals, choose the method set, propose an algorithm):
+18. DP-1 Heap for top/min/max/closest K
+19. DP-2 Binary search / two pointers for sorted input (and search on the answer)
+20. DP-3 Backtracking or BFS for combinations, permutations, subsets
+21. DP-4 BFS/DFS for trees and graphs
+22. DP-5 Recursion to iteration with an explicit stack
+23. DP-6 Optimise O(n²) array problems with hash map/set or sorting
+24. DP-7 Dynamic programming for optimisation (and when greedy suffices)
+25. DP-8 Hash map or trie for common substrings/prefixes
+26. DP-9 Trie for string collections (autocomplete)
+27. DP-10 Fast & slow pointers for linked lists
+28. Limits of the heuristics and constraint-to-complexity guidance
+29. Extension patterns (prefix sums, topological sort; monotonic stack and interval greedy already in S032/S033/S035)
 
 ## Coverage matrix
 "Count" = number of sources; "indep." = sources independent of CTCI (needed so a subtopic doesn't rest on one book).
@@ -96,6 +120,18 @@ IDs S007–S009, S019 and S029 are unused. (Subtopic numbers refer to the Draft 
 | 15 Testing | S022, S001, S002, S005, S023, S041, S048, S049 | 8 (4) | yes (S022, S048, S049) | ok |
 | 16 Interview process, preparation & behavioral | S002, S003, S006, S005, S020, S027, S042, S043 | 8 (2) | yes (S003, S042) | ok — currency (2015 processes) still a gap |
 | 17 Moderate/hard mixed practice | S025, S026, S030, S031, S033, S034, S035, S036 | 8 (6) | yes (52 catalogued CTCI problems + linked problem lists in S033) | ok |
+| 18 DP-1 Heap top-K | S050, S018, S037, S031, S012, S013, S059 | 7 (4) | yes (S050, S059) | ok — `[S050]`; manual `make_heap` pages not fetched |
+| 19 DP-2 Sorted input: binary search / two pointers | S051, S021, S033, S059, S005 | 5 (3) | yes (S051, S033) | ok |
+| 20 DP-3 Backtracking / BFS for combinations | S052, S017, S046, S013, S059 | 5 (3) | yes (S017, S052) | thin — no second source for subset/permutation generation (USACO URLs 404) |
+| 21 DP-4 BFS/DFS trees & graphs | S013, S031, S030, S058, S059 | 5 (3) | yes | ok |
+| 22 DP-5 Recursion to explicit stack | S053, S017, S012, S047, S059 | 5 (2) | yes (S053) | ok (Wikipedia B) |
+| 23 DP-6 O(n²) to hash/sort | S039, S010, S005, S037, S058, S059 | 6 (4) | yes | ok |
+| 24 DP-7 DP for optimisation | S017, S036, S057, S035, S059 | 5 (3) | yes (S036) | ok — limits (greedy) in S057; O(n log n) LIS and 1-D knapsack still RR-004 |
+| 25 DP-8 Hash/trie for common substrings | S054, S013, S010, S039, S059 | 5 (3) | partial | thin — longest-common-prefix and repeated-substring/rolling-hash techniques only derived `[unsourced]` (RR-005) |
+| 26 DP-9 Trie for string collections | S054, S013, S059 | 3 (2) | yes | ok (algs4 page thin) |
+| 27 DP-10 Fast & slow pointers | S055, S011, S059 | 3 (2) | yes (S055, S011) | ok |
+| 28 Limits & constraint→complexity | S056, S057, S051, S004, S041 | 5 (4) | yes (S056 table) | ok — heuristics' counter-examples are in S051/S057/S059 ("(limit)" rows) |
+| 29 Extension patterns | S058, S032, S033, S034, S035 | 5 (4) | yes | ok — Kahn's algorithm, 2-D prefix sums not fetched |
 
 Every subtopic has ≥ 2 sources. Subtopic 11 has no source independent of CTCI.
 
@@ -128,6 +164,14 @@ Every subtopic has ≥ 2 sources. Subtopic 11 has no source independent of CTCI.
 - **CTCI parts not summarized:** the "Hints" sections at the end of the extract (lines ~37615–41092) and Advanced Topics (~p. 629–640).
 - **Fetch failures this round:** IIT Delhi "Two Pointers" PDF (binary, no text extracted), UCSD ICPC two-pointers slides (HTTP 404), ODS §5.2 linear probing (HTTP 404 at the URL tried). MIT 6.006 PDFs were not used because PDF text extraction was unavailable; ODS (S038) and Cornell (S040) were used instead.
 - **Partial reads:** "Sorting algorithm", "Quicksort" and "Hash table" Wikipedia articles were read for their first ~100k characters only.
+
+### Gaps added 2026-12-08 (decision-principles extension)
+- **S059 metadata unverified:** LeetCode difficulty/free status/slugs were recalled, not machine-checked (automated API access was blocked); spot-check before use.
+- **Repo licence:** `keineahnung2345/leetcode-cpp-practices` has no LICENSE file (GitHub API `license: null`); link to it, never copy its code or embedded statements.
+- **Subsets/permutations generation (20):** USACO Guide gen-perm pages returned HTTP 404; only Wikipedia (S052) + CTCI (S017) + S046.
+- **Longest common prefix, rolling hash / repeated substrings (25):** no fetched source; techniques are marked ours/derived (RR-005).
+- **Manual heaps (18):** `std::make_heap/push_heap/pop_heap` not fetched; Kahn's algorithm and 2-D prefix sums not fetched (29).
+- **Reliability:** S052–S055, S057 are Wikipedia (B) read through summaries; consider a university course page per topic if time allows (RR-005).
 
 ## Related sources in other collections
 From `topics/cpp-for-c-programmers_collection/sources/` (cross-reference, not duplicated here):

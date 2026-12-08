@@ -531,3 +531,565 @@ file and the sources only; no writer depends on another's output.
 
 All five run `python -m apps.studyapp validate --topic coding-interview --files <their files> --run-code`
 before reporting done.
+
+---
+
+# Extension (L11–L21): choosing the right methods — decision principles (days 15–30)
+
+Brief: `library/SolveEffectively/proposal.md`. Schedule, goals, proposal card and assessment policy:
+`teaching_plan.md` → *Extension*. Subtopics ST19–ST29 in `subtopics.json`. **All writer conventions above
+still apply** (6-step worked problems, C++20 code rules, determinism, copyright, ID rules). Additions:
+
+## Extension writer conventions
+
+### Selection focus (what is new)
+The techniques were taught in L03–L08. Extension lessons **do not re-teach** them beyond a 3–5 line
+recap with a pointer ("see L05 *Heaps*"). Every worked problem's **Step 3** must:
+1. list the **signals** found in Step 1 (quote the words/constraints of *our* statement that triggered them);
+2. name **≥ 2 candidate method sets** and the principle number(s) they come from (P1…P10);
+3. **reject one** with a reason: a constraint (n table [S056]), a counter-example, memory, output order,
+   or a broken precondition (e.g. `lower_bound` on unsorted input [S051]);
+4. give the BCR and the chosen outline.
+Where practical, the program in Step 5 runs **two** candidates on the same input and prints both results
+(and, for a rejected wrong method, its wrong output) so the comparison is visible.
+
+Each extension lesson begins with the method card (as in L01–L10) **plus** a one-line reminder of the
+proposal card (signals → methods → rejected alternative → algorithm → complexity → tests) and ends with:
+- `## Proposal card` — the lesson's principle as one table row: signal · method set · cost · counter-signal · what instead.
+- `## Practice problems` — 2–4 original problems (one-line hint naming the principle).
+- `## Optional external practice` — 4–10 LeetCode numbers + titles + links taken from S059 for this principle,
+  introduced with: "Optional, outside this course. Difficulty labels and free status come from an unverified
+  catalogue [S059] (RR-006). Solve them yourself first; the linked solutions repository has no licence, so read
+  but never copy its code." **Never** restate a LeetCode problem's statement, examples or constraints.
+
+### The "which technique?" question style (recurring)
+Question text starts with `**Which technique?**` followed by an **original** 2–4 sentence problem with our
+own data/constraints and no technique words in it (no "heap", "sorted ⇒", "window"…; the signals must be
+*implicit* in input/output/constraints). Two forms:
+- **WT-mcq** (`type: mcq`): "Which method set fits best?" Options are method *sets* on one line (e.g.
+  `A) hash map of counts + size-K min-heap B) sort all counts C) backtracking over subsets D) max-heap of all items`).
+  Distractors: the principle a *surface* word suggests (e.g. "maximum" → DP when greedy/graph is right), the
+  right structure with the wrong orientation/complexity, a correct-but-too-slow method for the stated n.
+- **WT-proposal** (`type: explain`): "Write the proposal card: signals, method set, one rejected alternative
+  and why, algorithm in 3–6 steps, time/space, two tests." `answer:` holds a model card. `grading:` uses the
+  rubric in `teaching_plan.md` → *Extension assessment* (1 / 0.5 / 0; a correct but suboptimal set ≤ 0.5).
+- Tag: the subtopic of the principle that *should* be chosen (ST20–ST28), or ST19 when the point is choosing
+  among several principles / reading constraints, or ST29 when ≥ 2 methods must be combined.
+- Each quiz Q-L12…Q-L20 contains exactly **one** interleaved WT item tagged **ST19** whose correct answer is a
+  principle from an *earlier* extension lesson or from the core (not the current lesson's), so the student
+  cannot answer by "it's today's topic".
+
+### Code questions in the extension
+`language: cpp`, C++20, deterministic `expected`, `solution` verified by `validate --run-code` (same rules as
+the core). Prefer exercises where the *selection* is graded: the question states the required complexity
+(e.g. "O(n log k) time, O(k) extra space"); rubric 1 = correct output with the required method, 0.5 = correct
+output with a worse method, 0 = wrong/doesn't compile. Starters may contain `main` with the test data and a
+stub to fill. ≥ 1 code exercise in every lesson's checks and every quiz; data must differ from every worked
+problem below.
+
+### Sourcing reminders
+- The ten rules themselves: cite **[S059]** (it records the brief). Method facts: cite the A/B method source
+  (listed per lesson). Never cite S059 for a complexity or correctness claim.
+- "Ours"/"derived" items in S050–S058 (heap orientation for K largest, LCP methods, the decision test in S057,
+  the S056 → principle mapping, frame objects with a stage) are written "our derivation from [S0xx]"; they may
+  be used in exercises and WT items (the reasoning is graded) but not as factual-recall questions.
+- Not taught / never tested: rolling hash / Rabin–Karp, weighted interval scheduling (named only), Kahn's
+  algorithm details, 2-D prefix sums, manual `make_heap`, Brent's speed figure, Morris traversal.
+
+---
+
+## L11 — Signals, constraints & the decision table
+- **File**: `L11-signals-and-decision-table.md` · **Subtopics**: ST19 · **Prerequisites**: L01, L08 (all of L01–L10 recommended) · **Day 15**
+- **Objectives**
+  1. List the signals in a problem statement (input shape, output shape, constraints) and map each to candidate principles P1–P10 with the decision table.
+  2. Turn a stated (or asked-for) n into a feasible complexity class and rule out methods that cannot pass.
+  3. Give a counter-example for at least three rules (optimisation solved greedily, sorted input where a hash map is needed for indices, unsorted input where binary search still works, small n that does not imply brute force).
+  4. Write a 6-line proposal card that matches Steps 1–4 of the 6-step method.
+- **Theory sections**
+  - `### Why choose before coding` — Step 3's data-structure brainstorm and BUD [S005]; the six steps [S001]; Pólya's "do you know a related problem?" [S041]; interviewers grade the path, not only the result [S002].
+  - `### The decision table` — one row per principle: signal · method set · typical cost · counter-signal [S059 for the rules]; method citations per row: P1 [S050, S018], P2 [S051, S033], P3 [S052, S017], P4 [S013, S031], P5 [S053, S012], P6 [S039, S037], P7 [S057, S036], P8 [S054, S010], P9 [S054, S013], P10 [S055, S011]. Extension rows (not in the ten): prefix sums and topological order [S058], monotonic stack [S032], sort + greedy for intervals [S035]. One problem often fits several rows [S059].
+  - `### Constraints → complexity` — the n table and ~10^8 simple operations/s [S056]; our derivation from [S056] of n ↔ principle (n ≤ 20 → P3; n ≤ ~5000 → O(n²) DP fine; n ≈ 10^5 → sort/heap/binary search/hash; "O(1) extra space" → two pointers / P10); hidden log factors of ordered containers and heaps [S056]; ask for n, or state an assumption [S056, S001].
+  - `### When a rule misleads` — "max/min ⇒ DP" vs greedy, Dijkstra, BFS [S057]; sorted input but indices requested, unsorted peak search, non-monotone predicate [S051]; K closest on sorted input → binary-search window, not a heap [S050]; "small n is not a hint" [S056].
+  - `### Writing the proposal` — the proposal card (`teaching_plan.md`) and how it compresses Steps 1–4 [S001, S005]; say it aloud before coding [S002].
+- **Worked problems**
+  1. *One array, three questions* — the same data `{9, 4, 7, 1, 8, 2, 6}` asked three ways: (a) the 3 largest values (P1: size-3 min-heap; full sort also fine here, but not on a stream); (b) is there a pair summing to 10 — report the first pair completed while scanning left to right (P6: hash set, input unsorted; rejected: sort + two pointers loses positions and costs O(n log n) [S051]); (c) the largest total of values with no two adjacent (P7: DP; rejected: greedy "take the largest available" — refuted in the text on `{5, 6, 5}`: greedy 6, optimal 10). `expected`:
+     ```
+     top3: 9 8 7
+     pair10: 9 1
+     nonadjacent max: 30
+     ```
+     (Hand check of the DP prefix values: 9, 9, 16, 16, 24, 24, 30.)
+  2. *Constraint first* — "split task durations into two groups with the smallest difference of totals": with n ≤ 20 → enumerate subsets (P3, 2^n·n ≈ 2·10^7 [S056]); with n ≤ 10^5 but durations ≤ 100 → subset-sum DP over totals ≤ 10^7 (P7) [S056, S036]. Program runs both on `{3, 1, 4, 2, 2}` and `{7, 3, 2, 9}`. `expected`:
+     ```
+     {3,1,4,2,2}: enumerate 0, dp 0
+     {7,3,2,9}: enumerate 1, dp 1
+     ```
+  3. *"Maximum" without DP* — the most meetings one room can host: half-open intervals `[1,3) [2,5) [4,6) [6,8) [5,9) [8,10) [9,12) [11,13) [0,20)`. Earliest-end greedy [S035] vs a wrong greedy (earliest start) vs brute force over all 2^9 subsets as a checker; the exchange argument in one paragraph [S057]. `expected`:
+     ```
+     earliest end: 5
+     earliest start: 1
+     brute force: 5
+     ```
+- **Misconceptions**: "every max/min problem is DP" [S057]; "sorted always means binary search" [S051]; "small n means brute force is intended" [S056]; "one problem, one principle" [S059]; "a principle is an algorithm" (it gives a method set; the design still has to be done) [S005]; "ordered maps/heaps are O(1) per operation" [S056].
+- **Practice problems** (original): (a) n ≤ 15 friends — list every way to pick a team of 4 whose skills sum to at least S (P3); (b) the 10 hottest days among 10^5 readings (P1; full sort only rejected if streaming); (c) 10^6 sorted scores and 10^5 queries "how many scores ≥ x" (P2, `lower_bound` per query); (d) a sequence produced by repeatedly applying a fixed function — does it repeat, and from where (P10).
+- **Optional external practice** (S059): 215, 167, 78, 102, 1, 322, 14, 141.
+- **Question budget**: checks **7** (ST19 ×7: 2 WT-mcq, 1 WT-proposal, 1 true-false on a rule's limit, 1 short "largest feasible complexity for n = …" with `accept`, 1 explain counter-example, 1 code exercise; d1 ×2, d2 ×4, d3 ×1). Quiz **8** (ST19 ×8: 2 WT-mcq, 2 WT-proposal, 1 constraint short, 1 true-false, 1 explain "why does this rule fail here", 1 code exercise; d1 ×2, d2 ×5, d3 ×1).
+- **Code-question ideas**: (a) minimal difference of two groups by bitmask enumeration on new durations (n = 6); (b) earliest-end greedy count on a new interval set, brute-force checker in the starter; (c) "pick the method": starter has an O(n²) duplicate-pair check over n = 20000 values generated by a fixed formula — rewrite with a hash set; `expected` prints only the boolean and the count (no timing).
+
+## L12 — Top-K: heap, selection or sort?
+- **File**: `L12-top-k-heap-selection-or-sort.md` · **Subtopics**: ST20 · **Prerequisites**: L05, L08, L11 · **Day 16**
+- **Objectives**
+  1. Recognise the K signal (top / K-th / closest K, streams, repeated "take the largest") and choose among full sort, size-K heap, `nth_element`, `partial_sort` and a binary-search window.
+  2. Implement a size-K heap with the correct orientation and a custom comparator with tie-breaks.
+  3. Merge K sorted sequences with a heap of heads and state O(N log K).
+  4. Justify the choice from n, K, streaming and memory, and name the case where a heap is the wrong tool.
+- **Theory sections** (recap of heaps: see L05)
+  - `### The K signal and four tools` — sort Θ(n log n); size-K heap O(n log k) time, O(k) memory, works on streams; `nth_element` average O(n), mutates the input, sides unordered; `partial_sort` ≈ n log m with a sorted front [S050]; the comparison of options [S050].
+  - `### Orientation and comparators` — K largest ⇒ min-heap of size K (our derivation from [S050]); `priority_queue` is a max-heap, `std::greater<>` for a min-heap, comparator "less means output later" [S018]; tie-break comparators for (count, word) pairs.
+  - `### K-way merge and running statistics` — one head per source in a min-heap, O(N log K) (our derivation from [S050], operations from [S018]); two-heap median recap [S013, L05].
+  - `### When not to use a heap` — sorted input: K closest via `lower_bound` + expanding left/right [S050, S051]; K close to n → sort; one-off K-th value with memory to spare → `nth_element` [S050].
+- **Worked problems**
+  1. *Four ways to the K largest* — `{15, 3, 22, 8, 41, 7, 19, 30, 2, 11}`, K = 4 by full sort, size-4 min-heap, `nth_element` with `std::greater{}` (then sort the front for printing — it is not sorted [S050]), `partial_sort`. Step 4 compares the four complexities. `expected`:
+     ```
+     sort: 41 30 22 19
+     heap: 41 30 22 19
+     nth_element: 41 30 22 19
+     partial_sort: 41 30 22 19
+     ```
+  2. *K most frequent words with a tie rule* — combine P6 + P1: `std::unordered_map` counts, then a size-K heap ordered by (count desc, word asc); never print unordered iteration order. Words `red blue red green blue red yellow green blue black`, K = 3. `expected`:
+     ```
+     blue 3
+     red 3
+     green 2
+     ```
+  3. *Merge K sorted lists* — `{1,4,9}`, `{2,3,10}`, `{0,7}`, `{}`; heap of (value, list, index); reject "concatenate and sort" (O(N log N), ignores sortedness). `expected`:
+     ```
+     0 1 2 3 4 7 9 10
+     ```
+  4. *(short)* *K closest on sorted input — the counter-example* — `{1, 3, 4, 7, 9, 12, 15}`, x = 8, K = 3, ties → smaller value; `lower_bound` then expand (O(log n + K)) vs size-K heap (O(n log K)). `expected`:
+     ```
+     window: 4 7 9
+     heap: 4 7 9
+     ```
+- **Misconceptions**: "use a max-heap of everything for the K largest" (O(n log n), O(n) memory) [S050]; "`priority_queue` is a min-heap" [S018]; "`nth_element` sorts the first K" [S050]; "`nth_element` is guaranteed linear" [S050]; "a heap is always best for K problems" (sorted input, K ≈ n) [S050, S051].
+- **Practice problems** (original): (a) K-th smallest response time in a log of 10^6 values read once (heap vs `nth_element`); (b) the K students with the best average from (name, score) rows (P6 grouping + P1); (c) a scoreboard receiving scores one by one that prints the current 3rd best after each (stream, size-3 heap).
+- **Optional external practice** (S059): 215, 347, 973, 703, 692, 658, 23, 295.
+- **Question budget**: checks **6** (ST20 ×6: 1 WT-mcq, 1 true-false on `nth_element`, 1 short (heap orientation) with `accept`, 1 explain (heap vs sort for given n, K, streaming), 1 trace "heap contents after each push/pop", 1 code exercise; d1 ×2, d2 ×3, d3 ×1). Quiz **7** (ST20 ×6 + ST19 ×1 interleaved WT; ≥ 1 code; 1 WT-proposal on a K problem; d1 ×2, d2 ×4, d3 ×1).
+- **Code-question ideas**: (a) K closest delivery points to a depot by squared integer distance, ties by index, O(n log k); (b) "fix the comparator" — the starter prints the K smallest instead of the K largest; (c) merge 3 sorted vectors and print only the first 6 values (stop early); (d) "merge the two biggest piles until one remains" simulation with a max-heap.
+
+## L13 — Sorted input & monotone predicates
+- **File**: `L13-sorted-input-binary-search-two-pointers.md` · **Subtopics**: ST21 · **Prerequisites**: L03, L08, L11 · **Day 17**
+- **Objectives**
+  1. Write binary search in predicate form with the invariants f(l) = 0, f(r) = 1 and a safe midpoint.
+  2. Recognise "minimum X such that …" / "maximise the minimum" and apply binary search on the answer with a linear feasibility check; state the cost as (log range) × (check).
+  3. Choose between two pointers, per-element binary search and a hash map for pair problems, and justify with order, indices and the number of queries.
+  4. Explain three limits of the "sorted ⇒ binary search / two pointers" rule.
+- **Theory sections** (recap: L08 variants, L03 two pointers)
+  - `### The predicate view` — 0…0 1…1, sentinels l = −1, r = n, loop while r − l > 1; `l + (r − l)/2` or `std::midpoint` [S051]; `lower_bound` / `upper_bound` / `equal_range` and the partitioned precondition [S051].
+  - `### Binary search on the answer` — monotone feasibility, range [lo, hi], cost = steps × check; the monotonicity argument written out [S051].
+  - `### Two pointers or binary search?` — pair/closest problems on sorted data: two pointers O(n + m) vs n binary searches O(n log m) vs hash; many independent queries favour binary search [S033, S051, S021].
+  - `### Limits` — indices lost by sorting; output-size bound; non-monotone checks; unsorted but still binary-searchable (peak); `lower_bound` on unsorted data is UB [S051]; two pointers on unsorted data only with a monotone invariant [S033].
+- **Worked problems**
+  1. *Smallest daily page limit* — documents in fixed order `{4, 8, 3, 6, 5, 2, 7}` must be printed within D = 3 days, no document split; find the minimum pages/day C. Search C in [max, sum] = [8, 35]; greedy day-count check O(n); reject a linear scan over C (O(n·sum)). `expected`:
+     ```
+     feasible(13): 0
+     feasible(14): 1
+     min capacity: 14
+     ```
+  2. *Closest pair sum from two sorted arrays* — A = `{1, 4, 6, 10}`, B = `{2, 5, 9, 13}`; brute O(nm), binary search for each a O(n log m), two pointers from A's start and B's end O(n + m). Targets 12 and 22 (unique optima). `expected`:
+     ```
+     target 12: 10 + 2 (diff 0)
+     target 22: 10 + 13 (diff 1)
+     ```
+  3. *Peak without sortedness (the limit)* — find an index i with a[i] greater than its neighbours; the predicate "a[m] < a[m+1]" halves the range [S051]. Arrays `{1, 3, 8, 12, 9, 4, 2}` and `{5, 4, 3}`. `expected`:
+     ```
+     peak index 3 (12)
+     peak index 0 (5)
+     ```
+- **Misconceptions**: "`(l + r) / 2` is always safe" [S051]; "`lower_bound` works on any range" [S051]; "binary search needs a sorted array" (it needs a monotone predicate) [S051]; "on sorted input always binary search" (pairs → two pointers O(n)) [S033]; "sort first, then return the original indices" without carrying them [S051].
+- **Practice problems** (original): (a) minimum pages per hour to finish n chapters in D hours (answer search); (b) how many prices of a sorted list fall in [lo, hi] for 10^5 queries (`equal_range`-style); (c) first day a monotone sensor reading exceeds a threshold when the log is too large to scan.
+- **Optional external practice** (S059): 704, 35, 34, 33, 153, 162, 167, 1011, 410.
+- **Question budget**: checks **6** (ST21 ×6: 1 WT-mcq, 1 trace of l/r for a predicate, 1 true-false (UB on unsorted input), 1 explain monotonicity of a feasibility check, 1 short (lower vs upper bound index) with `accept`, 1 code exercise; d1 ×1, d2 ×4, d3 ×1). Quiz **7** (ST21 ×6 + ST19 ×1 interleaved WT; ≥ 1 code; 1 WT-proposal "maximise the minimum gap"; d1 ×2, d2 ×4, d3 ×1).
+- **Code-question ideas**: (a) smallest divisor d with Σ ceil(aᵢ/d) ≤ T (answer search); (b) largest minimum distance when placing k sensors on sorted positions (answer search + greedy); (c) count pairs i < j with a[i] + a[j] in [lo, hi] on a sorted array via two bound computations (data different from L03); (d) first true in a `std::vector<bool>` of the form 0…01…1 with the l/r invariant.
+
+## L14 — Beating O(n²): hash, sort or prefix sums?
+- **File**: `L14-beating-quadratic-hash-sort-prefix.md` · **Subtopics**: ST25 · **Prerequisites**: L02, L08, L11 · **Day 18**
+- **Objectives**
+  1. Spot the nested-loop signal and name the bottleneck (inner search, repeated sums, pairwise comparison).
+  2. Choose hash map/set vs sorting using expected vs worst-case cost, memory, output order and index needs.
+  3. Use canonical keys / counting arrays and prefix sums + hash map (extension pattern) to reach O(n).
+  4. Recognise when neither is best (e.g. an XOR identity gives O(1) space [S014]).
+- **Theory sections** (recap: L02 hashing)
+  - `### The nested-loop signal` — BUD bottleneck = the inner search; replace the inner loop by a lookup or by order [S005, S010].
+  - `### Hash or sort?` — hash: expected O(1) operations, collision worst case, O(n) memory, no order [S039, S038]; sort: O(n log n), in place, adjacent comparison and two pointers, ordered output, deterministic [S037, S021]; decision table (our derivation from those sources).
+  - `### Canonical keys and counting` — sorted word or count signature as the key; fixed counting array for small alphabets [S010].
+  - `### Prefix sums + hash map (extension)` — prefix[0] = 0, range sums in O(1), any invertible operation such as XOR [S058]; "count earlier prefixes equal to current − k" [S058, S013]; seed the map with prefix 0.
+- **Worked problems**
+  1. *Two readings within w* — timestamps `{50, 12, 33, 90, 41, 7}`; brute O(n²) → sort + adjacent check O(n log n); reject a hash set (it answers equality, not "within w"). `expected`:
+     ```
+     w=5: yes (7, 12)
+     w=4: no
+     ```
+  2. *Longest run of consecutive integers* — `{14, 3, 15, 2, 100, 4, 13, 16, 1, 5}`; sort O(n log n) vs hash set starting only at x with x − 1 absent, O(n) expected; both print the same. `expected`:
+     ```
+     sort: 5 (from 1)
+     hash: 5 (from 1)
+     ```
+  3. *Longest balanced 0/1 segment* — `{1, 1, 0, 1, 0, 0, 1, 1, 1}`; map 0 → −1, prefix sums + hash map of first occurrence; brute O(n²) as checker; ties → earliest start. `expected`:
+     ```
+     brute: 6 (start 0)
+     prefix+hash: 6 (start 0)
+     ```
+- **Misconceptions**: "hash lookups are always O(1)" [S039]; "hashing always beats sorting" (memory, ordered output, worst case) [S039, S037]; "sorting keeps the original positions" [S051]; "the prefix map needs no seed" [S058]; printing unordered-container order (course rule).
+- **Practice problems** (original): (a) first order ID that repeats in a stream (hash set, stop early); (b) group product codes that are rearrangements of each other (canonical key); (c) count segments of a sensor log whose XOR equals a given mask (prefix XOR + hash map [S058]); (d) common values of two huge sorted files with O(1) memory (merge-style, not hash).
+- **Optional external practice** (S059): 1, 217, 242, 49, 349, 128, 560, 238, 136.
+- **Question budget**: checks **6** (ST25 ×6: 1 WT-mcq, 1 explain hash-vs-sort trade-off, 1 true-false on the worst case, 1 trace of the prefix map, 1 short Big O with `accept`, 1 code exercise; d1 ×1, d2 ×4, d3 ×1). Quiz **7** (ST25 ×6 + ST19 ×1 interleaved WT; ≥ 1 code; 1 WT-proposal "duplicate within distance k"; d1 ×2, d2 ×4, d3 ×1).
+- **Code-question ideas**: (a) count subarrays with XOR equal to x; (b) intersection of two arrays printed sorted (hash set, then sort the output); (c) group words by letter-count signature, groups printed in sorted order; (d) product of all other elements without division (prefix × suffix).
+
+## L15 — Combinations: backtracking or BFS?
+- **File**: `L15-combinations-backtracking-or-bfs.md` · **Subtopics**: ST22 · **Prerequisites**: L07, L11 · **Day 20**
+- **Objectives**
+  1. Recognise the "all arrangements" signal and use n to confirm that enumeration is feasible.
+  2. Write backtracking with reject / accept / undo and skip duplicates at the same depth.
+  3. Choose BFS over states when the question asks for the fewest steps, and DFS backtracking when all solutions are needed.
+  4. Recognise when "count the ways" or "best value" should become DP instead.
+- **Theory sections** (recap: L07 subsets/permutations)
+  - `### The "all" signal and the n hint` — 2^n, n!, C(n,k) times the output cost; n ≤ ~20 [S052, S056].
+  - `### The skeleton` — reject / accept / children; choose → recurse → undo [S052, S017].
+  - `### Pruning and duplicates` — prune near the root; most-constrained first; sort + skip an equal value at the same depth; a wrong reject loses solutions [S052]; `next_permutation` from a sorted start [S046].
+  - `### Backtracking or BFS?` — DFS memory O(depth); BFS stores a whole level but finds the shallowest solution first [S052, S013, S031].
+  - `### Limits` — repeated subproblems → memoise (DP) [S052, S057].
+- **Worked problems**
+  1. *Combinations hitting a target, each item once, duplicates present* — items `{2, 5, 2, 1, 2}`, target 5; sort, skip equal values at the same depth; also count results without the skip. `expected`:
+     ```
+     with duplicate skip:
+     1 2 2
+     5
+     without skip: 4 results
+     ```
+  2. *Fewest button presses* — a counter starts at 1; buttons ×2 and +3; values above 50 are not allowed; fewest presses to reach 25 and one path (BFS, ×2 explored before +3, first-discovery parent). Reject depth-first enumeration of press sequences (exponential; no shortest guarantee without iterative deepening). `expected`:
+     ```
+     presses: 5
+     path: 1 4 8 11 22 25
+     ```
+  3. *Arrangements with no neighbouring consecutive numbers* — permutations of 1..n where adjacent values never differ by 1; reject at the first violation; list for n = 4 and count for n = 5. `expected`:
+     ```
+     2 4 1 3
+     3 1 4 2
+     count n=4: 2
+     count n=5: 14
+     ```
+- **Misconceptions**: "backtracking is useless because it is exponential" (pruning, small n) [S052]; "forgetting to undo is harmless" [S052]; "BFS is fine for listing all combinations" (memory) [S052]; "count the ways ⇒ enumerate them" (DP) [S052, S057]; "`next_permutation` from any start lists all permutations" [S046].
+- **Practice problems** (original): (a) all ways to split a digit string into four numbers 0–255 (reject on ranges and leading zeros); (b) fewest single-wheel turns to move a 3-digit code from 000 to a target avoiding forbidden codes (BFS over 1000 states); (c) number of binary strings of length 30 with no two adjacent 1s — why DP and not enumeration.
+- **Optional external practice** (S059): 78, 90, 46, 47, 77, 39, 40, 22, 79, 51.
+- **Question budget**: checks **6** (ST22 ×6: 1 WT-mcq (all vs fewest vs count), 1 trace of a recursion tree with a prune, 1 true-false, 1 explain duplicate skipping, 1 short (number of leaves) with `accept`, 1 code exercise; d1 ×1, d2 ×4, d3 ×1). Quiz **7** (ST22 ×6 + ST19 ×1 interleaved WT; ≥ 1 code; 1 WT-proposal; d1 ×2, d2 ×4, d3 ×1).
+- **Code-question ideas**: (a) subsets of a price list with total ≤ budget, printed in lexicographic order of index lists; (b) strings of length 5 over {a, b, c} with no equal neighbours — count and the first 4 in order; (c) BFS fewest knight moves on a 6×6 board between two squares; (d) count placements of k rooks avoiding forbidden cells.
+
+## L16 — Trees & graphs: choosing the traversal
+- **File**: `L16-choosing-bfs-dfs-graph-algorithms.md` · **Subtopics**: ST23 · **Prerequisites**: L06, L11 · **Day 21**
+- **Objectives**
+  1. Recognise implicit graphs (grids, states, words, dependencies) and choose a representation.
+  2. Choose BFS (fewest edges, levels, multi-source spread) vs DFS (reachability, components, cycle colours, bottom-up tree values).
+  3. Escalate correctly: weights → Dijkstra; growing connectivity → union-find; dependencies → topological order.
+  4. Implement multi-source BFS and a DFS topological order with cycle detection.
+- **Theory sections** (recap: L06)
+  - `### Is it a graph?` — vertices and edges hidden in grids, states and dependencies [S013, S031].
+  - `### BFS or DFS?` — decision table [S013, S031]; tree vs graph: a visited set is needed when cycles exist [S013].
+  - `### Beyond plain traversal` — Dijkstra for non-negative weights [S031]; union-find [S030]; DFS finish-order topological sort, DAG only, colours added to detect cycles [S058]; build order [S013].
+  - `### Limits` — BFS is shortest only when unweighted [S031]; deep recursion on big grids → explicit stack (L17) [S053].
+- **Worked problems**
+  1. *Multi-source spread* — minutes until every open cell is reached from all `S` cells at once (`#` wall, 4 directions), −1 if some cell is unreachable. Grid A rows `S..#`, `.#..`, `...S`, `#..#`; grid B rows `S.#.`, `..#.`. Reject "BFS from each source separately" (O(sources × cells)). `expected`:
+     ```
+     grid A: 3
+     grid B: -1
+     ```
+  2. *Can the pipeline run, and in what order?* — tasks 0..4, edges 0→1, 1→2, 1→3, 2→4, 3→4; DFS in ascending neighbour order, white/grey/black colours, reversed finish order [S058]; then add 4→1. `expected`:
+     ```
+     order: 0 1 3 2 4
+     with 4->1: cycle
+     ```
+  3. *Wrong tool on purpose* — directed weighted edges 0→1 (10), 0→2 (1), 2→3 (1), 3→1 (1): BFS gives the fewest edges, Dijkstra the lightest path [S031]. `expected`:
+     ```
+     fewest edges 0->1: 1 (weight 10)
+     lightest path 0->1: 3
+     ```
+- **Misconceptions**: "BFS finds shortest weighted paths" [S031]; "DFS finds shortest paths" [S013]; "tree code works on graphs without a visited set" [S013]; "every directed graph has a topological order" [S058]; "recursive DFS is fine on a 1000×1000 grid" [S053].
+- **Practice problems** (original): (a) fewest single-letter changes from one 4-letter code to another through a list of valid codes (BFS on words); (b) number of separate cave systems in a character map (DFS or union-find); (c) given n services and "A needs B" pairs, a start order or "impossible".
+- **Optional external practice** (S059): 102, 112, 98, 200, 133, 994, 127, 207, 210, 797.
+- **Question budget**: checks **6** (ST23 ×6: 2 WT-mcq (BFS / DFS / Dijkstra / union-find), 1 trace of BFS layers, 1 true-false, 1 explain colours vs visited, 1 code exercise; d1 ×1, d2 ×4, d3 ×1). Quiz **7** (ST23 ×6 + ST19 ×1 interleaved WT; ≥ 1 code; 1 WT-proposal; d1 ×2, d2 ×4, d3 ×1).
+- **Code-question ideas**: (a) count regions of equal letters in a small grid; (b) diameter of a tree given as an edge list (two BFS passes); (c) sum of each level of a binary tree (BFS, integers); (d) number of components after each edge addition (union-find).
+
+## L17 — Recursion to iteration with an explicit stack
+- **File**: `L17-recursion-to-explicit-stack.md` · **Subtopics**: ST24 · **Prerequisites**: L04, L05, L07, L16 · **Day 22**
+- **Objectives**
+  1. Explain what a call frame holds and why an explicit stack can hold the same information.
+  2. Write iterative pre-, in- and post-order traversals and an iterative DFS with frame objects carrying a stage.
+  3. Use a stack for nested structure (brackets, nested repeat counts, postfix expressions).
+  4. Decide when to convert (depth risk, interviewer request, pause/resume) and when bottom-up DP is the better rewrite.
+- **Theory sections**
+  - `### Why convert` — recursion depth O(h), O(n) for a skewed tree; recursive `unique_ptr` destruction [S053, S047, S013].
+  - `### What the call stack stores` — the unfinished ancestors; arguments + local state + return point [S053, S012].
+  - `### Three traversals iteratively` — pre (push right, then left), in (left spine), post (lastNodeVisited, or reversed root-right-left) [S053].
+  - `### Frame objects with a stage` — our derivation from [S053]; level order uses a queue instead [S053].
+  - `### Limits` — memoised recursion → tabulation rather than frame simulation [S053, S017]; Morris / parent pointers named only [S053].
+- **Worked problems**
+  1. *All three traversals, recursive vs iterative* — tree 50(30(20, 40(35, –)), 70(–, 80(75, –))) in an arena `std::vector<Node>`; print the iterative results and compare with the recursive ones. `expected`:
+     ```
+     pre:  50 30 20 40 35 70 80 75
+     in:   20 30 35 40 50 70 75 80
+     post: 20 35 40 30 75 80 70 50
+     iterative == recursive: 1
+     ```
+  2. *A 200 000-deep tree* — a degenerate tree (each node has only a right child, values 1..200000) in an arena; the recursive sum is shown as a fragment only (not run: stack-overflow risk); the explicit-stack sum runs. `expected`:
+     ```
+     nodes: 200000
+     sum: 20000100000
+     ```
+  3. *Nested repeat strings* — decode `k[...]` with a stack of (prefix, count) (our derivation from the stack uses in [S012]). Inputs `2[ab3[c]]x` and `3[z]2[y1[w]]`. Recursion is acceptable for shallow nesting; the stack version has no depth limit. `expected`:
+     ```
+     2[ab3[c]]x -> abcccabcccx
+     3[z]2[y1[w]] -> zzzywyw
+     ```
+- **Misconceptions**: "push the left child first in iterative pre-order" [S053]; "the iterative version uses asymptotically less memory" (still O(h)) [S053]; "post-order is as easy as pre-order" (needs a stage / lastNodeVisited) [S053]; "convert every recursion by simulating frames" (DP tabulation) [S053, S017]; "a recursive destructor is always fine" [S047].
+- **Practice problems** (original): (a) iterative flood fill with a stack on a 50×50 map; (b) maximum nesting depth of a bracket expression; (c) a BST iterator returning values in order one at a time (left-spine stack); (d) evaluate a postfix expression of integers.
+- **Optional external practice** (S059): 144, 94, 145, 173, 230, 589, 20, 150, 394.
+- **Question budget**: checks **6** (ST24 ×6: 1 WT-mcq (when to convert), 1 trace of stack contents for in-order, 1 true-false, 1 explain the stage field, 1 short (maximum stack size for a given tree) with `accept`, 1 code exercise; d1 ×1, d2 ×4, d3 ×1). Quiz **7** (ST24 ×6 + ST19 ×1 interleaved WT; ≥ 1 code; d1 ×2, d2 ×4, d3 ×1).
+- **Code-question ideas**: (a) iterative maximum depth with a stack of (node, depth); (b) k-th smallest in a BST by early-stopping iterative in-order; (c) postfix evaluation of a fixed token list; (d) iterative post-order on a new tree (two-stack or reversed pre-order method).
+
+## L18 — Optimisation: DP, greedy or a graph algorithm?
+- **File**: `L18-optimisation-dp-greedy-or-graph.md` · **Subtopics**: ST26 · **Prerequisites**: L06, L07, L08, L11, L16 · **Day 24**
+- **Objectives**
+  1. Treat "minimum / maximum / longest / number of ways" as a question, not an answer: test for greedy, graph algorithm, binary search on the answer, heap, or DP.
+  2. Apply the DP test (optimal substructure + overlapping subproblems) and estimate cost as states × transition.
+  3. Argue a greedy choice with an exchange argument, or refute it with a counter-example.
+  4. Recognise min-cost path problems that need Dijkstra rather than a DP table.
+- **Theory sections** (recap: L07 DP recipe)
+  - `### The min/max signal is a question` — decision test greedy → DP → backtracking (our derivation from [S057]); graph algorithms, binary search on the answer and heaps as other answers [S031, S051, S050].
+  - `### The DP test` — optimal substructure, overlapping subproblems; without overlap it is divide and conquer; top-down vs bottom-up [S057, S017, S036].
+  - `### The greedy test` — safe local choice, exchange argument, known greedy-optimal problems (interval scheduling, Dijkstra, fractional knapsack) [S057, S035].
+  - `### Counter-examples` — non-canonical coin systems, 0/1 knapsack [S057, S036].
+- **Worked problems**
+  1. *When does greedy coin change fail?* — coins `{1, 5, 6, 9}` and `{1, 5, 10, 25}`; greedy vs DP; scan amounts 1..30 for the first disagreement. `expected`:
+     ```
+     {1,5,6,9} amount 11: greedy 3, dp 2
+     {1,5,10,25} amount 63: greedy 6, dp 6
+     first amount where greedy fails for {1,5,6,9}: 11
+     ```
+  2. *0/1 vs fractional knapsack* — capacity 6, items (weight, value) A(4, 24), B(3, 15), C(3, 15): ratio greedy on 0/1, DP on 0/1, ratio greedy on fractional (all results are integers). `expected`:
+     ```
+     0/1 greedy by ratio: 24
+     0/1 dp: 30
+     fractional greedy: 34
+     ```
+  3. *Cheapest path: DP table or Dijkstra?* — cost = sum of all cells on the path including both ends; grid rows `1 1 1 1`, `9 9 9 1`, `1 1 1 1`, `1 9 9 9`, `1 1 1 1`, top-left to bottom-right. Right/down moves only → DP (acyclic dependencies); four directions → cycles, so Dijkstra with a `std::greater<>` min-heap [S031]. `expected`:
+     ```
+     right/down only (DP): 16
+     four directions (Dijkstra): 14
+     ```
+- **Misconceptions**: "max/min ⇒ DP" [S057]; "greedy is right if it works on my examples" [S057]; "DP helps without overlapping subproblems" [S057]; "the fractional greedy solves 0/1 knapsack" [S057]; "DP cost = number of states" (× transition cost; our derivation from [S057]).
+- **Practice problems** (original): (a) maximum number of non-overlapping talks when all talks count equally (greedy) — and why unequal values change the method (named only, not tested); (b) number of ways to tile a 2×n strip with dominoes (DP count); (c) cheapest route between two towns given ticket prices (Dijkstra); (d) can a frog reach the last stone with given maximum jump lengths (greedy farthest reach vs DP).
+- **Optional external practice** (S059): 70, 198, 322, 300, 1143, 72, 416, 139, 121, 55, 435.
+- **Question budget**: checks **6** (ST26 ×6: 2 WT-mcq (DP vs greedy vs graph), 1 explain exchange argument, 1 explain constructing a counter-example, 1 true-false, 1 code exercise; d1 ×1, d2 ×3, d3 ×2). Quiz **7** (ST26 ×6 + ST19 ×1 interleaved WT; ≥ 1 code; 1 WT-proposal; d1 ×2, d2 ×4, d3 ×1).
+- **Code-question ideas**: (a) minimum cost to climb stairs where each step has a cost and you may move 1 or 2 (DP); (b) farthest-reach greedy for "can you reach the end" with a DP checker; (c) largest number of non-overlapping intervals on new data; (d) minimum coins for another non-canonical system at an amount where greedy fails (data different from the worked problem).
+
+## L19 — String collections: hash map or trie?
+- **File**: `L19-strings-hash-map-or-trie.md` · **Subtopics**: ST27 · **Prerequisites**: L02, L05, L11 · **Day 25**
+- **Objectives**
+  1. Recognise string-collection signals (whole-word lookups, counts, shared prefixes, autocomplete, repeated fixed-length pieces).
+  2. Choose a hash set/map or a trie and justify with the operations needed, memory and ordering.
+  3. Implement prefix enumeration in a trie (lexicographic DFS) and longest common prefix with and without a trie.
+  4. Name the limits: tries do not do substring search; pointer-array memory; one-off tasks need no structure.
+- **Theory sections** (recap: L05 tries)
+  - `### Signals` — many strings stored once, queried many times; prefix vs whole-word vs substring [S054].
+  - `### Hash map/set` — exact keys, counts, canonical keys, fixed-length windows [S039, S010].
+  - `### Trie` — O(m) per operation, independent of the number of keys; prefix enumeration; lexicographic order; longest-prefix match; memory and remedies [S054, S013].
+  - `### Hash vs trie` — comparison [S054]; the same O(m) for exact lookup, only the trie enumerates prefixes [S013, S054].
+  - `### No structure needed` — LCP by vertical scan, or by comparing the smallest and largest string after sorting (our derivation from [S054]); suffix structures for substring search (named only) [S054]; rolling hash named only (not covered).
+- **Worked problems**
+  1. *Longest common prefix three ways* — `{"interval", "internet", "interior", "intern"}` by vertical scan, sort + first/last, trie walk (stop at a word end or a branching node); plus `{"stack","steam","sea"}` and `{"abc",""}`. `expected`:
+     ```
+     vertical: inter
+     sorted: inter
+     trie: inter
+     {stack,steam,sea}: s
+     {abc,""}: (empty)
+     ```
+  2. *Autocomplete, three suggestions per typed prefix* — words `map, mango, maple, mat, math, mask, moon`; typing `math` letter by letter; trie DFS in a..z order vs sorted vector + `lower_bound` [S051]; compare costs. `expected`:
+     ```
+     m: mango map maple
+     ma: mango map maple
+     mat: mat math
+     math: math
+     ```
+  3. *Repeated fixed-length pieces* — every length-4 substring of `ACGTACGTTACGTA` occurring more than once, with counts, printed sorted (hash map of `std::string` keys, then sort the output; or `std::map`) [S039]. Reject a trie (no prefix queries needed). `expected`:
+     ```
+     ACGT 3
+     CGTA 2
+     TACG 2
+     ```
+- **Misconceptions**: "a trie is faster than a hash set for exact lookup" [S054, S013]; "a trie finds any substring" [S054]; "tries are memory-cheap" [S054]; "you need a trie for one LCP" (our derivation from [S054]); "trie operations cost O(number of words)" (O(m)) [S054].
+- **Practice problems** (original): (a) replace each word of a sentence by its shortest dictionary root (trie walk stopping at the first word end); (b) letters common to all words of a list, with multiplicity (per-letter minimum counts [S010]); (c) a dictionary answering queries with a `.` wildcard (trie + DFS); (d) count words with a given prefix — hash map of all prefixes vs trie with counters, memory compared.
+- **Optional external practice** (S059): 14, 1002, 438, 187, 648, 208, 211, 677, 1268.
+- **Question budget**: checks **6** (ST27 ×6: 1 WT-mcq (hash vs trie vs no structure), 1 trace of trie nodes created, 1 true-false (substring search), 1 explain memory trade-off, 1 short (number of trie nodes) with `accept`, 1 code exercise; d1 ×1, d2 ×4, d3 ×1). Quiz **7** (ST27 ×6 + ST19 ×1 interleaved WT; ≥ 1 code; 1 WT-proposal; d1 ×2, d2 ×4, d3 ×1).
+- **Code-question ideas**: (a) shortest-root replacement on a new sentence; (b) number of stored words per prefix with node counters; (c) letters common to all words with multiplicity, printed sorted; (d) wildcard search returning 0/1 for a list of patterns.
+
+## L20 — Fast & slow pointers
+- **File**: `L20-fast-slow-pointers.md` · **Subtopics**: ST28 · **Prerequisites**: L04, L11 · **Day 27**
+- **Objectives**
+  1. State Floyd's three phases and why phase 2 finds μ and phase 3 finds λ.
+  2. Recognise implicit linked structures: iterated functions and arrays used as next-pointers.
+  3. Use the gap variant (k-th from the end) and the middle + reverse + compare pattern for a palindrome check in O(1) extra space.
+  4. Choose between fast/slow pointers (O(1) space) and a hash set (simpler, O(n) space) and justify.
+- **Theory sections** (recap: L04 runner, cycle detection)
+  - `### Floyd's three phases` — meet; reset one pointer to the start for μ; walk once around for λ; O(λ + μ) time, O(1) space [S055].
+  - `### Implicit lists` — any x → f(x) sequence on a finite set eventually cycles; arrays as next-pointers (our recognition from [S055]).
+  - `### Middle and gap pointers` — middle when fast reaches the end; k-th from end with a leader k ahead [S011, S055].
+  - `### Hash set or two pointers?` — the hash set stops at the first repeat, O(λ + μ) memory, needs hashable values [S055].
+  - `### Limits` — null checks on acyclic lists; the meeting point is not the start; Brent named only [S055].
+- **Worked problems**
+  1. *Cycle of an iterated function* — f(x) = (x·x + 1) mod 11 from x₀ = 3 (sequence 3, 10, 2, 5, 4, 6, 4, …); Floyd vs a hash map value → first index (print only μ and λ). `expected`:
+     ```
+     mu: 4
+     lambda: 2
+     hash set: mu 4 lambda 2
+     ```
+  2. *The repeated value in a read-only array* — n + 1 values in 1..n, O(1) extra space, array not modified: treat i → a[i] as next-pointers and find the cycle entry; reject sorting (modifies the input) and a hash set (O(n) space); mention binary search on value counts as an O(n log n), O(1)-space alternative (our derivation from [S051]). Arrays `{3, 1, 3, 4, 2}` and `{2, 5, 9, 6, 9, 3, 8, 9, 7, 1}`. `expected`:
+     ```
+     {3,1,3,4,2}: 3
+     {2,5,9,6,9,3,8,9,7,1}: 9
+     ```
+  3. *Palindrome list in O(1) extra space* — arena list; middle by fast/slow, reverse the second half, compare, reverse back. `expected`:
+     ```
+     1 2 3 2 1: palindrome 1, restored 1 2 3 2 1
+     1 2 2 1: palindrome 1, restored 1 2 2 1
+     1 2 3 1: palindrome 0, restored 1 2 3 1
+     ```
+- **Misconceptions**: "the meeting point is the cycle start" [S055]; "`while (fast->next)` is enough" (check `fast && fast->next`) [S055]; "fast/slow only works on linked lists" [S055]; "phase 1 gives the cycle length" [S055]; "the hash-set method is wrong" (it is correct, but O(n) memory) [S055].
+- **Practice problems** (original): (a) does the digit-cube-sum sequence from n reach a fixed point or loop (iterated function); (b) remove the k-th node from the end of an arena list in one pass; (c) for an array of jump offsets, does following the jumps from index 0 loop forever.
+- **Optional external practice** (S059): 141, 142, 876, 234, 202, 19, 143, 148, 160, 287.
+- **Question budget**: checks **6** (ST28 ×6: 1 WT-mcq (hash vs fast/slow under a space limit), 1 trace of tortoise/hare positions, 1 true-false (meeting point), 1 short (μ or λ of a given sequence) with `accept`, 1 explain phase 2, 1 code exercise; d1 ×1, d2 ×4, d3 ×1). Quiz **7** (ST28 ×6 + ST19 ×1 interleaved WT; ≥ 1 code; d1 ×2, d2 ×4, d3 ×1).
+- **Code-question ideas**: (a) μ and λ for a new function (e.g. f(x) = (3x + 2) mod 17 from a chosen x₀ — the writer computes and verifies); (b) second middle of an even-length arena list; (c) k-th from the end with the gap method; (d) jump-offset loop detection in O(1) space.
+
+## L21 — Combining methods & proposing an algorithm
+- **File**: `L21-combining-methods-proposing-algorithms.md` · **Subtopics**: ST29 · **Prerequisites**: L11–L20 · **Day 28**
+- **Objectives**
+  1. Name the common two- and three-method combinations and the signal that calls for each.
+  2. Produce two valid candidate method sets for an unseen problem and choose by constraints, memory, output order, streaming and simplicity.
+  3. Write and say a complete proposal card in ≤ 10 minutes, then implement the chosen algorithm.
+  4. Recover when the first idea fails (specialise, generalise, auxiliary problem; "solve it incorrectly, then fix").
+- **Theory sections**
+  - `### The proposal card under time pressure` — 2 min signals, 3 min candidates + rejection, 5 min outline + complexity [S001, S005]; communicate as you go [S002].
+  - `### Common combinations` — table: sort + two pointers [S033]; hash count + size-K heap [S050, S039]; BFS + heap = Dijkstra [S031]; binary search on the answer + greedy check [S051]; trie + DFS backtracking [S054, S052]; prefix sums + hash map [S058]; fast/slow + reversal [S055, S011]; sort + greedy for intervals [S035]; topological order + DP over a DAG [S058, S036]. One problem may fit several rows [S059].
+  - `### Choosing between valid candidates` — the n table [S056]; memory, ordering, online vs offline; prefer the simplest method that meets the BCR [S005, S056].
+  - `### When the first idea fails` — Pólya: specialise, generalise, auxiliary problem, work backwards [S041]; "solve it incorrectly first" [S005]; add sequential phases, multiply nested ones [S004].
+- **Worked problems** (each Step 3 presents ≥ 2 candidates; the program runs the chosen one and a brute-force checker)
+  1. *Three values with total closest to a target* — `{-4, 2, 7, -1, 5, 0}`; brute O(n³) vs sort + fix one + two pointers O(n²); reject hashing (no "closest" lookup). Targets 9 and 20 (unique optima). `expected`:
+     ```
+     target 9: 9 (0 2 7)
+     target 20: 14 (2 5 7)
+     ```
+  2. *Dictionary words in a letter grid* — grid rows `cat`, `ore`, `dog`; 4-direction moves, no cell reused; dictionary `cat, car, core, dog, rod, tea, cog, ore`; candidate 1: search each word separately (W × cells × 4^L); candidate 2: trie of all words + one DFS per cell pruned by the trie [S054, S052]. Output sorted. `expected`:
+     ```
+     car cat core dog ore rod
+     ```
+  3. *Earliest finish of a task graph with unlimited workers* — durations `{3, 2, 4, 1, 5, 2}` for tasks 0..5; edges 0→2, 1→2, 1→3, 2→4, 3→4, 3→5; topological order [S058] + DP "finish = duration + max(finish of predecessors)" [S036]; reject trying all schedules. Critical path via the max-finish predecessor (unique here). `expected`:
+     ```
+     earliest finish: 12
+     critical path: 0 2 4
+     ```
+- **Misconceptions**: "a problem has exactly one principle" [S059]; "the first workable idea is the answer" (compare with the BCR) [S005]; "constraints don't matter in interviews" [S056]; "combined cost = cost of the most famous part" (add sequential phases, multiply nested ones) [S004].
+- **Practice problems** (original): (a) the K most frequent error codes in each hour of a log (group + count + heap); (b) minimum time for k machines processing jobs in a fixed order (answer search + greedy); (c) number of segments of a sensor log whose sum is a multiple of m (prefix remainders + hash map); (d) given word pairs known to be in alphabet order, recover the letter order or report impossible (graph + topological order).
+- **Optional external practice** (S059): 15, 347, 1011, 212, 560, 234, 139, 207.
+- **Question budget**: checks **7** (ST29 ×7: 1 WT-mcq, 3 WT-proposal (each needing ≥ 2 methods), 1 explain "compare two valid candidates", 1 short combined complexity with `accept`, 1 code exercise; d1 ×1, d2 ×4, d3 ×2). Quiz **8** (ST29 ×8: 2 WT-mcq, 3 WT-proposal, 1 explain, 2 code exercises; d1 ×1, d2 ×5, d3 ×2).
+- **Code-question ideas**: (a) the K most frequent words with a given prefix (trie, or filter + hash + heap); (b) longest segment with at most k distinct values (window + hash counts); (c) minimum largest group sum when splitting an array into m contiguous parts (answer search + greedy); (d) earliest finish on a new task graph.
+
+## Mock problems (day 29 buffer; original, for the timed proposal session)
+Teacher material, not imported as questions. Each: 15 min proposal card; then code one of them.
+1. A warehouse logs up to 2·10^5 shipments (item code, quantity). Report the 10 item codes with the largest total quantity; ties by code. *(hash sums + size-10 heap or `nth_element`; full sort acceptable unless memory/streaming is stated)*
+2. A list of up to 10^4 product codes; for each typed prefix, report how many codes start with it and the alphabetically first one. *(trie with per-node counts and a first-word field; hash map of all prefixes rejected on memory)*
+3. A robot on an r × c grid with walls may remove at most one wall; fewest moves to the exit, or −1. *(BFS over states (cell, wall used) — our design from [S031]; DFS rejected)*
+4. n jobs in a fixed order go to k identical machines as contiguous blocks; minimise the busiest machine's total. *(binary search on the answer + greedy check [S051]; DP over split points rejected for n = 10^5)*
+
+---
+
+## Extension exam specs
+Same rules as the core *Exam specs*: new items only, ≤ 40 % mcq, code exercises with `expected` + `solution`
+verified by `validate --run-code`, no output feedback before submission, `## Answer Key` with grading notes.
+Data must differ from **every** worked problem, practice problem, code-question idea and mock problem above.
+"Which technique?" items follow the extension conventions; unlabeled problems name no technique.
+
+### W3-review — day 19 — `exams/W3-review.md` — 18 questions (ST19–ST21, ST25 + cumulative)
+| Subtopic | Weight | Questions |
+|---|---|---|
+| ST19 | 3 | 3 |
+| ST20 | 3 | 4 |
+| ST21 | 3 | 4 |
+| ST25 | 3 | 4 |
+| ST03 (cumulative, hashing) | 3 | 1 |
+| ST08 (cumulative, heaps/tries) | 3 | 1 |
+| ST12 (cumulative, sorting/searching) | 3 | 1 |
+
+Difficulty: 5 × d1, 9 × d2, 4 × d3. ≤ 7 mcq. Code exercises ≥ 3 (suggested: top-K by a composite key with a tie-break [ST20]; binary search on the answer with a greedy check [ST21]; prefix sums + hash map count [ST25]). Which-technique items ≥ 4 (≥ 2 WT-proposal), including one where the "sorted" signal misleads (original indices requested) [ST21] and one where a heap is unnecessary (sorted input or K ≈ n) [ST20]. One constraint-reading item (given n, which candidate passes) [ST19].
+
+### W4-review — day 26 — `exams/W4-review.md` — 18 questions (ST22–ST24, ST26, ST27 + ST19)
+| Subtopic | Weight | Questions |
+|---|---|---|
+| ST19 | 3 | 2 |
+| ST22 | 3 | 3 |
+| ST23 | 3 | 4 |
+| ST24 | 2 | 2 |
+| ST26 | 3 | 4 |
+| ST27 | 2 | 3 |
+
+Difficulty: 5 × d1, 9 × d2, 4 × d3. ≤ 7 mcq. Code exercises ≥ 3 (suggested: backtracking with duplicate skipping or BFS fewest steps [ST22]; multi-source BFS or DFS topological order with a cycle report [ST23]; greedy-vs-DP checker on new data [ST26]; optionally an iterative traversal [ST24] or a trie prefix count [ST27]). Which-technique items ≥ 4 (≥ 2 WT-proposal), including one "maximum …" problem whose correct method is greedy or Dijkstra, not DP [ST26], and one "all vs fewest vs count" discrimination [ST22]. One explain item: give a counter-example to a greedy rule [ST26].
+
+### final-2 — day 30 — `exams/final-2.md` — 32 questions (ST19–ST29)
+Exam ID `final-2` (file stem; the importer classifies it as a final). Question IDs **`F2-Q1` … `F2-Q32`**
+(never `F-Q#`, which belongs to the day-14 `final`). Title: "Final 2 — choosing techniques (cumulative, days 15–30)".
+
+| Subtopic | ST19 | ST20 | ST21 | ST22 | ST23 | ST24 | ST25 | ST26 | ST27 | ST28 | ST29 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Final-2 q | 3 | 3 | 3 | 3 | 3 | 2 | 3 | 3 | 3 | 2 | 4 |
+
+Difficulty: 10 × d1, 16 × d2, 6 × d3. ≤ 12 mcq. Code exercises ≥ 6 on different principles (suggested: P1 heap
+with a tie-break, P2 answer search, P4 BFS / topological order, P6 or extension prefix + hash, P7 DP with a greedy
+counter-check, P10 Floyd μ/λ; plus one combined ST29 problem). Which-technique items ≥ 8 (≥ 4 WT-proposal), of
+which ≥ 4 are **unlabeled moderate/hard problems** tagged ST29 or the principle they need, each requiring ≥ 2
+methods or the rejection of a misleading signal. ≥ 3 explain items on limits (a rule's counter-example: S057
+greedy/DP, S051 sorted-but-indices or peak, S054 trie vs hash). ST24 items: one trace, one code or explain. ST19
+items: one constraint-table item, one decision-table mcq, one "which signals did you use" explain.
+
+---
+
+## Extension question totals per subtopic (planned)
+| Subtopic | Lesson checks | Quizzes | W3 | W4 | final-2 | **Total** |
+|---|---|---|---|---|---|---|
+| ST19 | 7 (L11) | 17 (Q-L11 8 + one in each of Q-L12…Q-L20) | 3 | 2 | 3 | **32** |
+| ST20 | 6 | 6 | 4 | – | 3 | **19** |
+| ST21 | 6 | 6 | 4 | – | 3 | **19** |
+| ST22 | 6 | 6 | – | 3 | 3 | **18** |
+| ST23 | 6 | 6 | – | 4 | 3 | **19** |
+| ST24 | 6 | 6 | – | 2 | 2 | **16** |
+| ST25 | 6 | 6 | 4 | – | 3 | **19** |
+| ST26 | 6 | 6 | – | 4 | 3 | **19** |
+| ST27 | 6 | 6 | – | 3 | 3 | **18** |
+| ST28 | 6 | 6 | – | – | 2 | **14** |
+| ST29 | 7 (L21) | 8 (Q-L21) | – | – | 4 | **19** |
+| ST03 / ST08 / ST12 (cumulative) | – | – | 1 / 1 / 1 | – | – | **+3** |
+| **Sum** | **68** | **79** | **18** | **18** | **32** | **215** |
+
+Every new subtopic has ≥ 14 distinct questions. Code exercises planned: ≥ 11 in checks, ≥ 12 in quizzes,
+≥ 6 in reviews, ≥ 6 in final-2 (plus 34 runnable worked-problem programs).
+
+## Extension writer split (parallel)
+| Writer | Lessons + quizzes | Questions | Worked programs | Notes |
+|---|---|---|---|---|
+| **Lesson writer E** | L11, L12, L13 | 41 (7+8, 6+7, 6+7) | 10 | L11 is the first file with the WT style and the proposal card; follow the conventions above (do not wait for others). |
+| **Lesson writer F** | L14, L15, L16 | 39 (6+7 ×3) | 9 | L15/L16 BFS programs: fixed neighbour order and first-discovery parents for deterministic paths. |
+| **Lesson writer G** | L17, L18, L19 | 39 (6+7 ×3) | 9 | L17's deep-tree program must not recurse; L18 Dijkstra on a grid with a `std::greater<>` min-heap. |
+| **Lesson writer H** | L20, L21 | 28 (6+7, 7+8) | 6 | L21 programs include brute-force checkers; WT-proposal model answers in full proposal-card form. |
+| **Exam writer 2** | `W3-review.md`, `W4-review.md`, `final-2.md` | 68 (18 + 18 + 32) | — | Works from these specs only; data different from every listed problem; final-2 IDs `F2-Q#`. |
+
+All run `python -m apps.studyapp validate --topic coding-interview --files <their files> --run-code` before
+reporting done. The `expected` values above were hand-computed by the analyst; if a writer's verified program
+disagrees, re-check by hand, and if the program is right, use its output and say so in the writer's report.

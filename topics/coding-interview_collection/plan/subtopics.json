@@ -1,6 +1,6 @@
 {
   "topic": "coding-interview",
-  "period_days": 14,
+  "period_days": 30,
   "level": "experienced C developer (learning modern C++)",
   "daily_minutes": 60,
   "subtopics": [
@@ -39,6 +39,28 @@
     {"id": "ST17", "title": "Object-oriented & system design basics: OOD 4-step approach, LRU cache, scalability recipe, caching, sharding, consistent hashing, CAP, rate limiting", "prerequisites": ["ST03", "ST06", "ST14"],
      "weight": 1, "minutes": 22, "sources": ["S016", "S020", "S043", "S044"], "lessons": ["L10"]},
     {"id": "ST18", "title": "Interview process & behavioral: what interviewers evaluate, preparation, communicating while solving, STAR / S.A.R. stories", "prerequisites": ["ST01"],
-     "weight": 1, "minutes": 14, "sources": ["S002", "S003", "S042", "S006", "S005"], "lessons": ["L01", "L10"]}
+     "weight": 1, "minutes": 14, "sources": ["S002", "S003", "S042", "S006", "S005"], "lessons": ["L01", "L10"]},
+    {"id": "ST19", "title": "Reading the problem for signals: the 10 decision principles as a signal→method table, constraint→complexity (n table), limits/counter-examples of each rule, writing an algorithm proposal", "prerequisites": ["ST01", "ST02"],
+     "weight": 3, "minutes": 40, "sources": ["S059", "S056", "S057", "S051", "S001", "S005", "S041"], "lessons": ["L11", "L12", "L13", "L14", "L15", "L16", "L17", "L18", "L19", "L20"]},
+    {"id": "ST20", "title": "Principle 1 — top/K-th/closest K: size-K heap (orientation, comparators), nth_element, partial_sort, full sort, K-way merge; sorted input → binary-search window instead", "prerequisites": ["ST08", "ST12", "ST19"],
+     "weight": 3, "minutes": 38, "sources": ["S050", "S018", "S037", "S013", "S051", "S059"], "lessons": ["L12"]},
+    {"id": "ST21", "title": "Principle 2 — sorted input / monotone predicate: predicate-form binary search with invariants, binary search on the answer, two pointers vs per-element binary search vs hash; limits (indices, unsorted peak, non-monotone checks)", "prerequisites": ["ST04", "ST12", "ST19"],
+     "weight": 3, "minutes": 38, "sources": ["S051", "S021", "S033", "S059"], "lessons": ["L13"]},
+    {"id": "ST22", "title": "Principle 3 — all combinations/permutations/subsets: backtracking skeleton (reject/accept/undo), pruning and duplicate skipping, BFS over states for fewest steps, when counting/optimising needs DP instead", "prerequisites": ["ST10", "ST19"],
+     "weight": 3, "minutes": 38, "sources": ["S052", "S017", "S046", "S056", "S057", "S013"], "lessons": ["L15"]},
+    {"id": "ST23", "title": "Principle 4 — choosing a tree/graph traversal: implicit graphs, BFS (fewest edges, multi-source) vs DFS (reachability, components, cycle colours, DFS topological order) vs Dijkstra vs union-find", "prerequisites": ["ST09", "ST19"],
+     "weight": 3, "minutes": 38, "sources": ["S013", "S031", "S030", "S058", "S053", "S059"], "lessons": ["L16"]},
+    {"id": "ST24", "title": "Principle 5 — recursion to iteration with an explicit stack: what a frame holds, iterative pre/in/post-order, frame objects with a stage, stacks for nested structure, when bottom-up DP is the better conversion", "prerequisites": ["ST07", "ST08", "ST10", "ST19"],
+     "weight": 2, "minutes": 30, "sources": ["S053", "S012", "S017", "S047", "S013"], "lessons": ["L17"]},
+    {"id": "ST25", "title": "Principle 6 — beating O(n²) on arrays: hash map/set vs sorting trade-offs, canonical keys and counting, prefix sums + hash map (extension), when neither is best", "prerequisites": ["ST03", "ST12", "ST19"],
+     "weight": 3, "minutes": 38, "sources": ["S039", "S010", "S037", "S058", "S005", "S038", "S021"], "lessons": ["L14"]},
+    {"id": "ST26", "title": "Principle 7 — optimisation problems: DP test (optimal substructure + overlapping subproblems, states × transition), greedy test (exchange argument), graph shortest paths, counter-examples (coin systems, 0/1 vs fractional knapsack)", "prerequisites": ["ST11", "ST12", "ST19", "ST23"],
+     "weight": 3, "minutes": 38, "sources": ["S057", "S017", "S036", "S035", "S031", "S051"], "lessons": ["L18"]},
+    {"id": "ST27", "title": "Principles 8 + 9 — string collections: hash map/set for exact words, counts and fixed-length windows vs trie for prefixes, autocomplete and longest-prefix match; longest common prefix without a structure; trie limits (memory, no substring search)", "prerequisites": ["ST03", "ST08", "ST19"],
+     "weight": 2, "minutes": 34, "sources": ["S054", "S013", "S039", "S010", "S059"], "lessons": ["L19"]},
+    {"id": "ST28", "title": "Principle 10 — fast & slow pointers: Floyd's three phases (meet, cycle start μ, length λ), implicit sequences and arrays as next-pointers, middle and gap (k-th from end), palindrome list in O(1) space; hash-set alternative", "prerequisites": ["ST06", "ST19"],
+     "weight": 2, "minutes": 30, "sources": ["S055", "S011", "S051", "S059"], "lessons": ["L20"]},
+    {"id": "ST29", "title": "Combining methods and proposing an algorithm for an unseen problem: common combinations (sort+two pointers, hash+heap, trie+DFS, binary search on answer+greedy check, topological order+DP), comparing valid candidates, communicating the proposal", "prerequisites": ["ST19", "ST20", "ST21", "ST22", "ST23", "ST24", "ST25", "ST26", "ST27", "ST28"],
+     "weight": 3, "minutes": 40, "sources": ["S001", "S005", "S041", "S056", "S059", "S033", "S050", "S051", "S054", "S058"], "lessons": ["L21"]}
   ]
 }
