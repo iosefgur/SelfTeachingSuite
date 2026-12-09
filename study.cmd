@@ -20,7 +20,7 @@ if not defined PY (
 )
 
 if /i "%~1"=="--shortcut" (
-    powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([IO.Path]::Combine([Environment]::GetFolderPath('Desktop'),'Study.lnk')); $s.TargetPath='%~f0'; $s.WorkingDirectory='%~dp0'; $s.IconLocation='%SystemRoot%\System32\shell32.dll,220'; $s.Description='Continue your courses'; $s.Save()" && echo Created "Study" shortcut on the desktop.
+    powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([IO.Path]::Combine([Environment]::GetFolderPath('Desktop'),'Study.lnk')); $s.TargetPath='%~f0'; $s.WorkingDirectory='%~dp0'; $s.IconLocation='%~dp0apps\studyapp\static\icon.ico,0'; $s.Description='Continue your courses'; $s.Save()" && echo Created "Study" shortcut on the desktop.
     pause
     exit /b 0
 )

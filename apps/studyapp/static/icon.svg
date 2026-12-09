@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14325f"/><stop offset="1" stop-color="#06101f"/></linearGradient>
+<linearGradient id="neon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ee8ff"/><stop offset="1" stop-color="#b08cff"/></linearGradient></defs>
+<rect width="1024" height="1024" rx="200" fill="url(#bg)"/>
+<path d="M372 222 V150 M372 802 V874 M222 372 H150 M802 372 H874 M512 222 V150 M512 802 V874 M222 512 H150 M802 512 H874 M652 222 V150 M652 802 V874 M222 652 H150 M802 652 H874" fill="none" stroke="url(#neon)" stroke-width="56" stroke-linecap="round"/>
+<rect x="222" y="222" width="580" height="580" rx="80" fill="#0d2a4a" stroke="url(#neon)" stroke-width="64"/>
+<polygon points="512,290 720,380 512,470 304,380" fill="#c9b6ff"/>
+<path d="M400 420 V480 C450 520 574 520 624 480 V420 Z" fill="#9a7bff"/>
+<path d="M352 560 L436 616 L352 672 M480 690 H640" fill="none" stroke="#2ee8ff" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
