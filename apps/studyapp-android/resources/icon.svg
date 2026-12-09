@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+ <radialGradient id="bg" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#12305e"/><stop offset=".55" stop-color="#0a1830"/><stop offset="1" stop-color="#040812"/></radialGradient>
+ <linearGradient id="neon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22e5ff"/><stop offset="1" stop-color="#a77bff"/></linearGradient>
+ <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M64 0H0V64" fill="none" stroke="#22e5ff" stroke-opacity=".07" stroke-width="2"/></pattern>
+</defs>
+<rect width="1024" height="1024" fill="url(#bg)"/><rect width="1024" height="1024" fill="url(#grid)"/><g filter="url(#glow)"><rect x="312" y="312" width="400" height="400" rx="48"  stroke="url(#neon)" stroke-linecap="round" stroke-linejoin="round" stroke-width="22" fill="#22e5ff" fill-opacity=".06"/>
+  <path d="M392 312 V262 M392 712 V762 M312 392 H262 M712 392 H762 M452 312 V262 M452 712 V762 M312 452 H262 M712 452 H762 M512 312 V262 M512 712 V762 M312 512 H262 M712 512 H762 M572 312 V262 M572 712 V762 M312 572 H262 M712 572 H762 M632 312 V262 M632 712 V762 M312 632 H262 M712 632 H762" fill="none" stroke="url(#neon)" stroke-linecap="round" stroke-linejoin="round" stroke-width="12"/><path d="M441.6 434.5 V482 C481.6 504.5 542.4 504.5 582.4 482 V434.5"  stroke="url(#neon)" stroke-linecap="round" stroke-linejoin="round" stroke-width="15" fill="#0a1830"/>
+  <polygon points="512,362 640,412 512,462 384,412"  stroke="url(#neon)" stroke-linecap="round" stroke-linejoin="round" stroke-width="15" fill="#1a2350"/>
+  <polygon points="512,362 640,412 512,462 384,412" fill="#a77bff" fill-opacity="0.15"/>
+  <path d="M640 412 V492" fill="none" stroke="url(#neon)" stroke-linecap="round" stroke-linejoin="round" stroke-width="9.75"/><circle cx="640" cy="504" r="12.75" fill="#7ff3ff"/>
+ <path d="M424 572 L474 606 L424 640 M502 652 H600" fill="none" stroke="url(#neon)" stroke-linecap="round" stroke-linejoin="round" stroke-width="18"/></g></svg>
