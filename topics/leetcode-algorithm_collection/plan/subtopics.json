@@ -1,0 +1,27 @@
+{
+  "topic": "leetcode-algorithm",
+  "period_days": 14,
+  "level": "beginner",
+  "daily_minutes": 60,
+  "toolchain": "C++20, MSVC /std:c++20 /W4 (Study App Run); standard headers only",
+  "subtopics": [
+    {"id": "ST01", "title": "The 5-step procedure and the scale filter (N to complexity class)", "prerequisites": [], "weight": 3, "minutes": 24, "sources": ["S001"], "lessons": ["L01"]},
+    {"id": "ST02", "title": "Huge N: formulas, sqrt(N) and log(N) methods (trial division, sieve, gcd, fast power)", "prerequisites": ["ST01"], "weight": 2, "minutes": 24, "sources": ["S028", "S029", "S030", "S001"], "lessons": ["L01"]},
+    {"id": "ST03", "title": "Sorted or sortable input: sort, binary search, lower_bound/upper_bound, two pointers", "prerequisites": ["ST01"], "weight": 3, "minutes": 31, "sources": ["S002", "S003", "S004"], "lessons": ["L02"]},
+    {"id": "ST04", "title": "Narrow value range: frequency vector and std::bitset", "prerequisites": ["ST01"], "weight": 2, "minutes": 19, "sources": ["S024", "S019", "S030"], "lessons": ["L02"], "flag": "no dedicated reference for frequency vectors"},
+    {"id": "ST05", "title": "The array as its own hash table: sign marking, cyclic placement, and when it is forbidden", "prerequisites": ["ST04"], "weight": 2, "minutes": 48, "sources": ["S025", "S026", "S027"], "lessons": ["L03"], "flag": "C-rated sources only; support by proof and tested program"},
+    {"id": "ST06", "title": "Seen before / counting / ordered keys: unordered_map, unordered_set, map", "prerequisites": ["ST03", "ST04"], "weight": 3, "minutes": 24, "sources": ["S020", "S021", "S022", "S003"], "lessons": ["L04"]},
+    {"id": "ST07", "title": "Changing minimum or maximum: priority_queue and multiset", "prerequisites": ["ST03"], "weight": 3, "minutes": 24, "sources": ["S020", "S023"], "lessons": ["L04"]},
+    {"id": "ST08", "title": "Nearest greater or smaller element: monotonic stack", "prerequisites": ["ST01", "ST06"], "weight": 3, "minutes": 48, "sources": ["S006", "S005"], "lessons": ["L05"]},
+    {"id": "ST09", "title": "Range queries: prefix sums and prefix XOR, with a hash map for counting", "prerequisites": ["ST06"], "weight": 3, "minutes": 48, "sources": ["S007", "S021"], "lessons": ["L06"]},
+    {"id": "ST10", "title": "Sliding window, its monotone condition, and the monotonic deque", "prerequisites": ["ST04", "ST08", "ST09"], "weight": 3, "minutes": 48, "sources": ["S002", "S005", "S007"], "lessons": ["L07"]},
+    {"id": "ST11", "title": "Graph traversal and shortest paths: BFS, DFS, Dijkstra", "prerequisites": ["ST07"], "weight": 3, "minutes": 28, "sources": ["S009", "S010"], "lessons": ["L08"], "flag": "RR-002 open: minimax-path variant of Dijkstra"},
+    {"id": "ST12", "title": "Components, cycles and order: DSU, Kahn, three-colour DFS", "prerequisites": ["ST11"], "weight": 3, "minutes": 26, "sources": ["S008", "S010", "S011", "S012"], "lessons": ["L08"]},
+    {"id": "ST13", "title": "Backtracking: combinations, permutations, partitions", "prerequisites": ["ST01"], "weight": 3, "minutes": 32, "sources": ["S017", "S018"], "lessons": ["L09"]},
+    {"id": "ST14", "title": "Bitmask enumeration of subsets and submasks", "prerequisites": ["ST13"], "weight": 2, "minutes": 20, "sources": ["S019", "S018", "S031"], "lessons": ["L09"]},
+    {"id": "ST15", "title": "Dynamic programming, 1-D and 2-D", "prerequisites": ["ST13"], "weight": 3, "minutes": 28, "sources": ["S013", "S015", "S016"], "lessons": ["L10"], "flag": "RR-003 open: interval DP"},
+    {"id": "ST16", "title": "Greedy or DP: proof and counter-example", "prerequisites": ["ST15", "ST03"], "weight": 3, "minutes": 22, "sources": ["S013", "S014"], "lessons": ["L10"]},
+    {"id": "ST17", "title": "Binary search on the answer", "prerequisites": ["ST03"], "weight": 3, "minutes": 26, "sources": ["S003"], "lessons": ["L11"]},
+    {"id": "ST18", "title": "Pre-submit check: overflow, edge cases, const references; full 5-step runs", "prerequisites": ["ST01", "ST02"], "weight": 3, "minutes": 24, "sources": ["S031", "S032", "S033"], "lessons": ["L11"], "flag": "RR-001 open: integer type ranges"}
+  ]
+}

@@ -16,6 +16,7 @@ Everything is plain Markdown and JSON on disk, so every step can be read, checke
 | `cpp-concurrency` | 15 days × 75 min | 220 | Concurrency in modern C++20 (MSVC): threads and `jthread`, locks and deadlock, condition variables, latch/barrier/semaphore, futures, thread pools, the memory model and atomics, lock-free code, parallel algorithms. |
 | `rust-for-cpp` | 18 days × 75 min | 249 | Rust for C/C++ programmers (edition 2024): Cargo, ownership and borrowing, traits and generics, enums and errors, testing, concurrency, `unsafe` and FFI, plus a capstone port. Runnable Rust needs `rustup`. |
 | `coding-interview` | 14 days × 60 min | 215 | Interview problem solving based on *Cracking the Coding Interview*, in modern C++. |
+| `leetcode-algorithm` | 14 days × 60 min | 175 | A fixed 5-step procedure for choosing a method, practised on 50 LeetCode problems (10% easy, 60% medium, 30% hard), with a complete C++20 implementation of every method. |
 | `demo-graph-basics` | 7 days × 30 min | 35 | Small sample course, also the test fixture. |
 
 Each course lives in `topics/<slug>_collection/`. The `sources/` folder holds one summary per
