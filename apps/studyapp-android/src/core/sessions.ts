@@ -426,6 +426,7 @@ export class StudyEngine {
       score = applyHintCap(score, Boolean(a.hint_used));
     }
     this.state.updateAnswer(answerId, {
+      mirrored: a.mirrored === 1 && (a.score !== score || (a.feedback || "") !== (feedback || "")) ? 2 : a.mirrored,
       score,
       feedback: feedback || "",
       grader,
@@ -497,14 +498,20 @@ export class StudyEngine {
     };
   }
 
-  /** Append every scored, not-yet-mirrored answer to the mirror, then recompute progress. */
+  /**
+   * Append every scored, not-yet-mirrored answer to the mirror, then recompute progress.
+   * mirrored: 0 = not logged yet, 1 = logged, 2 = logged but re-graded since (appended as a `regrade` record).
+   */
   mirror(slug: string): Progress {
     const st = this.getStudent(slug)!;
     const rows = stableSort(
-      this.state.answers(st.id).filter((a) => a.score !== null && a.mirrored === 0 && this.content.question(a.question_id) !== null),
+      this.state.answers(st.id).filter((a) => a.score !== null && a.mirrored !== 1 && this.content.question(a.question_id) !== null),
       (x, y) => cmpSqlText(x.answered_at, y.answered_at) || x.id - y.id,
     );
-    for (const r of rows) this.state.appendMirror(slug, this.answerRecord(r));
+    for (const r of rows) {
+      const rec = this.answerRecord(r);
+      this.state.appendMirror(slug, r.mirrored === 2 ? { ...rec, regrade: true, regraded_at: r.graded_at } : rec);
+    }
     for (const r of rows) this.state.updateAnswer(r.id, { mirrored: 1 });
     return this.progress(slug);
   }

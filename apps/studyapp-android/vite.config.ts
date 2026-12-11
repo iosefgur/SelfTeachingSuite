@@ -4,11 +4,13 @@
  * pages, the desktop static files and (with --bundle) course packages to www/.
  */
 import { readFileSync } from "node:fs";
-import { defineConfig } from "vite";
+import { defineConfig } from "vitest/config";
 
 const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf-8"));
 
 export default defineConfig({
+  // the round-trip tests start the desktop Python app; the default 5 s is too short on a busy PC
+  test: { testTimeout: 30000 },
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   build: {
     outDir: "www",

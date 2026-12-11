@@ -7,6 +7,7 @@
  * Readers skip invalid lines and tolerate an unterminated (truncated) last line.
  * Changing the schema means bumping V here AND in apps/studyapp/events.py.
  */
+import { applyHintCap } from "./grading";
 import type { AnswerRecord } from "./progress";
 import { cmpStr, sliceCp, strip } from "./py";
 
@@ -176,13 +177,17 @@ export function merge(events: Iterable<StudyEvent>): { events: StudyEvent[]; dup
   return { events: [...seen.values()].sort(cmpEvents), duplicates };
 }
 
-/** Answer events with teacher grades applied (latest grade per answer wins). */
+/** Answer events with teacher grades applied (latest grade per answer wins; hint used → max 0.5). */
 export function applyGrades(events: StudyEvent[], grades: Iterable<StudyEvent>): StudyEvent[] {
   const latest = new Map<string, StudyEvent>();
   for (const g of [...grades].sort(cmpEvents)) if (g.type === "grade") latest.set(g.data.answer_event_id, g);
+  const hints = new Set<string>();
+  const hintKey = (ev: StudyEvent) => JSON.stringify([ev.session ?? null, ev.data.question_id]);
   return events.map((ev) => {
+    if (ev.type === "hint") hints.add(hintKey(ev));
     const g = ev.type === "answer" ? latest.get(ev.id) : undefined;
-    return g ? { ...ev, data: { ...ev.data, score: g.data.score, feedback: g.data.feedback }, _grade: g.id } : ev;
+    const hinted = g !== undefined && (Boolean(ev.data.hint_used) || hints.has(hintKey(ev)));
+    return g ? { ...ev, data: { ...ev.data, score: applyHintCap(g.data.score, hinted), feedback: g.data.feedback }, _grade: g.id } : ev;
   });
 }
 

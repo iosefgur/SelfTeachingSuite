@@ -138,6 +138,12 @@ describe("PC progress on the phone (golden from the real desktop)", () => {
     const g = makeEvent("grade", { course: "demo", student: "ann-lee", device: "teacher", seq: 1, ts: "2026-11-05T10:00:00Z", data: { answer_event_id: pend.id, score: 0.5, feedback: "Half." } });
     expect(await rt.applyTeacher([g])).toEqual({ grades: 1, notes: 0, already: 0, skipped: 0 });
     expect(rt.state.answer(aid)).toMatchObject({ score: 0.5, grader: "teacher", feedback: "Half." });
+    // the re-grade replaces the old score in progress and does not count as another answer
+    const mine = rt.state.mirrorRecords("ann-lee").filter((r) => r.answer_id === aid);
+    expect(mine.map((r) => [r.score, r.regrade ?? false])).toEqual([[1, false], [0.5, true]]);
+    const regraded: any = await rt.request("/api/students/ann-lee/progress", {}, "ann-lee");
+    expect(regraded.summary.answers).toBe(after.summary.answers);
+    expect(regraded.summary.overall_accuracy).toBeLessThan(after.summary.overall_accuracy);
   });
 
   it("reads v2 feedback files and still accepts v1 files", () => {

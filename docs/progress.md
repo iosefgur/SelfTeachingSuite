@@ -1,10 +1,10 @@
-# Project status — 2026-12-10
+# Project status — 2026-12-11
 
 ## Completed
 - **Agents and skills:** researcher, analyst, study-programmer, teacher, android-programmer, each with its skill.
-- **Desktop Study App** (`apps/studyapp`, 94 pytest): lessons, adaptive sessions, exams, auto-grading, teacher CLI, and a Run button for C, C++, Python and Rust. The multi-course start page opens with `study.cmd`. `[S###]` and `▶ Check` links open side panels; library PDFs are served.
+- **Desktop Study App** (`apps/studyapp`, 99 pytest): lessons, adaptive sessions, exams, auto-grading, teacher CLI, and a Run button for C, C++, Python and Rust. The multi-course start page opens with `study.cmd`. `[S###]` and `▶ Check` links open side panels; library PDFs are served.
 - **Courses:** `cpp-for-c-programmers` (264 q), `coding-interview` (215), `claude-code-advanced` (21 d, 217), `cpp-concurrency` (15 d, 220), `rust-for-cpp` (18 d, 249), **`advanced-cpp`** (new: 14 d, 11 lessons, 206 q, 102 programs, sources S001–S034), **`leetcode-algorithm`** (new 2026-12-10: 14 d, 11 lessons, 175 q, 50 LeetCode problems 5/30/15 easy/medium/hard, sources S001–S039), `bava-kamma` (local only, git-ignored, never published to Drive), `demo-graph-basics`.
-- **Android app** (`apps/studyapp-android`, 114 vitest): a Capacitor app held to the Python app by golden parity tests. The debug APK bundles 8 courses, including advanced-cpp and leetcode-algorithm (`DEFAULT_BUNDLE` in `scripts/build-web.mjs`).
+- **Android app** (`apps/studyapp-android`, 116 vitest): a Capacitor app held to the Python app by golden parity tests. The debug APK bundles 8 courses, including advanced-cpp and leetcode-algorithm (`DEFAULT_BUNDLE` in `scripts/build-web.mjs`).
 - **Phone ↔ PC through Drive:** courses, progress, feedback and PC history (manifest v2). Self-teaching mode (`self_grade` event), **on by default** since 2026-12-08 (untick to use a teacher). `sync-phone.cmd` does it in one click.
 - **Library index:** `tools/library_index.py` with `tools/tests` (5 pytest). Agents have `model:` and report-size limits (see `ClaudeModeSetup.md`).
 - **GitHub:** `iosefgur/SelfTeachingSuite`, MIT. `main` is pushed to origin.
@@ -12,6 +12,7 @@
 ## Architectural decisions
 - Agents talk only through files; the main session orchestrates. The proven course pipeline: researcher plus one gap round, then analyst design (`lesson_specs.md`), parallel lesson writers, parallel quiz and exam writers, `validate --run-code`, `import`.
 - `tools/progress.py` is the single metrics implementation; the TypeScript port must match it.
+- A re-grade is appended to `answers.jsonl` as a `regrade` record that replaces the original in the metrics (PC and phone).
 - Drive sharing is file-based, one writer per file. A teacher's grade beats a self-grade.
 - Books are summarized, never copied. Repo sources are summarized only; one cannot be the sole source of a tested fact.
 - C++ courses target MSVC `/std:c++20`. C++23 features (`std::generator`, `std::expected`, `ranges::to`) appear only as text previews.
@@ -19,13 +20,12 @@
 
 ## Active bugs / unverified
 - The Drive round trip, PC → phone progress and self-teaching are covered by tests only, not run on a real phone.
-- Grades from `grades.jsonl` skip the hint cap; re-grading doesn't update `answers.jsonl`.
-- advanced-cpp: the final has 46 questions (over the 40 cap, about 60 min); L05 examples run 55–70 lines. "Lapsed listener" leans on a C-rated source (untested).
+- advanced-cpp: the final has 46 questions (23 subtopics × 2, so the 40 cap can't hold; about 60 min); L05 examples run 55–70 lines. "Lapsed listener" leans on a C-rated source (untested).
 - Full `validate --run-code` for advanced-cpp takes about 15 min (MSVC compiles plus antivirus scanning).
 - Some Claude-lab and Rust facts are still marked unverified. MSVC is the only C/C++ compiler, the phone has no Run, and answer keys ship inside phone packages.
 
 ## Next steps
 1. Install the new APK; test PC ↔ phone on the device with `sync-phone.cmd`.
-2. Add advanced-cpp for a student in `topics/launcher.json`, then run a pilot week.
+2. Run a pilot week of advanced-cpp or leetcode-algorithm (both are in the launcher).
 3. Release build (icon, keystore); decide on Pyodide for Run on the phone.
 4. Next courses: Python (14 d), Git (7 d), CMake (10 d).

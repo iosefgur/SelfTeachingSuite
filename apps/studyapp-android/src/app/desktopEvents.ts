@@ -104,6 +104,7 @@ export function applyDesktopEvents(
         // graded on the PC since the last import
         const score = d.score === null || d.score === undefined ? null : Number(d.score);
         state.updateAnswer(row.id, {
+          mirrored: row.mirrored === 1 && score !== null ? 2 : row.mirrored,
           score,
           feedback: sliceCp(String(d.feedback ?? ""), 5000),
           grader: score === null ? null : typeof d.grader === "string" && d.grader ? d.grader : row.score === null ? "teacher" : row.grader,

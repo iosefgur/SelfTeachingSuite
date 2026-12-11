@@ -125,8 +125,11 @@ def grade_answer(conn, topic: Topic, answer_id: int, score: float | None = None,
             raise ValueError("score must be 0, 0.5 or 1")
         score = apply_hint_cap(score, bool(a["hint_used"]))
     with conn:
-        conn.execute("UPDATE answers SET score = ?, feedback = ?, grader = ?, graded_at = ?, feedback_seen = ? WHERE id = ?",
-                     (score, feedback or "", grader, now(), 0 if grader == "teacher" else 1, answer_id))
+        # mirrored: 0 = not in answers.jsonl yet, 1 = logged, 2 = logged but re-graded since (mirror() appends a correction)
+        conn.execute("""UPDATE answers SET mirrored = CASE WHEN mirrored = 1 AND (score IS NOT ? OR IFNULL(feedback, '') <> ?)
+                                                           THEN 2 ELSE mirrored END,
+                               score = ?, feedback = ?, grader = ?, graded_at = ?, feedback_seen = ? WHERE id = ?""",
+                     (score, feedback or "", score, feedback or "", grader, now(), 0 if grader == "teacher" else 1, answer_id))
         if a["exam_attempt_id"] is not None and grader != "auto":
             recompute_attempt(conn, a["exam_attempt_id"])
     if mirror_now:
@@ -177,7 +180,8 @@ def recompute_attempt(conn, attempt_id: int) -> None:
 
 
 def mirror(conn, topic: Topic, slug: str) -> dict:
-    """Append every scored, not-yet-mirrored answer of the student to answers.jsonl, then recompute progress."""
+    """Append every scored, not-yet-mirrored answer of the student to answers.jsonl (a re-graded one as a
+    `regrade` record that supersedes the original, see tools/progress.py), then recompute progress."""
     sd = topic.student_dir(slug)
     rows = conn.execute(
         """SELECT a.*, s.number AS session_number, q.type, q.difficulty, q.lesson_id, e.lesson_id AS exam_lesson
@@ -185,7 +189,7 @@ def mirror(conn, topic: Topic, slug: str) -> dict:
            JOIN questions q ON q.id = a.question_id
            LEFT JOIN exams e ON e.id = q.exam_id
            LEFT JOIN sessions s ON s.id = a.session_id
-           WHERE st.slug = ? AND a.score IS NOT NULL AND a.mirrored = 0
+           WHERE st.slug = ? AND a.score IS NOT NULL AND a.mirrored IN (0, 2)
            ORDER BY a.answered_at, a.id""", (slug,)).fetchall()
     for r in rows:
         rec = {
@@ -196,6 +200,8 @@ def mirror(conn, topic: Topic, slug: str) -> dict:
         }
         if r["event_id"]:           # merged from a phone by `sync-drive` (apps/studyapp/drive.py)
             rec.update(source="drive", event_id=r["event_id"])
+        if r["mirrored"] == 2:
+            rec.update(regrade=True, regraded_at=r["graded_at"])
         P.append_answer(sd, rec)
     if rows:
         with conn:

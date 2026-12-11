@@ -68,6 +68,26 @@ export function levelFor(recent: number, attempts: number): Level {
 
 const difficultyOf = (a: AnswerRecord): number => ("difficulty" in a && a.difficulty !== undefined ? (a.difficulty as number) : 2);
 
+/**
+ * progress.py apply_regrades: the log is append-only, so a changed grade is a later record with
+ * `regrade: true` and the same (answer_id, question_id, ts); it replaces the original in place.
+ */
+export function applyRegrades(records: AnswerRecord[]): AnswerRecord[] {
+  const out: AnswerRecord[] = [];
+  const pos = new Map<string, number>();
+  for (const r of records) {
+    const key = JSON.stringify([r.answer_id ?? null, r.question_id ?? null, r.ts ?? null]);
+    const at = r.regrade ? pos.get(key) : undefined;
+    if (at !== undefined) {
+      out[at] = r;
+      continue;
+    }
+    if (r.answer_id !== undefined && r.answer_id !== null) pos.set(key, out.length);
+    out.push(r);
+  }
+  return out;
+}
+
 export interface ComputeInput {
   subtopics: SubtopicMeta[];
   answers: AnswerRecord[];
@@ -79,7 +99,8 @@ export interface ComputeInput {
 }
 
 export function compute(input: ComputeInput): Progress {
-  const { subtopics, answers } = input;
+  const { subtopics } = input;
+  const answers = applyRegrades(input.answers);
   const today = isoDate(input.today);
   const meta = new Map<string, SubtopicMeta>();
   for (const s of subtopics) meta.set(s.id, s);

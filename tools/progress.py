@@ -30,6 +30,22 @@ def load_subtopics(student_dir: Path) -> list[dict]:
     return json.loads(p.read_text(encoding="utf-8")).get("subtopics", [])
 
 
+def apply_regrades(records: list[dict]) -> list[dict]:
+    """answers.jsonl is append-only: a changed grade is a later record with `"regrade": true` and the same
+    (answer_id, question_id, ts). It replaces the original in place, so every answer counts once."""
+    out: list[dict] = []
+    pos: dict[tuple, int] = {}
+    for r in records:
+        key = (r.get("answer_id"), r.get("question_id"), r.get("ts"))
+        if r.get("regrade") and key in pos:
+            out[pos[key]] = r
+            continue
+        if r.get("answer_id") is not None:
+            pos[key] = len(out)
+        out.append(r)
+    return out
+
+
 def load_answers(student_dir: Path) -> list[dict]:
     p = student_dir / "answers.jsonl"
     if not p.exists():
@@ -43,7 +59,7 @@ def load_answers(student_dir: Path) -> list[dict]:
             out.append(json.loads(line))
         except json.JSONDecodeError:
             print(f"warning: answers.jsonl line {n} is not valid JSON, skipped", file=sys.stderr)
-    return out
+    return apply_regrades(out)
 
 
 def level_for(recent: float, attempts: int) -> str:

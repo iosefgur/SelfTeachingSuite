@@ -147,6 +147,14 @@ def progress_cases() -> list[dict]:
         rec("2026-11-01T10:00:00", "ST02", 0.0, 3), rec("2026-11-01T10:01:00", "ST02", 0.0, 3),
         rec("2026-11-01T10:00:00", "ST03", 1.0, 1), rec("2026-11-01T10:00:00", "ST03", 0.5, 1),
     ], "2026-11-01"))
+    # re-graded answers: the correction replaces the original in place; same id on another question is not touched
+    cases.append(("regrades", SUBS, [
+        rec("2026-11-01T10:00:00", "ST01", 1.0, 2, qid="A", answer_id=1), rec("2026-11-01T10:01:00", "ST01", 0.0, 3, qid="B", answer_id=2),
+        rec("2026-11-01T10:00:00", "ST01", 0.0, 2, qid="A", answer_id=1, regrade=True),
+        rec("2026-11-01T10:01:00", "ST01", 0.5, 3, qid="B", answer_id=2, regrade=True),
+        rec("2026-11-01T10:01:00", "ST01", 1.0, 3, qid="B", answer_id=2, regrade=True),
+        rec("2026-11-02T10:00:00", "ST02", 1.0, 1, qid="C", answer_id=1), rec("2026-11-02T10:00:00", "ST02", 0.5, 1, qid="D"),
+    ], "2026-11-03"))
     # 30 random-but-fixed histories
     import random
     rnd = random.Random(20261123)

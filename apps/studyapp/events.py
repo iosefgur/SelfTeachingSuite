@@ -22,6 +22,8 @@ from numbers import Real
 from pathlib import Path
 from typing import Iterable
 
+from .grading import apply_hint_cap
+
 V = 1
 TEACHER_DEVICE = "teacher"
 # The PC's own study history, exported for the phone (feedback zip member
@@ -171,17 +173,21 @@ def merge(events: Iterable[dict]) -> tuple[list[dict], int]:
 
 
 def apply_grades(events: list[dict], grades: Iterable[dict]) -> list[dict]:
-    """Answer events with teacher grades applied (the latest grade per answer wins).
+    """Answer events with teacher grades applied (the latest grade per answer wins; hint used → max 0.5).
     Overridden copies carry `_grade` = the grade event id (local annotation, never written to Drive)."""
     latest: dict[str, dict] = {}
     for g in sorted(grades, key=order_key):
         if g["type"] == "grade":
             latest[g["data"]["answer_event_id"]] = g
     out = []
+    hints: set[tuple] = set()
     for ev in events:
+        if ev["type"] == "hint":
+            hints.add((ev["session"], ev["data"]["question_id"]))
         g = latest.get(ev["id"]) if ev["type"] == "answer" else None
         if g:
-            ev = {**ev, "data": {**ev["data"], "score": g["data"]["score"], "feedback": g["data"]["feedback"]},
+            hinted = bool(ev["data"].get("hint_used")) or (ev["session"], ev["data"]["question_id"]) in hints
+            ev = {**ev, "data": {**ev["data"], "score": apply_hint_cap(g["data"]["score"], hinted), "feedback": g["data"]["feedback"]},
                   "_grade": g["id"]}
         out.append(ev)
     return out

@@ -17,7 +17,7 @@
  */
 import { unzipSync } from "fflate";
 import { cmpEvents, DESKTOP_DEVICE, readJsonl, STUDENT_TYPES, type StudyEvent, TEACHER_TYPES } from "../core/events";
-import { VALID_SCORES } from "../core/grading";
+import { applyHintCap, VALID_SCORES } from "../core/grading";
 import { sliceCp } from "../core/py";
 import type { StudyEngine } from "../core/sessions";
 import type { PackageFile } from "./packages";
@@ -123,7 +123,7 @@ export function applyTeacherEvents(engine: StudyEngine, state: SqlStateStore, co
       if (VALID_SCORES.includes(score)) engine.gradeAnswer(row.id, score, feedback, "teacher");
       else {
         // not a desktop `grade` score: applied verbatim, as events.apply_grades does
-        state.updateAnswer(row.id, { score, feedback, grader: "teacher", graded_at: now, feedback_seen: 0 });
+        state.updateAnswer(row.id, { mirrored: row.mirrored === 1 ? 2 : row.mirrored, score: applyHintCap(score, Boolean(row.hint_used)), feedback, grader: "teacher", graded_at: now, feedback_seen: 0 });
         if (row.exam_attempt_id !== null) engine.recomputeAttempt(row.exam_attempt_id, row.student_id);
         engine.mirror(student.slug);
       }

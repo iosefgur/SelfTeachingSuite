@@ -216,8 +216,9 @@ local folder (with Google Drive for desktop: the mirrored Drive folder; no Googl
 - After a sync, `grade` of a phone answer appends a `grade` event `{answer_event_id, score, feedback}` to
   `teacher/<slug>/grades.jsonl`; `note` appends a `note` event `{note_id, subtopic, body_md}` to
   `teacher/<slug>/notes.jsonl` when the student has a Drive folder. The PC never writes into `students/`.
-- Limitation: a teacher re-grade of an answer that was already scored is stored in the DB but, as for desktop
-  answers, not re-appended to the append-only answers.jsonl.
+- Re-grades: changing the grade of an already logged answer sets `answers.mirrored = 2`; `mirror()` then appends a
+  `regrade` record to answers.jsonl, which replaces the original in the metrics (progress-tracking skill §1).
+- Grades from `grades.jsonl` obey the hint cap (max 0.5), also when they arrive together with the answer.
 
 ## 9a. The Study App for students (`hub.py`, `study.cmd`)
 `study.cmd` (project root) finds Python, installs requirements once, then runs

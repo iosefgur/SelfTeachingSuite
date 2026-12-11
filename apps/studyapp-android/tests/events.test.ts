@@ -58,6 +58,19 @@ describe("event schema v1", () => {
     expect(eventErrors({ ...e, data: { ...e.data, difficulty: 4 } })).toContain("data.difficulty must be 1, 2 or 3");
   });
 
+  it("a teacher grade on a hinted answer is capped at 0.5 (flag or hint event)", () => {
+    const d = new DeviceLog("phone-a", S, C, clockFrom(), ids);
+    d.startSession(1, 1);
+    const flagged = d.append("answer", answer("L01-Q4", "ST02", null, { hint_used: true }));
+    d.append("hint", { question_id: "L01-Q3" });
+    const byEvent = d.append("answer", answer("L01-Q3", "ST02", null));
+    const plain = d.append("answer", answer("L01-Q1", "ST01", null));
+    const grades = [flagged, byEvent, plain].map((e, i) =>
+      makeEvent("grade", { course: C, student: S, device: TEACHER_DEVICE, seq: i + 1, data: { answer_event_id: e.id, score: 1, feedback: "" } }));
+    const log = readStudent(S, C, [{ name: "events-phone-a.jsonl", content: d.toJsonl() }], grades);
+    expect(log.events.filter((e) => e.type === "answer").map((e) => e.data.score)).toEqual([0.5, 0.5, 1]);
+  });
+
   it("two devices: merge, dedupe, order, truncated line, invalid line, latest grade wins", () => {
     const now = clockFrom();
     const a = new DeviceLog("phone-a", S, C, now, ids);

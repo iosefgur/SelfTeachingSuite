@@ -20,6 +20,11 @@ description: Schemas and rules for tracking a student's per-subtopic answer corr
  "difficulty": 2, "score": 0.5, "answer": "...", "feedback": "..."}
 ```
 
+App records also carry `answer_id`. A changed grade is never edited in place: the app appends a second
+record with the same `answer_id`, `question_id` and `ts` plus `"regrade": true, "regraded_at": "..."`.
+`load_answers()` lets it replace the original, so the answer still counts once. When reading the raw
+file, use the last record per answer.
+
 ## 2. Metrics per subtopic
 Computed from the **last 10 attempts** on the subtopic (so improvement shows):
 

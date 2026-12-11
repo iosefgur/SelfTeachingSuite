@@ -356,3 +356,55 @@ def test_local_only_events_in_a_phone_export_are_not_ingested(topic, drive, tmp_
     row = dr.ingest_export(ev.Layout(drive), exp)
     assert row["logs"].get("local_only") == 1 and row["events"] == 0
     assert not (drive / "students" / "ann-lee" / "demo").exists()
+
+
+# ---------------------------------------------------------------- hint cap and re-grades
+
+def test_grade_event_on_hinted_answer_is_capped(topic, conn, drive):
+    """A grade that arrives together with a new phone answer obeys the hint cap, and stays applied once."""
+    published(topic, drive)
+    clock = Clock()
+    d = Device(drive, "ann-lee", "demo", clock, device_id="phone-a", name="Ann Lee")
+    d.start_session(1)
+    flagged = d.answer("L01-Q4", "ST02", None, type="explain", difficulty=2, answer="x", hint_used=True)
+    d.hint("L01-Q3")                                                 # only the hint event tells
+    by_event = d.answer("L01-Q3", "ST02", None, type="short", difficulty=2, answer="y")
+    for seq, e in enumerate((flagged, by_event), 1):
+        ev.append_event(ev.Layout(drive).grades("demo"),
+                        ev.make_event("grade", course="demo", student="ann-lee", device="teacher", seq=seq,
+                                      data={"answer_event_id": e["id"], "score": 1.0, "feedback": "Right."}))
+    assert dr.sync_drive(drive)["demo"]["grades_applied"] == 2
+    assert [r[0] for r in conn.execute("SELECT score FROM answers ORDER BY id")] == [0.5, 0.5]
+    assert dr.sync_drive(drive)["demo"]["grades_applied"] == 0
+
+
+def test_regrade_reaches_answers_log_and_progress(topic, conn):
+    s, _ = pb.ensure_student(conn, topic, "Desk Only")
+    q = conn.execute("SELECT * FROM questions WHERE id = 'L01-Q4'").fetchone()
+    a = pb.record_answer(conn, topic, s, None, q, "my explanation")
+    sd = topic.student_dir("desk-only")
+    log = lambda: [json.loads(l) for l in (sd / "answers.jsonl").read_text(encoding="utf-8").splitlines()]
+    pb.grade_answer(conn, topic, a["id"], score=1.0, feedback="Good.", grader="teacher")
+    pb.grade_answer(conn, topic, a["id"], score=0.0, feedback="On reflection, no.", grader="teacher")
+    recs = log()
+    assert [(r["score"], r.get("regrade", False)) for r in recs] == [(1.0, False), (0.0, True)]   # append-only
+    prog = json.loads((sd / "progress.json").read_text(encoding="utf-8"))
+    assert prog["summary"]["answers"] == 1 and prog["summary"]["overall_accuracy"] == 0
+    # the same grade again, or another mirror, adds nothing
+    pb.grade_answer(conn, topic, a["id"], score=0.0, feedback="On reflection, no.", grader="teacher")
+    pb.mirror(conn, topic, "desk-only")
+    assert log() == recs
+
+
+def test_regrade_from_drive_reaches_answers_log(topic, conn, drive):
+    published(topic, drive)
+    sc = concurrent_scenario(drive, "demo")
+    for seq, score in enumerate((1.0, 0.0), 1):
+        ev.append_event(ev.Layout(drive).grades("demo"),
+                        ev.make_event("grade", course="demo", student="ann-lee", device="teacher", seq=seq,
+                                      ts=f"2026-11-21T0{seq}:00:00Z",
+                                      data={"answer_event_id": sc["pending"]["id"], "score": score, "feedback": str(score)}))
+        assert dr.sync_drive(drive)["demo"]["answers"] == 7
+    recs = [json.loads(l) for l in (topic.student_dir("ann-lee") / "answers.jsonl").read_text(encoding="utf-8").splitlines()]
+    mine = [r for r in recs if r.get("event_id") == sc["pending"]["id"]]
+    assert len(recs) == 8 and [r["score"] for r in mine] == [1.0, 0.0] and mine[1]["regrade"] is True
