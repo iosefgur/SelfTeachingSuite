@@ -130,7 +130,7 @@ a **Run** button that compiles and runs on the student's machine:
 - Toolchain: C++20 / C17 (MSVC, GCC or Clang, whichever is installed),
   Python 3, Rust (edition 2024, `rustc` on one file: std only, no Cargo or
   crates — programs needing crates become Cargo labs outside the Run button;
-  the program must have `fn main`). Programs must finish within 5 s; stdin is available but avoid
+  the program must have `fn main`). Programs must finish within 5 s (Python: 20 s, meant for a busy PC; aim for < 3 s); stdin is available but avoid
   requiring it unless the exercise is about input.
 - Every code question with `expected` needs a `solution` whose output equals it.
   Before reporting done, run

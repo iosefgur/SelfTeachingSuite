@@ -2,9 +2,9 @@
 
 ## Completed
 - **Agents and skills:** researcher, analyst, study-programmer, teacher, android-programmer, each with its skill.
-- **Desktop Study App** (`apps/studyapp`, 99 pytest): lessons, adaptive sessions, exams, auto-grading, teacher CLI, and a Run button for C, C++, Python and Rust. The multi-course start page opens with `study.cmd`. `[S###]` and `▶ Check` links open side panels; library PDFs are served.
-- **Courses:** `cpp-for-c-programmers` (264 q), `coding-interview` (215), `claude-code-advanced` (21 d, 217), `cpp-concurrency` (15 d, 220), `rust-for-cpp` (18 d, 249), **`advanced-cpp`** (new: 14 d, 11 lessons, 206 q, 102 programs, sources S001–S034), **`leetcode-algorithm`** (new 2026-12-10: 14 d, 11 lessons, 175 q, 50 LeetCode problems 5/30/15 easy/medium/hard, sources S001–S039), `bava-kamma` (local only, git-ignored, never published to Drive), `demo-graph-basics`.
-- **Android app** (`apps/studyapp-android`, 116 vitest): a Capacitor app held to the Python app by golden parity tests. The debug APK bundles 8 courses, including advanced-cpp and leetcode-algorithm (`DEFAULT_BUNDLE` in `scripts/build-web.mjs`).
+- **Desktop Study App** (`apps/studyapp`, 100 pytest): lessons, adaptive sessions, exams, auto-grading, teacher CLI, and a Run button for C, C++, Python and Rust. The multi-course start page opens with `study.cmd`. `[S###]` and `▶ Check` links open side panels; library PDFs are served.
+- **Courses:** `cpp-for-c-programmers` (264 q), `coding-interview` (215), `claude-code-advanced` (21 d, 217), `cpp-concurrency` (15 d, 220), `rust-for-cpp` (18 d, 249), **`advanced-cpp`** (new: 14 d, 11 lessons, 206 q, 102 programs, sources S001–S034), **`leetcode-algorithm`** (new 2026-12-10: 14 d, 11 lessons, 175 q, 50 LeetCode problems 5/30/15 easy/medium/hard, sources S001–S039), **`git`** (new 2026-12-11: 7 d, 5 lessons, 123 q, 24 runnable exercises that drive real Git from Python, sources S001–S029), `bava-kamma` (local only, git-ignored, never published to Drive), `demo-graph-basics`.
+- **Android app** (`apps/studyapp-android`, 116 vitest): a Capacitor app held to the Python app by golden parity tests. The debug APK bundles 9 courses, including advanced-cpp, leetcode-algorithm and git (`DEFAULT_BUNDLE` in `scripts/build-web.mjs`).
 - **Phone ↔ PC through Drive:** courses, progress, feedback and PC history (manifest v2). Self-teaching mode (`self_grade` event), **on by default** since 2026-12-08 (untick to use a teacher). `sync-phone.cmd` does it in one click.
 - **Library index:** `tools/library_index.py` with `tools/tests` (5 pytest). Agents have `model:` and report-size limits (see `ClaudeModeSetup.md`).
 - **GitHub:** `iosefgur/SelfTeachingSuite`, MIT. `main` is pushed to origin.
@@ -23,10 +23,11 @@
 - advanced-cpp: the final has 46 questions (23 subtopics × 2, so the 40 cap can't hold; about 60 min); L05 examples run 55–70 lines. "Lapsed listener" leans on a C-rated source (untested).
 - Full `validate --run-code` for advanced-cpp takes about 15 min (MSVC compiles plus antivirus scanning).
 - Research requests still open: coding-interview RR-005 (longest common prefix has no good source) and RR-006 (check the 108 LeetCode links by hand). New sources from 2026-12-11 aren't used in lessons yet.
+- git: pull requests were researched for GitHub only; hooks, submodules, LFS and SSH are an untested overview; web pages were read as summaries. Its exercises start many processes: 1–4 s idle, 5–15 s on a busy PC (Python run limit raised to 20 s).
 - Some Claude-lab and Rust facts are still marked unverified. MSVC is the only C/C++ compiler, the phone has no Run, and answer keys ship inside phone packages.
 
 ## Next steps
 1. Install the new APK; test PC ↔ phone on the device with `sync-phone.cmd`.
 2. Run a pilot week of advanced-cpp or leetcode-algorithm (both are in the launcher).
 3. Release build (icon, keystore); decide on Pyodide for Run on the phone.
-4. Next courses: Python (14 d), Git (7 d), CMake (10 d).
+4. Next courses: Python (14 d), CMake (10 d).

@@ -35,6 +35,8 @@ MAX_CODE = 100_000
 MAX_OUTPUT = 20_000
 COMPILE_TIMEOUT = 60
 RUN_TIMEOUT = 5
+# Python programs may start many processes (the git course drives real `git`), which is slow on a busy PC
+RUN_TIMEOUTS = {"python": 20}
 
 ENABLED = True                      # set by the server (serve --no-run disables)
 _detect_lock = threading.Lock()
@@ -193,8 +195,9 @@ def outputs_match(actual: str, expected: str) -> bool:
     return norm(actual) == norm(expected)
 
 
-def run_code(language: str, code: str, stdin: str = "", run_timeout: int = RUN_TIMEOUT) -> dict:
+def run_code(language: str, code: str, stdin: str = "", run_timeout: int | None = None) -> dict:
     lang = normalize_language(language)
+    run_timeout = run_timeout or RUN_TIMEOUTS.get(lang, RUN_TIMEOUT)
     base = {"language": lang or language, "compiler": None, "status": "unavailable", "compile_output": "",
             "stdout": "", "stderr": "", "exit_code": None, "duration_ms": 0}
     if not ENABLED:

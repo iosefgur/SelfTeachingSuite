@@ -25,7 +25,7 @@ const HERE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = resolve(HERE, "../..");
 const DESKTOP = join(ROOT, "apps/studyapp/static");
 const WWW = join(HERE, "www");
-const DEFAULT_BUNDLE = ["claude-code-advanced", "cpp-for-c-programmers", "cpp-concurrency", "advanced-cpp", "rust-for-cpp", "coding-interview", "leetcode-algorithm", "bava-kamma"];
+const DEFAULT_BUNDLE = ["claude-code-advanced", "cpp-for-c-programmers", "cpp-concurrency", "advanced-cpp", "rust-for-cpp", "coding-interview", "leetcode-algorithm", "git", "bava-kamma"];
 const hasCourse = (slug) => existsSync(join(ROOT, "topics", `${slug}_collection`, "plan"));
 
 const bundle = process.argv.includes("--bundle") || !!process.env.STUDYAPP_BUNDLE;

@@ -140,7 +140,7 @@ Two consecutive 0 scores on a subtopic → insert the remedial lesson chunk
   `importer.LANGUAGES`, `__main__.CODE_BLOCK_RE`/`MAIN_RE`, `static/app.js` (`LANG_OF_CLASS`,
   `LANG_LABEL`, `linkDiagnostics`) and the phone's `localApi.ts` (`PHONE_RUN_LABEL`, `LANG_ALIASES`,
   `LANG_NAME`): change them together.
-- Each run: fresh temp dir, compile timeout 60 s, run timeout 5 s, output capped at 20 000 chars,
+- Each run: fresh temp dir, compile timeout 60 s, run timeout 5 s (Python 20 s), output capped at 20 000 chars,
   max 2 concurrent runs; temp paths are stripped from compiler messages.
 - Code questions (`language` set) get an editor (Tab indents, Esc+Tab leaves, Ctrl+Enter runs),
   optional `starter` code, stdin box and Run. On submission the code is run again server-side and

@@ -1,0 +1,34 @@
+# Import report — git
+Imported: 2026-12-11T11:32:13  ·  plan hash `64909082fb539880`
+
+| Item | Count |
+|---|---|
+| subtopics | 15 |
+| lessons | 5 |
+| exams | 7 |
+| questions | 123 |
+| plan_days | 7 |
+
+Retired (no longer in plan/): {'subtopics': 0, 'lessons': 0, 'exams': 0, 'questions': 0}
+
+## Questions per subtopic
+| Subtopic | Questions |
+|---|---|
+| ST01 | 8 |
+| ST02 | 8 |
+| ST03 | 8 |
+| ST04 | 8 |
+| ST05 | 8 |
+| ST06 | 8 |
+| ST07 | 8 |
+| ST08 | 9 |
+| ST09 | 8 |
+| ST10 | 9 |
+| ST11 | 8 |
+| ST12 | 8 |
+| ST13 | 9 |
+| ST14 | 8 |
+| ST15 | 8 |
+
+## Problems (0)
+- none

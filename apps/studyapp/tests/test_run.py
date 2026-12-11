@@ -198,6 +198,15 @@ def test_local_only_guard(code_client):
                             headers={"origin": "http://testserver"}).status_code == 200
 
 
+def test_run_timeout_per_language(monkeypatch):
+    """Python gets its own, longer limit; an explicit limit still wins."""
+    monkeypatch.setattr(runner, "RUN_TIMEOUT", 1)
+    monkeypatch.setitem(runner.RUN_TIMEOUTS, "python", 30)
+    nap = "import time; time.sleep(1.5); print('done')"
+    assert runner.run_code("python", nap)["stdout"].strip() == "done"
+    assert runner.run_code("python", nap, run_timeout=1)["status"] == "timeout"
+
+
 @pytest.mark.skipif(runner.detect().get("cpp") is None, reason="no C++ toolchain on this machine")
 def test_cpp_compile_and_errors(code_client):
     ok = code_client.post("/api/run", json={"language": "cpp", "code":

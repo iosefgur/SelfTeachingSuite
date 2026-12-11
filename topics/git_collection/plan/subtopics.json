@@ -1,0 +1,25 @@
+{
+  "topic": "git",
+  "title": "Git: from mental model to confident daily use",
+  "period_days": 7,
+  "level": "intermediate",
+  "daily_minutes": 75,
+  "toolchain": "Python 3 programs that drive git 2.56.0.windows.4 in a temporary directory (git_exercise_harness.md)",
+  "subtopics": [
+    {"id": "ST01", "title": "Object model: blobs, trees, commits, snapshots", "prerequisites": [], "weight": 3, "minutes": 19, "sources": ["S001", "S010", "S029"], "lessons": ["L01"]},
+    {"id": "ST02", "title": "Refs, HEAD and the three areas", "prerequisites": ["ST01"], "weight": 3, "minutes": 24, "sources": ["S001", "S012", "S013", "S006", "S029"], "lessons": ["L01"]},
+    {"id": "ST03", "title": "Configuration scopes and line endings on Windows", "prerequisites": ["ST02"], "weight": 2, "minutes": 16, "sources": ["S004", "S005", "S029"], "lessons": ["L01"], "flag": "results depend on the machine's system config; no runnable exercise"},
+    {"id": "ST04", "title": "Staging, diffs, precise commits and messages", "prerequisites": ["ST02"], "weight": 3, "minutes": 23, "sources": ["S002", "S007", "S018"], "lessons": ["L02"]},
+    {"id": "ST05", "title": "Ignore rules, untracking and committed secrets", "prerequisites": ["ST04"], "weight": 2, "minutes": 17, "sources": ["S003", "S002", "S026", "S029"], "lessons": ["L02"]},
+    {"id": "ST06", "title": "Revision syntax, ranges and searching history", "prerequisites": ["ST01", "ST02"], "weight": 3, "minutes": 20, "sources": ["S006", "S007"], "lessons": ["L02"]},
+    {"id": "ST07", "title": "Branches, fast-forward and three-way merge", "prerequisites": ["ST02", "ST06"], "weight": 3, "minutes": 17, "sources": ["S008", "S009", "S013"], "lessons": ["L03"]},
+    {"id": "ST08", "title": "Resolving conflicts", "prerequisites": ["ST07"], "weight": 3, "minutes": 20, "sources": ["S009", "S008", "S011", "S013", "S006"], "lessons": ["L03"]},
+    {"id": "ST09", "title": "Rebase and the golden rule", "prerequisites": ["ST07", "ST08"], "weight": 3, "minutes": 22, "sources": ["S010", "S011"], "lessons": ["L03"]},
+    {"id": "ST10", "title": "Undo: restore, reset, revert", "prerequisites": ["ST02", "ST04"], "weight": 3, "minutes": 20, "sources": ["S012", "S013", "S014"], "lessons": ["L04"]},
+    {"id": "ST11", "title": "Tidy local commits: amend, fixup, interactive rebase", "prerequisites": ["ST09", "ST10"], "weight": 2, "minutes": 20, "sources": ["S002", "S010", "S011", "S012"], "lessons": ["L04"]},
+    {"id": "ST12", "title": "Recovery and parking: reflog and stash", "prerequisites": ["ST10"], "weight": 3, "minutes": 19, "sources": ["S014", "S015", "S012"], "lessons": ["L04"]},
+    {"id": "ST13", "title": "Remotes: fetch, pull, push, force-with-lease", "prerequisites": ["ST07", "ST09"], "weight": 3, "minutes": 22, "sources": ["S016", "S017", "S006", "S029"], "lessons": ["L05"]},
+    {"id": "ST14", "title": "Pull requests and workflows", "prerequisites": ["ST13"], "weight": 2, "minutes": 16, "sources": ["S019", "S018", "S008", "S020"], "lessons": ["L05"], "flag": "trunk-based development rests on one B source (S020, landing page); PR behaviour checked for GitHub only"},
+    {"id": "ST15", "title": "Targeted tools: cherry-pick, bisect, worktree, tags", "prerequisites": ["ST06", "ST07"], "weight": 2, "minutes": 20, "sources": ["S021", "S022", "S001", "S018", "S017"], "lessons": ["L05"]}
+  ]
+}
