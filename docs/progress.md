@@ -22,6 +22,7 @@
 - The Drive round trip, PC → phone progress and self-teaching are covered by tests only, not run on a real phone.
 - advanced-cpp: the final has 46 questions (23 subtopics × 2, so the 40 cap can't hold; about 60 min); L05 examples run 55–70 lines. "Lapsed listener" leans on a C-rated source (untested).
 - Full `validate --run-code` for advanced-cpp takes about 15 min (MSVC compiles plus antivirus scanning).
+- Research requests still open: coding-interview RR-005 (longest common prefix has no good source) and RR-006 (check the 108 LeetCode links by hand). New sources from 2026-12-11 aren't used in lessons yet.
 - Some Claude-lab and Rust facts are still marked unverified. MSVC is the only C/C++ compiler, the phone has no Run, and answer keys ship inside phone packages.
 
 ## Next steps

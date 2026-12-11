@@ -1,5 +1,5 @@
 # Rust for C/C++ Programmers — Source Index
-Updated: 2026-12-04
+Updated: 2026-12-11
 
 **Scope:** the approved proposal `docs/proposals/rust-for-cpp.md`: 18 days × 75 min, 4 modules plus testing,
 ecosystem and a capstone. The design brief is the user's outline `library/RustForC++Programmer/proposal.md`.
@@ -66,8 +66,10 @@ Anything not confirmed is marked UNVERIFIED in its summary.
 | S025 | Miri README (UB detector) | docs | A | MIT OR Apache-2.0 | D13, D16 |
 | S026 | rustc book: Command-line Arguments + Codegen Options (`--edition` default 2015, `--emit asm`, opt-level / debug-assertions / overflow-checks defaults) | docs | A | MIT OR Apache-2.0 | D01, D02, D07, D14 (RR-005) |
 | S027 | Rust std docs: `std::collections` overview, `VecDeque`, `HashMap` (entry API, arbitrary order) | docs | A | MIT OR Apache-2.0 | D03, D08, D18 (RR-002) |
+| S028 | cppreference: destructor destruction sequence, copy elision (C++17 guaranteed vs NRVO), std::move moved-from state | web | B | CC-BY-SA | D03, D04 (RR-001 a, d, e) |
+| S029 | Rust std docs: `std::fmt` format parameters, `env::args`, `std::io`, `fs::File` | docs | A | MIT OR Apache-2.0 | D03 Lab 1, ST04 (RR-004) |
 
-**Total: 27 sources** (A: 21, B: 6, C: 0). S026-S027 were added on 2026-12-04 by topic-study-programmer (step 0, RR-005 and RR-002's std docs).
+**Total: 29 sources** (A: 22, B: 7, C: 0). S028-S029 added 2026-12-11 (RR-001 a/d/e, RR-004). S026-S027 were added on 2026-12-04 by topic-study-programmer (step 0, RR-005 and RR-002's std docs).
 
 ### Licences of the two backbone courses (verified from the repos)
 - **Comprehensive Rust** (github.com/google/comprehensive-rust, commit fe9f54e, 2026-12-03): **mixed
@@ -350,7 +352,7 @@ New points found by the probes (same rule):
 | Miri | not installed (`cargo miri` -> component not available for stable) |
 
 ### Gap decisions
-- **RR-001 (C++-side facts):** mostly answered from sibling collections by path: shared_ptr atomic counts (cpp-for-c-programmers/S007), concepts and template instantiation (S010, S023), iterator invalidation (S008), RAII/rule of 3/5/0 (S006), casts (S031), language linkage (S012), optional/variant (S027), expected (S014), C++ memory model (cpp-concurrency/S006, S011). Still open, **non-blocking**: (a) explicit member destruction order, (d) C++17 guaranteed copy elision, (e) moved-from state of std types. Until answered these are prose-only, never tested.
+- **RR-001 (C++-side facts):** mostly answered from sibling collections by path: shared_ptr atomic counts (cpp-for-c-programmers/S007), concepts and template instantiation (S010, S023), iterator invalidation (S008), RAII/rule of 3/5/0 (S006), casts (S031), language linkage (S012), optional/variant (S027), expected (S014), C++ memory model (cpp-concurrency/S006, S011). (a) member destruction order, (d) C++17 guaranteed copy elision and (e) moved-from state of std types: answered by S028 (2026-12-11); the plan still treats them as prose-only.
 - **RR-002 (capstone):** synthesis accepted. Component chosen: **fixed-capacity ring buffer** (std-only, auto-gradable), with an optional LRU stretch (HashMap + index arena). Code is original and must pass `validate --run-code`. VecDeque/HashMap std docs still requested, **non-blocking** (needed for one "in production use VecDeque" note and the stretch).
 - **RR-003 (assembly/benchmarking):** decided: zero overhead is shown with `size_of` comparisons in the Run button (guaranteed facts, S009/S010) plus an optional `--emit asm` evidence step and the probe listing above; no Compiler Explorer. Benchmarking is concept-only (`#[bench]` is nightly, criterion is a crate); timings are never graded. Citation for rustc's `--emit`/codegen options requested as RR-005 (non-blocking).
 - **RR-004 (Lab 1 I/O):** non-blocking. Lab 1's graded core embeds its input (`const INPUT`), so it needs only slices, iterators and `{:08x}`/`{:02x}` formatting; `env::args`/`File` appear only in the optional evidence part (S005 ch. 12, S008 are enough meanwhile).
@@ -363,3 +365,8 @@ New points found by the probes (same rule):
 - **RR-005 done -> S026** (rustc book). Backs: the Run button's `rustc -C opt-level=0` has debug assertions and therefore overflow checks on by default; `-O` turns both off; `--emit asm` writes the assembly; `--edition` defaults to 2015 (hence the Run button's explicit `--edition 2024`).
 - **RR-002 std docs done -> S027** (collections overview, VecDeque, HashMap). Backs: "in production use `VecDeque`" (a growable ring buffer that grows rather than overwrites), HashMap's arbitrary iteration order and entry API for the LRU stretch, and the official "linked list only if you are absolutely certain" advice.
 - RR-001 (three prose-only C++ facts) and RR-004 left as they are (non-blocking).
+
+### Step-0 follow-up (topic-researcher, 2026-12-11)
+- **RR-001 done -> S028** (C++ member destruction order reverse of declaration, guaranteed elision vs NRVO, valid-but-unspecified). Confirmed: C++ destroys members in reverse, Rust fields drop in declaration order (conflict 4 now has both sides). Rated B (cppreference, read through a summarizing fetch): graded items should be Rust-side; C++ claims stay prose or are verified by an MSVC test first. Probe 2026-12-11 (MSVC): members `a, b, c` are destroyed in the order c, b, a.
+- **RR-004 done -> S029** (std::fmt, env::args, io, fs::File). stdout flushing / `read_line` newline / `Ok(0)` at EOF are UNVERIFIED on the fetched pages. Probe 2026-12-11 (rustc, stdin `hi\n`): `read_line` returned 3 with `"hi\n"`, then 0 with `""` at EOF; flushing not probed.
+- Library books (Tour of C++, C++ Concurrency in Action) had no relevant hits for these topics.

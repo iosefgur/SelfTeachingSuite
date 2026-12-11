@@ -1,5 +1,5 @@
 # Coding Interview (CTCI-based, C++20 exercises) — Source Index
-Updated: 2026-12-08 (decision-principles extension: S050–S059 added from library/SolveEffectively/proposal.md; earlier: 2026-11-21 merged R1–R3, gap round S030–S049)
+Updated: 2026-12-11 (gap round: S060-S067 added for RR-001..005, RR-007; earlier: 2026-12-08 decision-principles extension: S050–S059 added from library/SolveEffectively/proposal.md; earlier: 2026-11-21 merged R1–R3, gap round S030–S049)
 
 Audience: an experienced C developer preparing for coding interviews in a 14-day course; exercises are in C++20.
 **Primary source:** *Cracking the Coding Interview*, 6th ed. (Gayle Laakmann McDowell, 2015), file `library/code interview/Cracking the Coding Interview - Gayle Laakmann McDowell.mobi`, read from a Calibre text extract (`sources/_extract/ctci.txt`, read-only). The extract has OCR/format gaps: superscripts lost (e.g. "O(N2)" for O(N²)), many code listings and diagrams truncated or missing, Big O exercise answers VI.1–VI.6 absent, page numbers not recoverable (CTCI files cite part/chapter and extract line ranges). The book's code is Java; C++ mappings marked "(ours)" in the CTCI files are our notes, verified where possible by cppreference sources (S018, S028, S045, S046).
@@ -62,8 +62,16 @@ Web sources (S030–S049) fill patterns and topics the book lacks or dates. The 
 | S057 | Wikipedia — Greedy algorithm; Dynamic programming (limits) | web | B | 8, 1, 24, 28 |
 | S058 | USACO prefix sums + cp-algorithms topological sort (EXTENSION) | web | B | 3, 6, 29 |
 | S059 | LeetCode decision-principles catalogue (108 problem mappings; repo licence: none) | web | C | 17, 1, 18–27 |
+| S060 | JHU-hosted OOSE lecture "Design Principles" (SRP, OCP, composition) + Wikipedia Composition over inheritance | web | B | 11 |
+| S061 | OpenDSA (Shaffer) deletion in open addressing + cppreference unordered_map bucket_count/max_load_factor/rehash | docs | A | 3 |
+| S062 | cppreference shared_mutex; counting_semaphore; hardware_destructive_interference_size; condition_variable | docs | A | 14 |
+| S063 | cp-algorithms knapsack (1-D loop) + Wikipedia LIS O(n log n) + Patience sorting | web | B | 8, 9, 24 |
+| S064 | Skiena (Stony Brook) Lecture 15: Backtracking (subsets, permutations, pruning) | web | B | 8, 20 |
+| S065 | Rolling hash / Rabin-Karp (cp-algorithms, Wikipedia) + LCP approaches (C, search summary only) | web | B/C | 3, 25 |
+| S066 | cppreference make_heap; push_heap; pop_heap | docs | A | 6, 18 |
+| S067 | Wu and Chao: eccentricities, diameters, radii (tree diameter lemma) | paper | A | 6, 21 |
 
-IDs S007–S009, S019 and S029 are unused. (Subtopic numbers refer to the Draft subtopics list below.)
+IDs S007–S009, S019 and S029 are unused. S060–S067 (2026-12-11) fulfil research requests RR-001–RR-005, RR-007 (see research_requests.md). (Subtopic numbers refer to the Draft subtopics list below.)
 
 ## Draft subtopics
 1. Problem-solving method
@@ -190,3 +198,12 @@ From `topics/cpp-for-c-programmers_collection/sources/` (cross-reference, not du
 - `S025-clang-threadsanitizer.md` — TSan for demonstrating data races → 14, 15
 - `S027-cppreference-optional-variant.md` — `std::optional`/`std::variant` for "not found" results → 13
 - `S031-cppreference-named-casts.md` — C++ casts (missing from CTCI ch. 12) → 13
+
+### Update 2026-12-11 (research requests round)
+- **RR-001 done (S060):** subtopic 11 now has one source independent of CTCI (B). Interface segregation and dependency inversion not read.
+- **RR-002 done (S061):** tombstone deletion and the unordered_map bucket interface sourced. Backward-shift deletion and the default max_load_factor remain unsourced.
+- **RR-003 done (S062, cpp-concurrency/S031):** reader-writer locks, semaphores, false sharing sourced; bounded-queue behaviour from cpp-concurrency/S031; thread pools still unsourced.
+- **RR-004 done (S063)**; **RR-007 done (S067)**; **RR-005 partial:** (a) S064, (c) S066 done; rolling hash S065 (B); longest common prefix only C-rated (S065), sort-and-compare LCP and repeated-substring recipe unsourced.
+- **RR-006 untouched** (needs a person on the live LeetCode site; S059 metadata still unverified).
+- Fetch failures: LeetCode LCP article (403), Codeforces blog 60440 (403), Chalmers DSA book pages (404 / wrong content), cses.fi book (timeout). PDFs (Skiena, Wu-Chao) were extracted locally with a PDF text library.
+- Coverage changes: subtopic 11 independent count 0 -> 1; 14 and 25 and 20 improved as above. The matrix rows above were not rewritten; add S060 to row 11, S061 to 3, S062 to 14, S063 to 8/9/24, S064 to 20, S065 to 25, S066 to 18, S067 to 6/21.
