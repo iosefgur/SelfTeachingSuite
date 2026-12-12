@@ -1,0 +1,27 @@
+{
+  "topic": "cmake",
+  "title": "Modern CMake: from copy-paste to confident builds",
+  "period_days": 10,
+  "level": "intermediate",
+  "daily_minutes": 75,
+  "toolchain": "Python 3 programs that drive cmake 4.4.4 in a temporary directory, configure and script mode only, no compiler (lesson_specs.md, section 2); real builds only in the optional terminal labs",
+  "subtopics": [
+    {"id": "ST01", "title": "The build model: configure, generate, build, and looking inside", "prerequisites": [], "weight": 3, "minutes": 20, "sources": ["S004", "S008", "S026", "S025"], "lessons": ["L01"]},
+    {"id": "ST02", "title": "Generators, configurations and the right terminal on Windows", "prerequisites": ["ST01"], "weight": 3, "minutes": 22, "sources": ["S005", "S031", "S004", "S025"], "lessons": ["L01"]},
+    {"id": "ST03", "title": "Minimum version, version ranges and policies", "prerequisites": ["ST01"], "weight": 2, "minutes": 18, "sources": ["S006", "S032", "S026", "S025"], "lessons": ["L01"]},
+    {"id": "ST04", "title": "Language core: variables, quoting, lists, conditions, loops", "prerequisites": ["ST01"], "weight": 3, "minutes": 21, "sources": ["S001", "S002", "S008", "S025"], "lessons": ["L02"]},
+    {"id": "ST05", "title": "Functions, macros and scope", "prerequisites": ["ST04"], "weight": 2, "minutes": 19, "sources": ["S001", "S026", "S025"], "lessons": ["L02"]},
+    {"id": "ST06", "title": "Cache variables and options", "prerequisites": ["ST01", "ST04"], "weight": 3, "minutes": 20, "sources": ["S003", "S004", "S026", "S025"], "lessons": ["L02"]},
+    {"id": "ST07", "title": "Targets: library types, alias and imported targets", "prerequisites": ["ST01", "ST04"], "weight": 3, "minutes": 18, "sources": ["S009", "S027", "S025"], "lessons": ["L03"]},
+    {"id": "ST08", "title": "Usage requirements: PRIVATE, PUBLIC, INTERFACE", "prerequisites": ["ST07"], "weight": 3, "minutes": 23, "sources": ["S009", "S010", "S027", "S028", "S025"], "lessons": ["L03"]},
+    {"id": "ST09", "title": "Project structure: subdirectories, source lists, headers", "prerequisites": ["ST05", "ST07"], "weight": 2, "minutes": 19, "sources": ["S011", "S028", "S026", "S030", "S025"], "lessons": ["L03"], "flag": "the directory layout itself is a convention from B sources and is not tested as a fact"},
+    {"id": "ST10", "title": "Generator expressions", "prerequisites": ["ST02", "ST08"], "weight": 3, "minutes": 30, "sources": ["S012", "S009", "S025"], "lessons": ["L04"]},
+    {"id": "ST11", "title": "Compiler settings per target: standard, warnings, sanitizers", "prerequisites": ["ST08", "ST10"], "weight": 2, "minutes": 29, "sources": ["S010", "S014", "S029", "S027", "S028"], "lessons": ["L04"]},
+    {"id": "ST12", "title": "Generated files: configure_file, file(GENERATE), custom commands", "prerequisites": ["ST04", "ST10"], "weight": 2, "minutes": 32, "sources": ["S015", "S026", "S025"], "lessons": ["L05"]},
+    {"id": "ST13", "title": "Windows DLLs: export, import library, finding the DLL", "prerequisites": ["ST07", "ST10"], "weight": 2, "minutes": 28, "sources": ["S013", "S009", "S012", "S025"], "lessons": ["L05"], "flag": "three main sources; no exercise can load a DLL, only the optional lab does"},
+    {"id": "ST14", "title": "Testing with CTest", "prerequisites": ["ST07"], "weight": 3, "minutes": 30, "sources": ["S020", "S021", "S025"], "lessons": ["L06"]},
+    {"id": "ST15", "title": "CMake Presets and repeatable command lines", "prerequisites": ["ST02", "ST06"], "weight": 3, "minutes": 29, "sources": ["S007", "S024", "S019", "S025"], "lessons": ["L06"]},
+    {"id": "ST16", "title": "Using dependencies: find_package, FetchContent, vcpkg", "prerequisites": ["ST06", "ST08"], "weight": 3, "minutes": 29, "sources": ["S017", "S018", "S019", "S025"], "lessons": ["L07"], "flag": "vcpkg was not run locally; only its documented mechanism is tested"},
+    {"id": "ST17", "title": "Install and export a package", "prerequisites": ["ST10", "ST16"], "weight": 3, "minutes": 31, "sources": ["S022", "S023", "S032", "S025"], "lessons": ["L07"]}
+  ]
+}
