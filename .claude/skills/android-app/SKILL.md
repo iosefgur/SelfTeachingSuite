@@ -181,6 +181,7 @@ the hosted-server option instead.
 - `DriveStore` has a `LocalFolderStore` implementation used by tests and two simulated
   devices (concurrent answers → no lost events).
 - Build: `npm run build && npx cap sync android && cd android && gradlew assembleDebug`
+- After every APK build, run `npm run apk:copy` (copies it to `android_install/study-debug.apk`) and update the date and course list in `android_install/INSTALL.md`.
   → `android/app/build/outputs/apk/debug/app-debug.apk`; install with `adb install -r`.
 - `pytest apps/studyapp/tests` must still pass.
 - `npm run build:dev` bundles published course packages into the APK. It runs

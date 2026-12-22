@@ -67,7 +67,7 @@ pytest apps/studyapp/tests                                          # must pass 
 python tools/library_index.py build | find "<keywords>" [--top N] # where in library/ to read
 pytest tools/tests                                                  # library index tests
 cd apps/studyapp-android && npm test                                # phone core + parity tests
-cd apps/studyapp-android && npm run build:dev && npx cap sync android && android\gradlew.bat assembleDebug
+cd apps/studyapp-android && npm run build:dev && npx cap sync android && android\gradlew.bat assembleDebug && npm run apk:copy
 ```
 Teacher guide for phone sharing: `apps/studyapp/DRIVE_SHARING.md`.
 

@@ -8,6 +8,7 @@
     "build": "vite build && node scripts/build-web.mjs",
     "build:dev": "vite build && node scripts/build-web.mjs --bundle",
     "android:sync": "cap sync android",
+    "apk:copy": "node -e \"require('fs').copyFileSync('android/app/build/outputs/apk/debug/app-debug.apk','../../android_install/study-debug.apk')\"",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",

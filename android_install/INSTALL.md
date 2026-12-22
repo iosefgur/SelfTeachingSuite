@@ -1,8 +1,8 @@
 # Installing the Study app on an Android phone
 
-`study-debug.apk`: debug build from 2026-12-08 (package `org.selfteaching.study`, app name "Study").
-Bundled courses: cpp-for-c-programmers, coding-interview, claude-code-advanced, cpp-concurrency,
-rust-for-cpp, advanced-cpp, bava-kamma. Self-teaching mode ("I'm teaching myself") is on by default;
+`study-debug.apk`: debug build from 2026-12-12 (package `org.selfteaching.study`, app name "Study").
+Bundled courses: claude-code-advanced, cpp-for-c-programmers, cpp-concurrency, rust-for-cpp,
+advanced-cpp, coding-interview, leetcode-algorithm, git, cmake, bava-kamma. Self-teaching mode ("I'm teaching myself") is on by default;
 untick it in Settings if a teacher grades your open answers.
 
 > This APK contains **bava-kamma**, which is private. Install it only on your own phone, and never
@@ -31,6 +31,6 @@ adb install -r android_install/study-debug.apk
 ```bash
 cd apps/studyapp-android
 npm run build:dev && npx cap sync android && android\gradlew.bat assembleDebug
-copy android\app\build\outputs\apk\debug\app-debug.apk ..\..\android_install\study-debug.apk
+npm run apk:copy    # → android_install/study-debug.apk; then update the date and course list above
 ```
 To leave bava-kamma out, choose the courses with `STUDYAPP_BUNDLE=a,b,...` before `build:dev`.
