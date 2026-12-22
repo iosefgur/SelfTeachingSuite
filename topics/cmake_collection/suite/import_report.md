@@ -1,5 +1,5 @@
 # Import report — cmake
-Imported: 2026-12-12T21:09:33  ·  plan hash `70c2f5aa593cca11`
+Imported: 2026-12-22T13:36:56  ·  plan hash `0ebdba8c1c0b4d74`
 
 | Item | Count |
 |---|---|
@@ -8,8 +8,9 @@ Imported: 2026-12-12T21:09:33  ·  plan hash `70c2f5aa593cca11`
 | exams | 10 |
 | questions | 164 |
 | plan_days | 10 |
+| lectures | 7 |
 
-Retired (no longer in plan/): {'subtopics': 0, 'lessons': 0, 'exams': 0, 'questions': 0}
+Retired (no longer in plan/): {'subtopics': 0, 'lessons': 0, 'exams': 0, 'questions': 0, 'lectures': 0}
 
 ## Questions per subtopic
 | Subtopic | Questions |

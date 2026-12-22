@@ -1,5 +1,5 @@
 # Import report — claude-code-advanced
-Imported: 2026-12-04T08:58:04  ·  plan hash `14f11d22a6a1ffba`
+Imported: 2026-12-22T13:36:52  ·  plan hash `918356739311c461`
 
 | Item | Count |
 |---|---|
@@ -8,8 +8,9 @@ Imported: 2026-12-04T08:58:04  ·  plan hash `14f11d22a6a1ffba`
 | exams | 20 |
 | questions | 217 |
 | plan_days | 21 |
+| lectures | 16 |
 
-Retired (no longer in plan/): {'subtopics': 0, 'lessons': 0, 'exams': 0, 'questions': 0}
+Retired (no longer in plan/): {'subtopics': 0, 'lessons': 0, 'exams': 0, 'questions': 0, 'lectures': 0}
 
 ## Questions per subtopic
 | Subtopic | Questions |

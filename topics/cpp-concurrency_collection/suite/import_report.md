@@ -1,5 +1,5 @@
 # Import report — cpp-concurrency
-Imported: 2026-12-05T21:28:19  ·  plan hash `3543ce97d6e0f698`
+Imported: 2026-12-22T13:37:16  ·  plan hash `0094e48a557f27e8`
 
 | Item | Count |
 |---|---|
@@ -8,8 +8,9 @@ Imported: 2026-12-05T21:28:19  ·  plan hash `3543ce97d6e0f698`
 | exams | 18 |
 | questions | 220 |
 | plan_days | 15 |
+| lectures | 15 |
 
-Retired (no longer in plan/): {'subtopics': 0, 'lessons': 0, 'exams': 0, 'questions': 0}
+Retired (no longer in plan/): {'subtopics': 0, 'lessons': 0, 'exams': 0, 'questions': 0, 'lectures': 0}
 
 ## Questions per subtopic
 | Subtopic | Questions |

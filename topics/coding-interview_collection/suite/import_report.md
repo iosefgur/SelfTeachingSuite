@@ -1,5 +1,5 @@
 # Import report — coding-interview
-Imported: 2026-12-08T20:28:07  ·  plan hash `166f267134a50545`
+Imported: 2026-12-22T13:37:09  ·  plan hash `ca4108a8891e0466`
 
 | Item | Count |
 |---|---|
@@ -8,8 +8,9 @@ Imported: 2026-12-08T20:28:07  ·  plan hash `166f267134a50545`
 | exams | 27 |
 | questions | 430 |
 | plan_days | 30 |
+| lectures | 21 |
 
-Retired (no longer in plan/): {'subtopics': 0, 'lessons': 0, 'exams': 0, 'questions': 0}
+Retired (no longer in plan/): {'subtopics': 0, 'lessons': 0, 'exams': 0, 'questions': 0, 'lectures': 0}
 
 ## Questions per subtopic
 | Subtopic | Questions |

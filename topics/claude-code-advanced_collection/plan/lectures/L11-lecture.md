@@ -1,0 +1,79 @@
+---
+id: L11
+title: "Headless Claude Code (claude -p)"
+minutes: 19
+sources: [S003, S005, S006, S017, S022, S024, S031, S032, S034, S038]
+---
+## Claude without a conversation
+
+Welcome to the lecture on headless Claude Code. So far you have always sat in front of an interactive session, reading prompts and approving actions. Headless mode removes you from the loop. You start Claude with the dash p flag, which stands for print mode, give it a prompt, and it does one non-interactive run, prints a result and exits [S032]. That is what makes scripts, scheduled jobs and the continuous integration pipelines of the next lesson possible.
+
+But taking the human out changes two things. First, nobody is there to answer a permission prompt, so you must decide in advance what happens to calls that would ask. Second, a script has to read Claude's output reliably, so you need machine-readable formats and you must know their quirks. Today has five parts: the basics of print mode, the output formats, structured output, tool control and bounds, and finally bare mode and the danger of running in an untrusted repository.
+
+## Print mode basics
+
+Let us start with what "success" means for a headless run. The exit status is zero on success and non-zero on failure, and an invalid flag is reported on standard error before the run even starts [S032].
+
+If the process receives SIGTERM, it ends with no result recorded. The turn in progress stays unfinished, Bash process trees are killed, and session-end hooks still run. If you want the turn to end cleanly, send SIGINT instead [S032].
+
+Input can be piped in on standard input, and that is the normal way to hand Claude a diff or a log. For example, you pipe the output of `git diff` against main into a print-mode run with a prompt asking about it [S032][S031]. Piped input is capped, though, and a run over the cap exits with a non-zero status [S032].
+
+Then there is background work at exit. Before it exits, a print-mode run waits for background commands, subagents, workflows, monitor watches and loop wakeups, up to a ceiling. Reaching the budget limit stops background work [S032]. Here is a subtle trap: a command that was moved to the background because it hit its timeout can let the run exit with status zero before that command has finished. So for long builds, raise the default Bash timeout through its environment variable [S032]. And background work done by MCP servers is not awaited at all.
+
+Next, the starting mode. A print-mode run, like the Agent SDK, starts in Manual mode, not in auto mode. This is the handbook's correction N1, valid from version 2.1.302 [S003][S017][S032]. In a Manual headless run, a call that needs approval is denied, not asked, unless a permission-request hook or some other mechanism approves it.
+
+Finally, slash commands. User skills and commands work in a headless prompt when you write them with a slash, but skills that come from MCP servers do not, and terminal-only commands such as login are unavailable [S032].
+
+## Output formats
+
+The output format flag takes three values: text, which is the default, json, and stream-json [S032].
+
+With json, you get one object at the end. It contains the result text, the session ID, the usage, the total cost in dollars, and a breakdown of cost per model. If any tool calls were denied, a field called `permission_denials` lists them [S032].
+
+With stream-json, you get newline-delimited JSON: one JSON event per line, as the run happens. You add the verbose flag, and optionally a flag for partial messages if you want token-by-token deltas [S032]. Three kinds of event are especially useful. The system event with the subtype init comes first and lists the model, the tools, the MCP servers and the plugins. A CI step can fail on its plugin errors or MCP server errors, which matters because invalid entries in an MCP config file are otherwise skipped silently when standard error is captured. A system event for API retries carries the attempt number and an error category, such as rate limit or overloaded. And messages that come from subagents carry a parent tool-use ID, so you can tell them apart [S032].
+
+One rule for parsing streams deserves to be said twice: find result messages by their type, and take the last one. A task notification can start another turn after a result message has already appeared, so the first result in the stream is not necessarily the final answer [S032].
+
+The lesson's third example is a small Python program that shows this. It reads a short, abridged stream embedded in the program: an init event listing three read tools and an empty list of MCP server errors, then two result messages, as if a task notification had started a second turn. The program goes through the lines, remembers the init event, and keeps overwriting its saved result so that it ends up with the last one. It then prints the tools, the number of server errors, the final answer text and its cost, and the status OK. If you change the empty error list to contain one connection error, the status becomes FAIL. That is exactly how a CI step fails fast on a broken server [S032].
+
+## Structured output
+
+Often a script wants not prose but data. For that you combine the json output format with a JSON Schema flag, passing the schema as a string. Claude's answer then lands in a field called `structured_output` [S032]. Four rules go with it [S032]. An invalid schema stops the run with an error saying the schema is not valid. The schema keyword `format` is treated as an annotation only and is not enforced. If Claude declines to answer, the structured output field is absent, so always check that it exists before you use it. And the feature works in print mode only.
+
+The lesson's second example makes the third rule concrete. A schema asks for an object with an array of strings called functions, and the prompt asks Claude to extract the top-level function names from the progress tool. When Claude answers, the field holds the list. When it declines, for example because the file is missing, the field is simply not there, and only the result text explains why. A script that blindly indexes into the structured output field crashes on exactly the runs you most need to notice. The example's one-line Python check therefore prints the functions if the field exists, and otherwise prints a "no structured output" marker followed by the result text [S032].
+
+A practical warning for Windows. PowerShell passes JSON to native programs differently from bash [S032]. Two forms are reliable. In Git Bash, you substitute the contents of a schema file with `cat` inside a double-quoted argument. In PowerShell, you read the schema from a file into a variable and pass the variable. If the quotes still get mangled, switch to Git Bash.
+
+## Tool control and bounds
+
+Now the question of what a headless run may do. The allowed tools flag pre-approves tools, using the same rule syntax as permission settings. For instance, you can allow Read, Grep and Glob, plus Bash for `npm run test` followed by a space and a star [S032]. That space matters. With the space, the rule matches `npm run test --watch`. Without the space, it also matches a different command, `npm run test-e2e` [S032]. And remember that pre-approval is not a whitelist. Tools you did not list still run if they need no approval in the first place, reads in the working directory for example [S032].
+
+A different flag, simply called tools, restricts which built-in tools exist at all. You can give it an empty string for none, the word default, or a list. It does not touch MCP tools; to remove those, disallow the pattern of all tools whose names start with `mcp` and two underscores [S032]. One platform difference: on macOS, Linux and WSL the default tool set leaves out Glob and Grep, but native Windows keeps them [S032]. The Agent SDK cookbook describes the same split: the tools option decides which tools exist, and the allowed tools option decides which run without prompting. Restricting both to Read, Glob and Grep makes an agent read-only [S038].
+
+So what happens to a call that would normally prompt [S032][S024][S022]? In Manual mode, the headless default, it is denied, unless a permission-request hook or another mechanism approves it. In the mode called don't ask, anything that would prompt is denied, while reads in the working directories and read-only commands still run; this is the mode for locked-down CI. With the flag that sets permission prompts to none, available from version 2.1.259 and valid for one run only, prompts are denied unless a permission-request hook allows them, Claude is told not to retry, and the tool for asking the user questions is removed. These denials appear as permission-denied events and in the denials list. If you want the same behaviour persistently, there is a setting that denies instead of prompting. And in auto mode, a classifier decides; a blocked action is denied and the run continues [S022].
+
+Then bounds. The maximum budget flag, in US dollars, works in print mode only, and it is a client-side estimate [S032][S034]. Spending by subagents counts. And because the check runs after each response, spend can go past the cap, so leave headroom. When the cap is reached, new subagents fail with a message saying the budget limit has been reached. What about a maximum number of turns? That flag appears in the documentation's table of flags, but not in the help output of version 2.1.318. The handbook's rule here is useful well beyond this case: a help string shows what is supported, but it never proves that an unlisted flag is refused [S032][S017]. This course simply bounds runs with the budget flag.
+
+A few other flags are worth knowing [S032]. A restricted flag is meant for evaluation harnesses: it removes web fetching and the command and code tools, loads only managed settings plus what you pass explicitly, and refuses bypass mode. A safe-mode flag switches customisations off while leaving authentication, tools and permissions normal. And there are two flags for the system prompt: one replaces it entirely, which also drops the git status snapshot, and one appends to it.
+
+Before any unattended run, the documentation suggests a checklist of five questions [S022]. What is "done"? Can it check itself? What may it touch? What stops it? And where does the result go, and who signs off?
+
+The lesson's first example answers these questions for a diff review. In Git Bash, you pipe the diff against main into a print-mode run that asks for the risky changes, most severe first. The output format is json, the allowed tools are the three read tools, the permission mode is don't ask, and the budget is thirty cents, with the output redirected into a file. A one-line Python command then prints the result, the cost and any denials. The diff arrives on standard input, the don't-ask mode turns every would-be prompt into a denial so the run can never hang waiting for you, and the result and cost come straight from the JSON object [S032]. One more instruction from the lesson: run it in a disposable worktree, because without the bare flag, the repository's hooks and MCP file would load [S032]. And that brings us to the last part.
+
+## Bare mode and untrusted repositories
+
+The bare flag skips auto-discovery of hooks, skills, custom commands, subagents, MCP servers, auto memory and CLAUDE.md [S032]. Some things still hold, though [S032]. Settings files and their permission rules are still read. Authentication comes only from the Anthropic API key environment variable or from an API key helper given in settings passed on the command line; your Pro or Max login is not used. Hooks never run in bare mode, not even hooks you pass explicitly with settings or through a plugin. And any extras, such as settings, an MCP config, agents, an appended system prompt or a plugin directory, must be passed explicitly. The documentation recommends it: "`--bare` is the recommended mode for scripted and SDK calls that don't need hooks, and will become the default for `-p` in a future release." [S032]
+
+Why does this matter so much? Because without the bare flag, a print-mode run trusts the folder it runs in. It runs the hooks in the project's settings file and connects the servers in the project's MCP file, even in a folder you never trusted. There is no trust dialog and no per-server approval [S032][S005]. The handbook warns that a pipeline that checks out a branch and runs Claude headless in it "connects whatever that branch's .mcp.json names." [S005] A skill's tool grant is applied in such a run too [S005]. All of these are prompt injection paths: the repository you are analysing can bring its own code and its own tools.
+
+So how do you harden a run in an untrusted checkout [S005][S032][S006]? Use the bare flag, if you have an API key and need no hooks or skills. Or restrict the setting sources, for example to user settings only, so the project's settings are left out. Use the strict MCP config flag, so only servers you pass explicitly connect. Put a named server in the disabled list. And disable all hooks through settings, keeping in mind that this setting is subject to settings precedence.
+
+A last word on sessions. A flag for no session persistence, in print mode only, keeps no transcript [S032]. To chain runs, capture the session ID from the JSON output and pass it to the resume flag, which finds the session by ID across projects. The continue flag, by contrast, simply picks the most recent session [S032].
+
+## Beliefs to unlearn
+
+Let me close with the mistaken beliefs that this lesson is designed to correct, because each of them causes real failures in scripts. First, people believe that a headless run asks before running a repository's hooks or connecting its MCP servers. It does not, even in a folder you never trusted [S032][S005]. Second, people believe bare mode uses their Pro or Max login. It uses only an API key, from the environment variable or from a key helper [S032]. Third, people believe that bare mode still runs hooks they pass explicitly in settings. Hooks never run in bare mode [S032]. Fourth, people believe the structured output field is always present. It is absent whenever Claude declines [S032]. Fifth, people treat a Bash rule without a space before the star as equivalent to one with the space; without the space it matches more commands than you meant [S032]. Sixth, people treat the budget flag as a hard billing cap, when it is a client-side estimate checked after each response [S032][S034]. Seventh, people think the tools flag blocks MCP tools, when it restricts only the built-in ones [S032]. And finally, people take the first result message in a stream as the final one, or assume that a flag missing from the help output is unsupported. Take the last result, and treat help text as evidence of support, never as proof of refusal [S032][S017].
+
+## Recap
+
+A print-mode run starts in Manual mode and denies any call that needs approval, and exit codes, SIGTERM with no result recorded, and background work at exit all shape what success really means. The json format gives you the result, session ID, cost and permission denials, while in a stream you find events by type and always take the last result. A JSON schema puts the answer in the structured output field, which is missing when Claude declines, so always check for it. The allowed tools flag pre-approves, with a space before the star, the tools flag limits only which built-ins exist, the don't-ask mode and the no-prompts flag deny instead of asking, and the budget is an estimate that can overshoot. Without the bare flag, a headless run executes a repository's hooks and connects its MCP servers without asking, so harden runs in untrusted checkouts with bare mode or with restricted setting sources, strict MCP config and disabled hooks, and chain runs by resuming the captured session ID.

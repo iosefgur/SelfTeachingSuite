@@ -1,7 +1,7 @@
 ---
 id: L03
 title: "Branches, conflicts and rebase"
-minutes: 16
+minutes: 15
 sources: [S001, S002, S006, S008, S009, S010, S011, S013, S014]
 ---
 ## Branches are cheap, so use them
@@ -62,7 +62,7 @@ Now the swap of ours and theirs makes sense. A rebase starts at the new base and
 
 If a commit does not apply cleanly, the rebase pauses, and the loop is short [S011]: resolve the conflict and add the file, then run `git rebase --continue`. If you decide the commit being applied should be dropped, `--skip` drops it and goes on. And `--abort` restores everything to the state before the rebase began [S011]. A long topic may stop several times, once for each commit that conflicts.
 
-Sometimes a topic was started on the wrong branch. For that, rebase has a three-argument form with `--onto`: a new base, an upstream, and a branch. Read it as: take the commits that are on the branch but not on the upstream, and replay them on the new base [S010][S011]. Naming the branch also switches to it first [S011]. The lesson's picture: you have a `ui` branch with commits P and Q, and on top of Q you started an `icons` branch with one commit R. The icons work does not actually need P and Q. Rebasing with `--onto main`, upstream `ui`, branch `icons` takes just R and replays it directly on `main`, while `ui` stays where it was.
+Sometimes a topic was started on the wrong branch. For that, rebase has a three-argument form with `--onto`: a new base, an upstream, and a branch. Read it as: take the commits that are on the branch but not on the upstream, and replay them on the new base [S010][S011]. Naming the branch also switches to it first [S011]. The lesson's picture: a branch `hotfix` was started on top of `release-2`, but the fix really belongs on `release-1`. Using `release-1` as the new base and `release-2` as the upstream replays only the hotfix commits on `release-1`, while `release-2` stays where it was.
 
 ## The golden rule
 

@@ -1,5 +1,5 @@
 # Import report — cpp-for-c-programmers
-Imported: 2026-12-04T08:58:06  ·  plan hash `d227fd8bdced5028`
+Imported: 2026-12-22T13:37:24  ·  plan hash `048c438178fd7ac7`
 
 | Item | Count |
 |---|---|
@@ -8,8 +8,9 @@ Imported: 2026-12-04T08:58:06  ·  plan hash `d227fd8bdced5028`
 | exams | 18 |
 | questions | 264 |
 | plan_days | 21 |
+| lectures | 14 |
 
-Retired (no longer in plan/): {'subtopics': 0, 'lessons': 0, 'exams': 0, 'questions': 0}
+Retired (no longer in plan/): {'subtopics': 0, 'lessons': 0, 'exams': 0, 'questions': 0, 'lectures': 0}
 
 ## Questions per subtopic
 | Subtopic | Questions |

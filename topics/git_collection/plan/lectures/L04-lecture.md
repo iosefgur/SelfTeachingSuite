@@ -1,7 +1,7 @@
 ---
 id: L04
 title: "Undo, tidy up, recover"
-minutes: 16
+minutes: 15
 sources: [S001, S002, S006, S010, S011, S012, S013, S014, S015]
 ---
 ## Mistakes are normal
@@ -62,7 +62,7 @@ The lesson's fourth example is worth hearing in full. You write a manual: commit
 
 The reflog has three limits. It is local: it is not shared with other repositories [S014]. It is temporary: entries are kept for about ninety days, or about thirty days if the commit is no longer reachable [S014]. And it covers commits only: uncommitted changes destroyed by a hard reset do not come back [S012]. There is one small exception. Content you had staged was already stored as a blob [S001], so the tool `git fsck` may still find it [S015]; but do not rely on that.
 
-A deleted branch takes its own reflog with it. So look in the reflog of HEAD instead: you were on that branch when you made its commits, so HEAD's log remembers them. And if no reflog helps, `git fsck` with the option `--full` lists dangling commits, those that nothing points to [S015].
+A deleted branch takes its own reflog with it. The log of HEAD is a separate log. And if no reflog helps, `git fsck` with the option `--full` lists dangling commits, those that nothing points to [S015].
 
 ## Parking work with the stash
 

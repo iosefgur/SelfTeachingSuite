@@ -1,7 +1,7 @@
 ---
 id: L05
 title: "Remotes, review and targeted tools"
-minutes: 16
+minutes: 15
 sources: [S001, S006, S008, S016, S017, S018, S019, S020, S021, S022, S023, S024, S025, S027, S029]
 ---
 ## Working with other people
@@ -42,7 +42,7 @@ One practical surprise follows from squash merges. After a squash, the commits o
 
 Which branches does a team need? There are a few answers. In trunk-based development, everybody integrates into one shared branch, at least daily, and topic branches live only briefly [S020]. This needs good automatic tests, run by continuous integration, and techniques such as feature flags that hide unfinished work so that the trunk stays releasable [S020]. Other teams use long-lived branches that mark levels of stability, for example a `develop` branch and a `main` branch [S008]. And a small project needs only `main` plus topic branches [S018]. The behaviour of hosting services in this lecture was checked for GitHub; other hosts may differ.
 
-The lesson closes the section with a complete story. You create a branch to fix a timeout, commit, and push it with an upstream. You open a pull request. A review asks for a named constant, so you commit and push again. Meanwhile a colleague's pull request is merged, so you fetch, rebase your branch onto the new `origin/main`, and push with a lease; that is allowed because the branch is yours alone. The PR is merged with a merge commit and the branch is deleted on the host. You switch to `main`, pull with `--ff-only` as a safety catch, delete your local branch, which now succeeds because the merge commit reaches your commits, and fetch with `--prune` to remove the stale remote-tracking ref [S019][S018][S017].
+The lesson closes the section with a complete story of one fix, from the first commit to the clean-up after the merge. In it, a colleague's pull request lands first, so you fetch, rebase your branch onto the new `origin/main`, and push with a lease; that is allowed because the branch is yours alone. Afterwards the local branch, which now counts as merged, and the stale remote-tracking ref both have to be tidied up. Write the whole command sequence yourself in the lesson's question [S019][S018][S017].
 
 ## Targeted tools
 
@@ -54,7 +54,7 @@ Bisect answers the question: which commit broke it? Git performs a binary search
 
 Keep the test script outside the repository, because bisect checks out old commits, and your script must not change with them [S021]. A useful pattern for compiled projects is: build, and if the build fails, exit with one hundred and twenty-five; otherwise run the test [S021]. A commit that does not compile tells you nothing about your bug, so it should be skipped, not judged. The lesson's second program shows exactly this: six commits of an engine project, where a cache size fell from five hundred and twelve to sixteen, and one commit in between does not build. Bisect skips the broken commit, tests another one as good, the next one as bad, and correctly names "tune memory" as the first bad commit. When you are done, always run `git bisect reset`; otherwise you stay on a detached HEAD [S021].
 
-A worktree gives you a second working directory. `git worktree add` with a new branch name and a path creates another working tree for the same repository. It has its own HEAD and its own index, but it shares the objects and the refs [S022]. Why is that valuable? Imagine you are halfway through a refactoring in a large C++ project, and an urgent fix comes in. Instead of stashing and rebuilding everything, you open a second worktree, make the fix there, and your half-finished work and its build directory stay untouched [S022]. The lesson's third program does exactly this: the fix is committed in the second directory, it is visible at once from the first, because refs are shared, and the unfinished edit is still in place. A branch can be checked out in only one worktree at a time; for a throw-away tree, use the detach option. Clean up with `git worktree remove`, which deletes the directory but keeps the branch [S022].
+A worktree gives you a second working directory. `git worktree add` with a new branch name and a path creates another working tree for the same repository. It has its own HEAD and its own index, but it shares the objects and the refs [S022]. Why is that valuable? Imagine you want to run a long test suite on one branch while you keep editing on another. Each directory keeps its own files and its own build output [S022]. The lesson's third program shows that a commit made in the second directory is visible at once from the first, because refs are shared, while uncommitted edits stay where they are. A branch can be checked out in only one worktree at a time; for a throw-away tree, use the detach option. Clean up with `git worktree remove`, which deletes the directory but keeps the branch [S022].
 
 Tags give a commit a name that stays. A lightweight tag is only a ref. An annotated tag, created with the option `-a` and a message, is a real object that records the tagger, the date and the message [S001]. Remember that `git push` does not send tags by default [S001]. Push a tag by name, or use `--follow-tags`, which sends annotated tags that belong to the commits you push [S001][S017]. And deleting a tag locally does not delete it on the remote [S001].
 

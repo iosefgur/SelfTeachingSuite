@@ -1,5 +1,5 @@
 # Import report — leetcode-algorithm
-Imported: 2026-12-10T17:10:53  ·  plan hash `ef5a3070c86c26c7`
+Imported: 2026-12-22T13:37:29  ·  plan hash `77902867393d8978`
 
 | Item | Count |
 |---|---|
@@ -8,8 +8,9 @@ Imported: 2026-12-10T17:10:53  ·  plan hash `ef5a3070c86c26c7`
 | exams | 14 |
 | questions | 175 |
 | plan_days | 14 |
+| lectures | 11 |
 
-Retired (no longer in plan/): {'subtopics': 0, 'lessons': 0, 'exams': 0, 'questions': 0}
+Retired (no longer in plan/): {'subtopics': 0, 'lessons': 0, 'exams': 0, 'questions': 0, 'lectures': 0}
 
 ## Questions per subtopic
 | Subtopic | Questions |

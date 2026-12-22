@@ -1,5 +1,5 @@
 # Import report — rust-for-cpp
-Imported: 2026-12-05T21:48:13  ·  plan hash `562551ad21e7b126`
+Imported: 2026-12-22T13:37:36  ·  plan hash `4b831fa4adc77e01`
 
 | Item | Count |
 |---|---|
@@ -8,8 +8,9 @@ Imported: 2026-12-05T21:48:13  ·  plan hash `562551ad21e7b126`
 | exams | 21 |
 | questions | 249 |
 | plan_days | 18 |
+| lectures | 18 |
 
-Retired (no longer in plan/): {'subtopics': 0, 'lessons': 0, 'exams': 0, 'questions': 0}
+Retired (no longer in plan/): {'subtopics': 0, 'lessons': 0, 'exams': 0, 'questions': 0, 'lectures': 0}
 
 ## Questions per subtopic
 | Subtopic | Questions |

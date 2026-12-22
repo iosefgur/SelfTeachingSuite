@@ -1,5 +1,5 @@
 # Import report — advanced-cpp
-Imported: 2026-12-06T11:41:34  ·  plan hash `74835b57a9f65ee1`
+Imported: 2026-12-22T13:36:37  ·  plan hash `23e2a27d6e98abde`
 
 | Item | Count |
 |---|---|
@@ -8,8 +8,9 @@ Imported: 2026-12-06T11:41:34  ·  plan hash `74835b57a9f65ee1`
 | exams | 13 |
 | questions | 206 |
 | plan_days | 14 |
+| lectures | 11 |
 
-Retired (no longer in plan/): {'subtopics': 0, 'lessons': 0, 'exams': 0, 'questions': 0}
+Retired (no longer in plan/): {'subtopics': 0, 'lessons': 0, 'exams': 0, 'questions': 0, 'lectures': 0}
 
 ## Questions per subtopic
 | Subtopic | Questions |
