@@ -36,3 +36,6 @@ android_install/*.apk
 
 # Generated library index (tools/library_index.py)
 .cache/
+
+# Exported lecture MP3s (python -m apps.studyapp lecture-audio)
+topics/*/suite/audio/

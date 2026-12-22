@@ -35,6 +35,14 @@ export function createTts() {
   const listeners: (() => void)[] = [];
   let current: Utterance | null = null;
   let token = 0;
+  /**
+   * The last native stop(). The next speak() waits for it: cancel() followed at once by speak() (the lecture
+   * player does this on every jump, part change and speed change) must not let a late stop() cut the new piece.
+   */
+  let stopping: Promise<unknown> = Promise.resolve();
+  const stopNative = () => {
+    stopping = TextToSpeech.stop().catch(() => undefined);
+  };
 
   const tts = {
     Utterance,
@@ -52,13 +60,13 @@ export function createTts() {
       token++;
       current = null;
       tts.paused = false;
-      void TextToSpeech.stop().catch(() => undefined);
+      stopNative();
     },
     pause() {
       if (!current) return;
       token++;
       tts.paused = true;
-      void TextToSpeech.stop().catch(() => undefined);
+      stopNative();
     },
     resume() {
       if (!tts.paused || !current) return;
@@ -73,25 +81,30 @@ export function createTts() {
     const t = ++token;
     const lang = u.lang || (u.voice ? u.voice.lang : "en-US");
     const voiceIndex = u.voice ? voices.indexOf(u.voice) : -1;
-    TextToSpeech.speak({
+    const options = {
       text: u.text,
       lang: LANG_FIX[lang.slice(0, 2).toLowerCase()] && lang.length === 2 ? LANG_FIX[lang] : lang,
       rate: u.rate || 1,
       pitch: u.pitch || 1,
       volume: u.volume ?? 1,
       voice: voiceIndex >= 0 ? voiceIndex : undefined,
-      category: "playback",
-    })
-      .then(() => {
-        if (t !== token || tts.paused) return;
-        current = null;
-        u.onend?.({});
-      })
-      .catch((e: unknown) => {
+      category: "playback" as const,
+    };
+    void (async () => {
+      try {
+        await stopping; // a cancel()/pause() just before must finish first
+        if (t !== token) return;
+        await TextToSpeech.speak(options);
+      } catch (e) {
         if (t !== token || tts.paused) return;
         current = null;
         u.onerror?.({ error: String((e as Error)?.message ?? e) });
-      });
+        return;
+      }
+      if (t !== token || tts.paused) return;
+      current = null;
+      u.onend?.({}); // the lecture player speaks the next piece / paragraph / part from here
+    })();
   }
 
   TextToSpeech.getSupportedVoices()

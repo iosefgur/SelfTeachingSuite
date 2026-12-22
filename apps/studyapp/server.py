@@ -12,6 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import progress_bridge as pb
+from . import restudy as rs
 from . import runner
 from . import sessions as ss
 from .citations import LIBRARY_TYPES
@@ -54,7 +55,15 @@ class ExamSubmit(BaseModel):
 
 
 class StudentSettings(BaseModel):
-    self_teaching: bool
+    self_teaching: bool | None = None
+    repetition_mode: str | None = None               # normal | light | off
+    session_repetition_cap: int | None = None        # 0 = no cap
+    block_new_when_struggling: bool | None = None
+
+
+class Snooze(BaseModel):
+    subtopic_id: str
+    days: int = 1                                    # 1 = skip today; the UI offers 1, 3 and 7
 
 
 class SelfGrade(BaseModel):
@@ -184,9 +193,10 @@ def create_app(topic: Topic, run_enabled: bool = True, allowed_hosts: set[str] |
         return {"student": {"name": s["name"], "slug": s["slug"], "start_date": s["start_date"]},
                 "plan_day": day, "period_days": m["period_days"],
                 "today": {"type": today["type"], "lessons": json.loads(today["lessons"]), "exam_id": today["exam_id"]} if today else None,
-                "progress": prog, "due": [{"id": k, **v} for k, v in ss.P.due_list(prog)],
+                "progress": prog, "due": [{"id": k, **v} for k, v in ss.effective_due(conn, s, prog)],
+                "repetition": {**ss.repetition_settings(s), "snoozed": ss.snooze_list(conn, s["id"])},
                 "active_session": dict(active) if active else None, "pending_grading": pending, "unseen_notes": notes,
-                "lessons_total": total_lessons, "work_today": has_new or bool(ss.P.due_list(prog)), "can_go_ahead": has_ahead,
+                "lessons_total": total_lessons, "work_today": has_new or bool(ss.effective_due(conn, s, prog)), "can_go_ahead": has_ahead,
                 "feedback": unseen_feedback(conn, s["id"]), "self_teaching": pb.is_self_teaching(s),
                 "to_self_grade": to_self_grade(conn, s) if pb.is_self_teaching(s) else []}
 
@@ -204,8 +214,48 @@ def create_app(topic: Topic, run_enabled: bool = True, allowed_hosts: set[str] |
 
     @app.put("/api/students/{slug}/settings")
     def student_settings(slug: str, body: StudentSettings, conn=Depends(db)):
-        s = pb.set_self_teaching(conn, student_or_404(conn, slug)["slug"], body.self_teaching)
-        return {"self_teaching": pb.is_self_teaching(s)}
+        s = student_or_404(conn, slug)
+        if body.self_teaching is not None:
+            s = pb.set_self_teaching(conn, s["slug"], body.self_teaching)
+        changes = {}
+        if body.repetition_mode is not None:
+            if body.repetition_mode not in ss.REPETITION_MODES:
+                raise ValueError(f"repetition_mode must be one of {', '.join(ss.REPETITION_MODES)}")
+            changes["repetition_mode"] = body.repetition_mode
+        if body.session_repetition_cap is not None:
+            if not 0 <= body.session_repetition_cap <= 100:
+                raise ValueError("session_repetition_cap must be 0 (no cap) to 100")
+            changes["session_repetition_cap"] = body.session_repetition_cap
+        if body.block_new_when_struggling is not None:
+            changes["block_new_when_struggling"] = body.block_new_when_struggling
+        if changes:
+            s = pb.update_profile(conn, s["slug"], changes)
+        return {"self_teaching": pb.is_self_teaching(s), **ss.repetition_settings(s)}
+
+    @app.post("/api/students/{slug}/snooze")
+    def snooze(slug: str, body: Snooze, conn=Depends(db)):
+        """Skip a subtopic's repetitions for `days` days; its unanswered repetition items leave the active session."""
+        return ss.snooze_subtopic(conn, student_or_404(conn, slug), body.subtopic_id, body.days)
+
+    @app.delete("/api/students/{slug}/snooze/{subtopic_id}")
+    def unsnooze(slug: str, subtopic_id: str, conn=Depends(db)):
+        ss.unsnooze_subtopic(conn, student_or_404(conn, slug), subtopic_id)
+        return {"ok": True}
+
+    # ------------------------------------------------------------ restudy + lectures (read-only, no progress change)
+    @app.get("/api/restudy/lessons")
+    def restudy_lessons(student: str | None = None, conn=Depends(db)):
+        if student:
+            student_or_404(conn, student)
+        return rs.list_lessons(conn, topic, student)
+
+    @app.get("/api/restudy/lessons/{lesson_id}")
+    def restudy_lesson(lesson_id: str, conn=Depends(db)):
+        return rs.lesson_view(conn, lesson_id)
+
+    @app.get("/api/restudy/lessons/{lesson_id}/lecture")
+    def restudy_lecture(lesson_id: str, conn=Depends(db)):
+        return rs.lecture_view(conn, lesson_id)
 
     @app.post("/api/answers/{answer_id}/self-grade")
     def self_grade(answer_id: int, body: SelfGrade, conn=Depends(db)):

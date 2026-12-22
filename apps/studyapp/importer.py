@@ -15,6 +15,7 @@ from pathlib import Path
 from .citations import link_checks, link_citations, load_sources
 from .config import Topic
 from .db import connect, now
+from .lectures import parse_lecture
 from .render import md_to_html
 
 QUESTION_TYPES = {"mcq", "true-false", "short", "explain", "exercise"}
@@ -291,9 +292,14 @@ def parse_lesson(path: Path, res: ImportResult, subtopic_ids: set[str], sources:
     lesson = {
         "id": lid, "title": title, "subtopics": json.dumps(subs), "body_md": body,
         "chunks": json.dumps(chunks, ensure_ascii=False), "summary_html": md_to_html(summary_md),
-        "is_remedial": 1 if re.match(r"^L\d+R$", lid) else 0,
+        "is_remedial": 1 if re.match(r"^L\d+R$", lid) else 0, "minutes": lesson_minutes(fm.get("minutes")),
     }
     return lesson, questions
+
+
+def lesson_minutes(v) -> int | None:
+    m = re.match(r"\s*(\d+)", str(v or ""))
+    return int(m.group(1)) if m else None
 
 
 def exam_kind(eid: str) -> str:
@@ -409,6 +415,16 @@ class ParsedPlan:
     exams: list
     questions: list          # de-duplicated
     days: list
+    lectures: list = field(default_factory=list)     # plan/lectures/L##-lecture.md (optional)
+
+
+def _lesson_ids_on_disk(plan: Path) -> list[tuple[str]]:
+    """Lesson IDs of every lesson file (validating a lecture alone must still know the lessons)."""
+    ids = []
+    for p in (plan / "lessons").glob("*.md"):
+        fm, _, _ = split_front_matter(p.read_text(encoding="utf-8"))
+        ids.append((fm.get("id") or p.stem.split("-")[0],))
+    return ids
 
 
 def parse_plan(topic: Topic, res: ImportResult, only: set[str] | None = None) -> ParsedPlan:
@@ -437,6 +453,21 @@ def parse_plan(topic: Topic, res: ImportResult, only: set[str] | None = None) ->
             exams.append(exam)
             questions += qs
 
+    lectures, lecture_seen = [], {}
+    lesson_ids = {l["id"] for l in lessons}
+    if only is None or any(n.endswith("-lecture.md") for n in only):
+        known = lesson_ids | {r[0] for r in _lesson_ids_on_disk(plan)} if only else lesson_ids
+        for p in sorted((plan / "lectures").glob("*.md")) if (plan / "lectures").is_dir() else []:
+            if wanted(p):
+                lec = parse_lecture(p, res.problem, known, sources)
+                if lec is None:
+                    continue
+                if lec["lesson_id"] in lecture_seen:
+                    res.problem(p, 1, f"{lec['lesson_id']}: a second lecture for the same lesson — skipped")
+                    continue
+                lecture_seen[lec["lesson_id"]] = p
+                lectures.append(lec)
+
     unique_q, seen = [], {}
     for q in questions:
         if q["id"] in seen:
@@ -452,7 +483,7 @@ def parse_plan(topic: Topic, res: ImportResult, only: set[str] | None = None) ->
             for lid in json.loads(d["lessons"]):
                 if lid not in lesson_ids:
                     res.problem("plan/teaching_plan.md", 0, f"day {d['day']} references missing lesson {lid}")
-    return ParsedPlan(meta, subtopics, lessons, exams, unique_q, days)
+    return ParsedPlan(meta, subtopics, lessons, exams, unique_q, days, lectures)
 
 
 def import_topic(topic: Topic) -> ImportResult:
@@ -464,7 +495,7 @@ def import_topic(topic: Topic) -> ImportResult:
     conn = connect(topic.db_path)
     try:
         with conn:
-            for t in ("subtopics", "lessons", "exams", "questions"):
+            for t in ("subtopics", "lessons", "exams", "questions", "lectures"):
                 conn.execute(f"UPDATE {t} SET retired = 1")
             for i, s in enumerate(subtopics):
                 conn.execute(
@@ -476,10 +507,17 @@ def import_topic(topic: Topic) -> ImportResult:
                      json.dumps(s.get("prerequisites", [])), i))
             for l in lessons:
                 conn.execute(
-                    """INSERT INTO lessons (id, title, subtopics, body_md, chunks, summary_html, is_remedial, retired)
-                       VALUES (:id,:title,:subtopics,:body_md,:chunks,:summary_html,:is_remedial,0)
+                    """INSERT INTO lessons (id, title, subtopics, body_md, chunks, summary_html, is_remedial, minutes, retired)
+                       VALUES (:id,:title,:subtopics,:body_md,:chunks,:summary_html,:is_remedial,:minutes,0)
                        ON CONFLICT(id) DO UPDATE SET title=excluded.title, subtopics=excluded.subtopics, body_md=excluded.body_md,
-                         chunks=excluded.chunks, summary_html=excluded.summary_html, is_remedial=excluded.is_remedial, retired=0""", l)
+                         chunks=excluded.chunks, summary_html=excluded.summary_html, is_remedial=excluded.is_remedial,
+                         minutes=excluded.minutes, retired=0""", l)
+            for lec in pp.lectures:
+                conn.execute(
+                    """INSERT INTO lectures (lesson_id, title, minutes, sources, parts, retired)
+                       VALUES (:lesson_id,:title,:minutes,:sources,:parts,0)
+                       ON CONFLICT(lesson_id) DO UPDATE SET title=excluded.title, minutes=excluded.minutes,
+                         sources=excluded.sources, parts=excluded.parts, retired=0""", lec)
             for e in exams:
                 conn.execute(
                     """INSERT INTO exams (id, kind, title, lesson_id, retired) VALUES (:id,:kind,:title,:lesson_id,0)
@@ -507,14 +545,14 @@ def import_topic(topic: Topic) -> ImportResult:
                      period_days=excluded.period_days, daily_minutes=excluded.daily_minutes, level=excluded.level""",
                 (meta.get("topic", topic.slug), res.plan_hash, now(), period, int(meta.get("daily_minutes") or 45), meta.get("level")))
         retired = {t: conn.execute(f"SELECT COUNT(*) FROM {t} WHERE retired = 1").fetchone()[0]
-                   for t in ("subtopics", "lessons", "exams", "questions")}
+                   for t in ("subtopics", "lessons", "exams", "questions", "lectures")}
         per_sub = dict(conn.execute(
             "SELECT subtopic_id, COUNT(*) FROM questions WHERE retired = 0 GROUP BY subtopic_id").fetchall())
     finally:
         conn.close()
 
     res.counts = {"subtopics": len(subtopics), "lessons": len(lessons), "exams": len(exams),
-                  "questions": len(unique_q), "plan_days": len(days), "retired": retired, "questions_per_subtopic": per_sub}
+                  "questions": len(unique_q), "plan_days": len(days), "lectures": len(pp.lectures), "retired": retired, "questions_per_subtopic": per_sub}
     for s in subtopics:
         if per_sub.get(s["id"], 0) < 8:
             res.problem("plan/", 0, f"{s['id']} has only {per_sub.get(s['id'], 0)} questions (curriculum-design asks for ≥ 8)")
@@ -526,7 +564,7 @@ def write_report(topic: Topic, res: ImportResult) -> None:
     c = res.counts
     lines = [f"# Import report — {topic.slug}", f"Imported: {now()}  ·  plan hash `{res.plan_hash}`", "",
              "| Item | Count |", "|---|---|"]
-    for k in ("subtopics", "lessons", "exams", "questions", "plan_days"):
+    for k in ("subtopics", "lessons", "exams", "questions", "plan_days", "lectures"):
         lines.append(f"| {k} | {c.get(k, 0)} |")
     lines += ["", f"Retired (no longer in plan/): {c.get('retired', {})}", "", "## Questions per subtopic",
               "| Subtopic | Questions |", "|---|---|"]

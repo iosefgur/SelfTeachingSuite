@@ -157,6 +157,48 @@ def main() -> int:
                 r.call("PUT", "/api/students/bob/settings", {"self_teaching": False})
                 r.call("GET", "/api/students/bob")
 
+                # restudy + lectures (read-only): one lesson has a script, the others fall back to their text
+                r.call("GET", "/api/restudy/lessons")
+                r.call("GET", f"/api/restudy/lessons?student={slug}")
+                r.call("GET", "/api/restudy/lessons?student=nobody")
+                for lid in ("L01", "L01R", "L02", "NOPE"):
+                    r.call("GET", f"/api/restudy/lessons/{lid}")
+                    r.call("GET", f"/api/restudy/lessons/{lid}/lecture")
+
+                # repetition control: settings, snooze while a session is open, unsnooze
+                mg.Clock.t = datetime(2026, 11, 9, 9, 0, 0)
+                r.call("PUT", f"/api/students/{slug}/settings", {})
+                r.call("PUT", f"/api/students/{slug}/settings", {"repetition_mode": "lots"})
+                r.call("PUT", f"/api/students/{slug}/settings", {"session_repetition_cap": 101})
+                r.call("PUT", f"/api/students/{slug}/settings", {"session_repetition_cap": -1})
+                r.call("PUT", f"/api/students/{slug}/settings", {"session_repetition_cap": "x"})
+                r.call("PUT", "/api/students/nobody/settings", {"repetition_mode": "off"})
+                r.call("PUT", f"/api/students/{slug}/settings", {"repetition_mode": "light", "session_repetition_cap": 3, "block_new_when_struggling": True})
+                r.call("GET", f"/api/students/{slug}")
+                r.call("PUT", f"/api/students/{slug}/settings", {"repetition_mode": "normal", "session_repetition_cap": 0, "block_new_when_struggling": False})
+                dash = r.call("GET", f"/api/students/{slug}")
+                s5 = r.call("POST", f"/api/students/{slug}/sessions", {"ahead": True})
+                first = r.call("GET", f"/api/sessions/{s5['session_id']}/next")
+                assert first["kind"] == "repetition_intro" and first["can_snooze"] and first["snooze_days"] == [1, 3, 7], first
+                sub = first["subtopic_id"]
+                r.call("POST", f"/api/students/{slug}/snooze", {"subtopic_id": sub, "days": 3})
+                r.call("GET", f"/api/sessions/{s5['session_id']}/next")
+                r.call("GET", f"/api/students/{slug}")
+                r.call("POST", f"/api/students/{slug}/snooze", {"subtopic_id": "ST99", "days": 1})
+                r.call("POST", f"/api/students/{slug}/snooze", {"subtopic_id": sub, "days": 0})
+                r.call("POST", f"/api/students/{slug}/snooze", {"subtopic_id": sub, "days": 31})
+                r.call("POST", f"/api/students/{slug}/snooze", {"days": 1})
+                r.call("POST", "/api/students/nobody/snooze", {"subtopic_id": sub, "days": 1})
+                r.call("POST", f"/api/students/{slug}/snooze", {"subtopic_id": dash["due"][-1]["id"]})        # days default 1
+                r.call("GET", f"/api/students/{slug}")
+                r.call("DELETE", f"/api/students/{slug}/snooze/{sub}")
+                r.call("DELETE", f"/api/students/{slug}/snooze/{sub}")
+                r.call("DELETE", "/api/students/nobody/snooze/ST01")
+                r.call("GET", f"/api/students/{slug}")
+                r.call("PUT", f"/api/students/{slug}/settings", {"repetition_mode": "off"})
+                r.call("GET", f"/api/students/{slug}")
+                r.call("POST", f"/api/sessions/{s5['session_id']}/finish")
+
                 # errors the UI can meet
                 r.call("GET", "/api/students/nobody")
                 r.call("GET", "/api/students/nobody/progress")

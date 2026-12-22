@@ -1,5 +1,5 @@
 # Import report — git
-Imported: 2026-12-11T11:32:13  ·  plan hash `64909082fb539880`
+Imported: 2026-12-22T12:55:24  ·  plan hash `8438b990a4bb2c01`
 
 | Item | Count |
 |---|---|
@@ -8,8 +8,9 @@ Imported: 2026-12-11T11:32:13  ·  plan hash `64909082fb539880`
 | exams | 7 |
 | questions | 123 |
 | plan_days | 7 |
+| lectures | 5 |
 
-Retired (no longer in plan/): {'subtopics': 0, 'lessons': 0, 'exams': 0, 'questions': 0}
+Retired (no longer in plan/): {'subtopics': 0, 'lessons': 0, 'exams': 0, 'questions': 0, 'lectures': 0}
 
 ## Questions per subtopic
 | Subtopic | Questions |

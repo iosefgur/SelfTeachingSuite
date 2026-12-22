@@ -1,9 +1,14 @@
 # Installing the Study app on an Android phone
 
-`study-debug.apk`: debug build from 2026-12-12 (package `org.selfteaching.study`, app name "Study").
+`study-debug.apk`: debug build from 2026-12-22 (package `org.selfteaching.study`, app name "Study").
 Bundled courses: claude-code-advanced, cpp-for-c-programmers, cpp-concurrency, rust-for-cpp,
 advanced-cpp, coding-interview, leetcode-algorithm, git, cmake, bava-kamma. Self-teaching mode ("I'm teaching myself") is on by default;
 untick it in Settings if a teacher grades your open answers.
+New in this build: **Restudy** (read any lesson again, or listen to it as a lecture with play/pause, speed and
+previous/next part, using the phone's text-to-speech voices), and **repetition settings** on the dashboard
+(Normal / Light / Off, a per-session limit, hold back new lessons) plus Skip today / Snooze 3 or 7 days on a repetition card.
+Repetition settings and snoozes stay on the phone; they are not sent to the PC. Courses published by the
+current PC app (package schema 5) carry lecture scripts where the course has them; lessons without one are read from the lesson text. Older course files still open.
 
 > This APK contains **bava-kamma**, which is private. Install it only on your own phone, and never
 > put the APK on Drive or share it. The APK is git-ignored.

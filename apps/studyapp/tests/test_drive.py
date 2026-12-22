@@ -48,7 +48,7 @@ def test_publish_writes_content_only_package(topic, conn, drive):
     assert set(man) == {"slug", "title", "version", "plan_hash", "published_at", "sha256", "schema_version"}
     assert man["slug"] == "demo" and man["version"] == 1 and man["title"] == "Graph basics"
     assert man["sha256"] == dr.sha256_file(pkg) == r["sha256"]
-    assert man["schema_version"] == 4 and man["published_at"].endswith("Z")
+    assert man["schema_version"] == 5 and man["published_at"].endswith("Z")
     assert man["plan_hash"] == conn.execute("SELECT plan_hash FROM content_meta").fetchone()[0]
     assert json.loads(lay.index.read_text(encoding="utf-8")) == [{"slug": "demo", "title": "Graph basics", "version": 1}]
 

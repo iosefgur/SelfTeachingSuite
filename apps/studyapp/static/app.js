@@ -59,6 +59,7 @@ function setNav(slug, current) {
     const k = a.dataset.nav;
     if (k === "dash") a.href = `#/s/${slug}`;
     if (k === "progress") a.href = `#/s/${slug}/progress`;
+    if (k === "restudy") a.href = `#/s/${slug}/restudy`;
     a.toggleAttribute("aria-current", k === current);
     if (k === current) a.setAttribute("aria-current", "page");
   }
@@ -189,11 +190,11 @@ function go(hash) {
 // "🔊 Listen" on every card with lesson or question text: reads the text (never code)
 // paragraph by paragraph with the browser's speech voices — a Hebrew voice for Hebrew
 // paragraphs, English for English — and highlights the paragraph being read.
-(function readAloud() {
+const readAloudApi = (function readAloud() {
   // The Android app provides a native text-to-speech adapter with the same interface
   // (window.STUDYAPP_TTS: getVoices/speak/cancel/pause/resume/paused + Utterance).
   const tts = window.STUDYAPP_TTS;
-  if (!tts && !("speechSynthesis" in window)) return;
+  if (!tts && !("speechSynthesis" in window)) return null;
   const synth = tts || window.speechSynthesis;
   const Utterance = tts ? tts.Utterance : window.SpeechSynthesisUtterance;
   const load = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
@@ -244,6 +245,76 @@ function go(hash) {
     play.setAttribute("aria-pressed", String(st === "playing"));
     stopBtn.hidden = st === "idle";
   }
+  // One utterance in the right voice/speed; warns once per language when the PC has no such voice.
+  function utterance(text, lang) {
+    const u = new Utterance(text);
+    u.lang = { he: "he-IL", ar: "ar-SA", ru: "ru-RU", en: "en-US" }[lang];
+    const v = voiceFor(lang);
+    if (v) u.voice = v;
+    else if (!missingWarned.has(lang)) {
+      missingWarned.add(lang);
+      toast(tts && tts.missingVoice ? tts.missingVoice(LANGS[lang])
+        : `No ${LANGS[lang]} voice on this computer — open the app in Microsoft Edge (online voices) or add one in Windows Settings › Time & language › Speech.`);
+    }
+    u.rate = Number(load("studyapp-tts-rate") || 1);
+    return u;
+  }
+
+  // Lecture player: one continuous queue over paragraphs [{el, text, part}], continues across parts.
+  // createPlayer(paras, onChange(state, index)) → { play, pause, stop, nextPart, prevPart, jump, restart, state, destroy }
+  function createPlayer(paras, onChange) {
+    let idx = 0, st = "idle", tok = 0, pcs = [], pi = 0, lastEl = null;
+    const setState = (s) => { st = s; onChange(s, idx); };
+    const unmark = () => { lastEl?.classList.remove("reading"); lastEl = null; };
+    function mark() {
+      unmark();
+      lastEl = paras[idx]?.el || null;
+      if (lastEl) { lastEl.classList.add("reading"); lastEl.scrollIntoView({ block: "center", behavior: "smooth" }); }
+    }
+    function step() {
+      if (st !== "playing") return;
+      if (idx >= paras.length) { player.stop(); return; }
+      if (!pcs.length) { pcs = pieces(paras[idx].text); pi = 0; mark(); onChange(st, idx); }
+      if (pi >= pcs.length) { idx++; pcs = []; step(); return; }
+      const my = tok, text = pcs[pi++];
+      const u = utterance(text, langOf(text));
+      u.onend = () => { if (my === tok) step(); };
+      u.onerror = (e) => { if (my === tok && e.error !== "interrupted" && e.error !== "canceled") step(); };
+      synth.speak(u);
+    }
+    const partStart = (part) => paras.findIndex(p => p.part === part);
+    const player = {
+      get state() { return st; },
+      get index() { return idx; },
+      play() {
+        if (st === "playing") return;
+        if (st === "paused") { synth.resume(); setState("playing"); return; }
+        tok++; synth.cancel(); st = "playing"; pcs = []; onChange(st, idx); step();
+      },
+      pause() { if (st === "playing") { synth.pause(); setState("paused"); } },
+      stop() { tok++; synth.cancel(); unmark(); idx = 0; pcs = []; setState("idle"); },
+      jump(i) {
+        tok++; synth.cancel(); pcs = [];
+        idx = Math.max(0, Math.min(i, paras.length - 1));
+        mark();
+        if (st === "paused") { st = "playing"; synth.resume?.(); }
+        onChange(st, idx);
+        if (st === "playing") step();
+      },
+      restart() { if (st === "playing") player.jump(idx); },          // new speed: re-read this paragraph
+      nextPart() {
+        const cur = paras[idx].part, n = paras.findIndex(p => p.part > cur);
+        if (n < 0) player.stop(); else player.jump(n);
+      },
+      prevPart() {
+        const cur = paras[idx].part, start = partStart(cur);
+        player.jump(idx > start + 1 ? start : partStart(Math.max(0, cur - 1)));
+      },
+      destroy() { tok++; synth.cancel(); unmark(); st = "idle"; },
+    };
+    return player;
+  }
+
   function speakNext() {
     if (!active) return;
     const a = active;
@@ -311,6 +382,7 @@ function go(hash) {
   window.addEventListener("hashchange", stop);
   window.addEventListener("pagehide", () => synth.cancel());
   scan(main);
+  return { createPlayer };
 })();
 
 /* ---------------------------------------------------------------- hub links */
@@ -323,6 +395,7 @@ if (IN_HUB) {
 /* ---------------------------------------------------------------- router */
 async function route() {
   const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
+  state.player?.destroy(); state.player = null;          // leaving a lecture stops the voice
   try {
     if (!state.runP) state.runP = api("/api/run/info").catch(() => ({ enabled: false, languages: {} }));
     if (!state.meta) {
@@ -336,6 +409,11 @@ async function route() {
     }
     state.slug = decodeURIComponent(parts[1]);
     if (parts[2] === "learn" && parts[3]) { setNav(state.slug, "learn"); return await viewLearn(+parts[3]); }
+    if (parts[2] === "restudy") {
+      setNav(state.slug, "restudy");
+      if (parts[3] && parts[4] === "lecture") return await viewLecture(decodeURIComponent(parts[3]));
+      return parts[3] ? await viewRestudyLesson(decodeURIComponent(parts[3])) : await viewRestudyList();
+    }
     if (parts[2] === "progress") { setNav(state.slug, "progress"); return await viewProgress(); }
     if (parts[2] === "results" && parts[3]) { setNav(state.slug, "progress"); return await viewResultsPage(+parts[3]); }
     setNav(state.slug, "dash");
@@ -437,6 +515,7 @@ async function viewDashboard() {
         ${active || d.work_today
           ? `<button class="btn primary big" id="go" type="button">${active ? "Resume session" : "Continue learning"}</button>`
           : `<p class="muted">You're done with today's plan. Come back tomorrow for spaced repetitions.</p>`}
+        <a class="btn ghost" href="#/s/${encodeURIComponent(state.slug)}/restudy">📖 Restudy a lesson</a>
         ${!active && d.can_go_ahead ? `<button class="btn ${d.work_today ? "ghost" : ""}" id="ahead" type="button">Learn ahead of schedule</button>` : ""}
       </div>
     </section>
@@ -448,6 +527,7 @@ async function viewDashboard() {
           <div class="small muted">${v.attempts} answer(s)${v.recent_accuracy != null ? ` · recent ${pct(v.recent_accuracy)}` : ""}${v.repetitions_required ? ` · ${v.repetitions_required} repetition question(s) next` : ""}</div></li>`).join("")}
       </ul>
     </section>
+    ${d.repetition ? repetitionCard(d.repetition) : ""}
     ${d.self_teaching_editable === false ? "" : `<section class="card"><label class="row" style="gap:8px;align-items:center">
       <input type="checkbox" id="selfmode" ${d.self_teaching ? "checked" : ""}>
       <span>I'm teaching myself: I grade my own open answers</span></label>
@@ -462,6 +542,7 @@ async function viewDashboard() {
     } catch (err) { toast(err.message); e.target.checked = !e.target.checked; }
   });
   wireSelfGrade($main, () => viewDashboard());
+  wireRepetitionCard(d);
   const start = async ahead => {
     try {
       const s = await api(`/api/students/${encodeURIComponent(state.slug)}/sessions`, { method: "POST", body: { ahead } });
@@ -477,6 +558,118 @@ async function viewDashboard() {
       b.closest("[data-fb]").remove();
     });
   }
+}
+
+/* repetition control: how much repeating the student wants (settings live in the profile, PUT …/settings) */
+function repetitionCard(r) {
+  const modes = { normal: "Normal", light: "Light: at most 2 questions per subtopic, reviews less often", off: "Off: no repetitions" };
+  return `<section class="card" aria-labelledby="repset"><h2 id="repset" style="margin-top:0">Repetitions</h2>
+    <div class="field"><label for="repmode">Repetition mode</label>
+      <select id="repmode">${Object.entries(modes).map(([k, v]) => `<option value="${k}" ${k === r.repetition_mode ? "selected" : ""}>${esc(v)}</option>`).join("")}</select></div>
+    <div class="field"><label for="repcap">Most repetition questions per session (0 = no limit)</label>
+      <input id="repcap" type="number" min="0" max="100" value="${r.session_repetition_cap}"></div>
+    <label class="row" style="gap:8px;align-items:center"><input type="checkbox" id="repblock" ${r.block_new_when_struggling ? "checked" : ""}>
+      <span>Hold back new lessons while many subtopics are struggling</span></label>
+    ${r.snoozed && r.snoozed.length ? `<h3>Skipped for now</h3><ul class="small">${r.snoozed.map(z => `<li>${esc(z.title || z.subtopic_id)} until ${esc(z.until)}
+      <button class="btn small ghost" type="button" data-unsnooze="${esc(z.subtopic_id)}">Bring back</button></li>`).join("")}</ul>` : ""}
+    <p class="small muted" style="margin:6px 0 0">Your answers and progress are never changed by these settings.</p></section>`;
+}
+function wireRepetitionCard(d) {
+  const put = async body => {
+    try { await api(`/api/students/${encodeURIComponent(state.slug)}/settings`, { method: "PUT", body }); viewDashboard(); }
+    catch (err) { toast(err.message); }
+  };
+  document.getElementById("repmode")?.addEventListener("change", e => put({ repetition_mode: e.target.value }));
+  document.getElementById("repcap")?.addEventListener("change", e => put({ session_repetition_cap: Math.max(0, Math.min(100, +e.target.value || 0)) }));
+  document.getElementById("repblock")?.addEventListener("change", e => put({ block_new_when_struggling: e.target.checked }));
+  for (const b of $main.querySelectorAll("[data-unsnooze]")) {
+    b.addEventListener("click", async () => {
+      try { await api(`/api/students/${encodeURIComponent(state.slug)}/snooze/${encodeURIComponent(b.dataset.unsnooze)}`, { method: "DELETE" }); viewDashboard(); }
+      catch (err) { toast(err.message); }
+    });
+  }
+}
+
+/* ---------------------------------------------------------------- restudy + lecture (no questions, no progress change) */
+async function viewRestudyList() {
+  const lessons = await api(`/api/restudy/lessons?student=${encodeURIComponent(state.slug)}`);
+  const base = `#/s/${encodeURIComponent(state.slug)}/restudy`;
+  render(`<h1>Restudy</h1>
+    <p class="muted">Read any lesson again, or listen to it as a lecture. No questions, no exams, and nothing here changes your progress. You can open lessons ahead of the plan too.</p>
+    <ul class="restudy-list" style="list-style:none;padding:0">${lessons.map(l => `
+      <li class="card" style="margin:8px 0"><div class="row spread" style="gap:12px">
+        <div><strong>${esc(l.id)} · ${esc(l.title)}</strong>
+          <div class="small muted">${l.minutes ? l.minutes + " min · " : ""}${l.done ? "✓ done" : "not done yet"}${l.has_lecture ? ` · 🎧 lecture${l.lecture_minutes ? " " + l.lecture_minutes + " min" : ""}` : ""}</div></div>
+        <div class="row" style="gap:8px">
+          <a class="btn small" href="${base}/${encodeURIComponent(l.id)}">Read</a>
+          <a class="btn small ghost" href="${base}/${encodeURIComponent(l.id)}/lecture" title="${l.has_lecture ? "Listen to the lecture" : "No lecture script: reads the lesson text"}">🎧${l.has_lecture ? " Lecture" : ""}</a>
+        </div></div></li>`).join("")}</ul>`);
+}
+
+async function viewRestudyLesson(lessonId) {
+  const l = await api(`/api/restudy/lessons/${encodeURIComponent(lessonId)}`);
+  const base = `#/s/${encodeURIComponent(state.slug)}/restudy`;
+  render(`<article class="card"><div class="eyebrow">Restudy${l.minutes ? " · " + l.minutes + " min" : ""}</div>
+    <h1>${esc(l.id)} · ${esc(l.title)}</h1>
+    <div class="row" style="margin-bottom:8px"><a class="btn" href="${base}/${encodeURIComponent(l.id)}/lecture">🎧 Lecture${l.has_lecture ? "" : " (reads the lesson text)"}</a>
+      <a class="btn ghost" href="${base}">← All lessons</a></div>
+    <div class="content">${l.html}</div>
+    <p><a class="btn ghost" href="${base}">← All lessons</a></p></article>`);
+  enhanceCodeBlocks($main);
+}
+
+async function viewLecture(lessonId) {
+  const lec = await api(`/api/restudy/lessons/${encodeURIComponent(lessonId)}/lecture`);
+  const base = `#/s/${encodeURIComponent(state.slug)}/restudy`;
+  const body = lec.parts.map((p, i) => `<section class="lecpart" data-part="${i}">
+      ${p.heading ? `<h2 data-h>${esc(p.heading)}</h2>` : ""}
+      ${p.paragraphs.map(q => `<div class="content lecpara" data-p>${q.html}</div>`).join("")}</section>`).join("");
+  const can = !!readAloudApi;
+  render(`<section class="card lecture"><div class="eyebrow">🎧 Lecture${lec.minutes ? " · about " + lec.minutes + " min" : ""}</div>
+    <h1>${esc(lec.title)}</h1>
+    ${lec.fallback ? `<p class="notice" role="note">${esc(lec.note)}</p>` : ""}
+    ${can ? `<div class="lecbar row" role="group" aria-label="Lecture player" style="gap:6px;position:sticky;top:0;background:var(--surface);padding:8px 0;z-index:2">
+      <button class="btn small" type="button" data-prev aria-label="Previous part">⏮</button>
+      <button class="btn small primary" type="button" data-play aria-pressed="false">▶ Play</button>
+      <button class="btn small" type="button" data-stop aria-label="Stop">■</button>
+      <button class="btn small" type="button" data-next aria-label="Next part">⏭</button>
+      <label class="small" for="lecrate">Speed</label>
+      <select id="lecrate" style="width:auto">${["0.75", "1", "1.25", "1.5", "2"].map(r => `<option value="${r}">${r}×</option>`).join("")}</select>
+      <span class="small muted" data-pos aria-live="off"></span></div>`
+      : `<p class="notice">This browser cannot speak. Open the app in Microsoft Edge or Chrome to listen; you can still read the script below.</p>`}
+    <div class="lecbody">${body}</div>
+    <p><a class="btn ghost" href="${base}/${encodeURIComponent(lessonId)}">Read the lesson</a> <a class="btn ghost" href="${base}">← All lessons</a></p></section>`);
+  if (!can) return;
+  // one queue: every part's heading, then its paragraphs; the paragraph being read is highlighted
+  const paras = [];
+  for (const [i, sec] of [...$main.querySelectorAll(".lecpart")].entries()) {
+    const part = lec.parts[i];
+    const h = sec.querySelector("[data-h]");
+    if (h) paras.push({ el: h, text: part.heading.replace(/\.*$/, "") + ".", part: i });
+    sec.querySelectorAll("[data-p]").forEach((el, j) => paras.push({ el, text: part.paragraphs[j].text, part: i }));
+  }
+  if (!paras.length) return;
+  const bar = $main.querySelector(".lecbar");
+  const play = bar.querySelector("[data-play]");
+  const rate = bar.querySelector("#lecrate");
+  try { rate.value = localStorage.getItem("studyapp-tts-rate") || "1"; } catch (_) { /* default */ }
+  if (!rate.value) rate.value = "1";
+  const label = (st, i) => {
+    play.textContent = st === "playing" ? "⏸ Pause" : st === "paused" ? "▶ Resume" : "▶ Play";
+    play.setAttribute("aria-pressed", String(st === "playing"));
+    bar.querySelector("[data-pos]").textContent = st === "idle" ? "" : `part ${paras[Math.min(i, paras.length - 1)].part + 1} of ${lec.parts.length}`;
+  };
+  const player = readAloudApi.createPlayer(paras, label);
+  state.player = player;
+  play.addEventListener("click", () => (player.state === "playing" ? player.pause() : player.play()));
+  bar.querySelector("[data-stop]").addEventListener("click", () => player.stop());
+  bar.querySelector("[data-next]").addEventListener("click", () => player.nextPart());
+  bar.querySelector("[data-prev]").addEventListener("click", () => player.prevPart());
+  rate.addEventListener("change", () => {
+    try { localStorage.setItem("studyapp-tts-rate", rate.value); } catch (_) { /* ignore */ }
+    player.restart();
+  });
+  paras.forEach((p, i) => p.el.addEventListener("dblclick", () => { player.jump(i); if (player.state === "idle") player.play(); }));
 }
 
 function describeDay(t) {
@@ -532,7 +725,22 @@ async function viewLearn(sessionId) {
       ${item.origin === "remedial" ? `<p>Two answers in a row missed this — here's a different explanation and an easier question.</p>`
         : `<p>You'll get ${item.questions || 1} question(s) on this. The fewer you got right before, the more practice you get.</p>`}
       ${item.html ? `<h3>Quick recap${item.lesson_title ? " — " + esc(item.lesson_title) : ""}</h3><div class="content">${item.html}</div>` : ""}
-      <button class="btn primary" id="cont" type="button">Start</button></article>`);
+      <button class="btn primary" id="cont" type="button">Start</button>
+      ${item.can_snooze ? `<div class="row snooze" role="group" aria-label="Skip these repetitions" style="margin-top:12px">
+        <span class="small muted">Not now?</span>
+        <button class="btn small ghost" type="button" data-snooze="1">Skip today</button>
+        <button class="btn small ghost" type="button" data-snooze="3">Snooze 3 days</button>
+        <button class="btn small ghost" type="button" data-snooze="7">Snooze 7 days</button></div>` : ""}</article>`);
+    for (const b of $main.querySelectorAll("[data-snooze]")) {
+      b.addEventListener("click", async () => {
+        try {
+          const r = await api(`/api/students/${encodeURIComponent(state.slug)}/snooze`, { method: "POST",
+            body: { subtopic_id: item.subtopic_id, days: +b.dataset.snooze } });
+          toast(`${item.title}: skipped until ${r.until}.`);
+          next();
+        } catch (err) { toast(err.message); }
+      });
+    }
   } else if (item.kind === "lesson_chunk") {
     render(`${head}<article class="card"><div class="eyebrow">${item.is_remedial ? "Extra explanation · " : ""}${esc(item.lesson_title)} · part ${item.index} of ${item.total}</div>
       <h1>${esc(item.title)}</h1><div class="content">${item.html}</div>

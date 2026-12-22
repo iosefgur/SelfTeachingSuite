@@ -3,7 +3,7 @@ tutor notes → repetitions (worst first) → new lesson chunks with check quest
 from __future__ import annotations
 
 import json
-from datetime import date
+from datetime import date, timedelta
 
 from . import progress_bridge as pb
 from . import runner
@@ -14,6 +14,100 @@ from .render import md_to_html
 P = pb.P
 MAX_STRUGGLING_FOR_NEW = 4
 REUSE_AFTER_SESSIONS = 3
+
+# ---------------------------------------------------------------- repetition settings (student control)
+# Stored in students.profile next to self_teaching. Pure functions below are what the phone ports.
+REPETITION_MODES = ("normal", "light", "off")
+DEFAULT_SETTINGS = {"repetition_mode": "normal", "session_repetition_cap": 8, "block_new_when_struggling": False}
+LIGHT_MAX_QUESTIONS = 2
+MAX_SNOOZE_DAYS = 30
+
+
+def repetition_settings(student) -> dict:
+    prof = pb.profile_of(student) if student is not None else {}
+    mode = prof.get("repetition_mode")
+    cap = prof.get("session_repetition_cap")
+    return {"repetition_mode": mode if mode in REPETITION_MODES else DEFAULT_SETTINGS["repetition_mode"],
+            "session_repetition_cap": cap if isinstance(cap, int) and not isinstance(cap, bool) and cap >= 0
+            else DEFAULT_SETTINGS["session_repetition_cap"],
+            "block_new_when_struggling": bool(prof.get("block_new_when_struggling", False))}
+
+
+def light_interval_days(level: str) -> int:
+    """Light mode: review intervals doubled; a struggling subtopic every 2nd day instead of every session."""
+    return 2 if level == "struggling" else 2 * P.INTERVAL_DAYS[level]
+
+
+def due_for_mode(prog: dict, mode: str, today: date | None = None) -> list[tuple[str, dict]]:
+    """Subtopics to repeat, worst first (same order as progress.due_list). tools/progress.py is untouched:
+    `off` serves none, `normal` is its due list, `light` re-derives 'due' from last_attempt with doubled intervals."""
+    today = today or date.today()
+    if mode == "off":
+        return []
+    if mode != "light":
+        return P.due_list(prog)
+    items = []
+    for k, v in prog["subtopics"].items():
+        if not v.get("last_attempt") or v["level"] not in P.INTERVAL_DAYS:
+            continue
+        if date.fromisoformat(v["last_attempt"]) + timedelta(days=light_interval_days(v["level"])) <= today:
+            items.append((k, v))
+    return sorted(items, key=lambda kv: (P.LEVEL_ORDER[kv[1]["level"]], -kv[1]["weight"], kv[1]["recent_accuracy"] or 0))
+
+
+def questions_for(required: int | None, mode: str, budget: int | None) -> int:
+    """How many repetition questions one subtopic gets, given mode and what is left of the session cap (None = no cap)."""
+    n = max(1, required or 1)
+    if mode == "light":
+        n = min(n, LIGHT_MAX_QUESTIONS)
+    return n if budget is None else max(0, min(n, budget))
+
+
+def snoozed_ids(conn, student_id: int, today: date | None = None) -> set[str]:
+    today = (today or date.today()).isoformat()
+    return {r[0] for r in conn.execute("SELECT subtopic_id FROM repetition_snooze WHERE student_id = ? AND until > ?",
+                                       (student_id, today))}
+
+
+def effective_due(conn, student, prog: dict, today: date | None = None) -> list[tuple[str, dict]]:
+    due = due_for_mode(prog, repetition_settings(student)["repetition_mode"], today)
+    snoozed = snoozed_ids(conn, student["id"], today)
+    return [(k, v) for k, v in due if k not in snoozed]
+
+
+def snooze_list(conn, student_id: int, today: date | None = None) -> list[dict]:
+    today = (today or date.today()).isoformat()
+    return [dict(r) for r in conn.execute(
+        """SELECT z.subtopic_id, s.title, z.until FROM repetition_snooze z LEFT JOIN subtopics s ON s.id = z.subtopic_id
+           WHERE z.student_id = ? AND z.until > ? ORDER BY z.until, z.subtopic_id""", (student_id, today))]
+
+
+def snooze_subtopic(conn, student, subtopic_id: str, days: int, today: date | None = None) -> dict:
+    """Do not serve this subtopic as a repetition for `days` days (1 = skip today) and drop its not-yet-answered
+    repetition items from the active session. Answers are never touched."""
+    if conn.execute("SELECT 1 FROM subtopics WHERE id = ?", (subtopic_id,)).fetchone() is None:
+        raise KeyError(f"subtopic '{subtopic_id}' not found")
+    if not isinstance(days, int) or not 1 <= days <= MAX_SNOOZE_DAYS:
+        raise ValueError(f"days must be 1..{MAX_SNOOZE_DAYS}")
+    until = ((today or date.today()) + timedelta(days=days)).isoformat()
+    skipped = 0
+    with conn:
+        conn.execute("""INSERT INTO repetition_snooze (student_id, subtopic_id, until, created_at) VALUES (?,?,?,?)
+                        ON CONFLICT(student_id, subtopic_id) DO UPDATE SET until = excluded.until, created_at = excluded.created_at""",
+                     (student["id"], subtopic_id, until, now()))
+        sess = active_session(conn, student["id"])
+        if sess:
+            skipped = conn.execute(
+                """UPDATE session_items SET status = 'skipped' WHERE session_id = ? AND status = 'todo' AND origin = 'repetition'
+                   AND ((kind = 'repetition_intro' AND ref_id = ?)
+                     OR (kind = 'question' AND ref_id IN (SELECT id FROM questions WHERE subtopic_id = ?)))""",
+                (sess["id"], subtopic_id, subtopic_id)).rowcount
+    return {"subtopic_id": subtopic_id, "until": until, "skipped_items": skipped}
+
+
+def unsnooze_subtopic(conn, student, subtopic_id: str) -> None:
+    with conn:
+        conn.execute("DELETE FROM repetition_snooze WHERE student_id = ? AND subtopic_id = ?", (student["id"], subtopic_id))
 
 
 # ---------------------------------------------------------------- helpers
@@ -130,21 +224,29 @@ def build_items(conn, student, number: int, plan_day: int, prog: dict, ahead: bo
 
     recent = recent_question_ids(conn, student["id"], number)
     used: set[str] = set()
-    for sub_id, v in P.due_list(prog):
+    cfg = repetition_settings(student)
+    cap = cfg["session_repetition_cap"]
+    budget = cap if cap > 0 else None                   # repetition questions still allowed in this session
+    for sub_id, v in effective_due(conn, student, prog):
+        if budget is not None and budget <= 0:
+            break
         st = conn.execute("SELECT retired FROM subtopics WHERE id = ?", (sub_id,)).fetchone()
         if not st or st["retired"]:
             continue
-        qs = pick_questions(conn, student["id"], sub_id, max(1, v["repetitions_required"] or 1), v["level"], recent | used)
+        n = questions_for(v["repetitions_required"], cfg["repetition_mode"], budget)
+        qs = pick_questions(conn, student["id"], sub_id, n, v["level"], recent | used)
         if not qs:
             continue
         used |= set(qs)
+        if budget is not None:
+            budget -= len(qs)
         items.append(("repetition_intro", sub_id, "repetition"))
         items += [("question", q, "repetition") for q in qs]
 
     struggling = sum(1 for v in prog["subtopics"].values() if v["level"] == "struggling")
     completed = set(prog.get("lessons_completed", []))
     submitted = submitted_exams(conn, student["id"])
-    if struggling <= MAX_STRUGGLING_FOR_NEW:
+    if struggling <= MAX_STRUGGLING_FOR_NEW or not cfg["block_new_when_struggling"]:
         lid = next_lesson(conn, plan_day, completed, ahead)
         if lid:
             items += [it for it in lesson_items(conn, lid, "plan") if not (it[0] == "question" and it[1] in used)]
@@ -219,7 +321,8 @@ def render_item(conn, topic: Topic, session, item) -> dict:
             "ORDER BY is_remedial ASC, id LIMIT 1", (ref,)).fetchone()
         return {**base, "subtopic_id": ref, "title": sub["title"], "level": v.get("level"),
                 "recent_accuracy": v.get("recent_accuracy"), "questions": v.get("repetitions_required"),
-                "lesson_title": lesson["title"] if lesson else None, "html": lesson["summary_html"] if lesson else ""}
+                "lesson_title": lesson["title"] if lesson else None, "html": lesson["summary_html"] if lesson else "",
+                "can_snooze": item["origin"] == "repetition", "snooze_days": [1, 3, 7]}
     if kind == "lesson_chunk":
         lid, idx = ref.split("#")
         l = lesson_row(conn, lid)
@@ -279,7 +382,7 @@ def answer_item(conn, topic: Topic, session, student, item_id: int, response: st
     with conn:
         conn.execute("UPDATE session_items SET status = 'done' WHERE id = ?", (item_id,))
     reteach = False
-    if a["score"] == 0:
+    if a["score"] == 0 and repetition_settings(student)["repetition_mode"] != "off":
         reteach = maybe_insert_remedial(conn, session, student, q, item)
     return {"answer_id": a["id"], "status": "graded" if a["score"] is not None else "pending",
             "score": a["score"], "feedback": a["feedback"], "hint_used": bool(a["hint_used"]),

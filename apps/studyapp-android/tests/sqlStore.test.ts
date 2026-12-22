@@ -8,15 +8,16 @@ import { describe, expect, it } from "vitest";
 import { readJsonl } from "../src/core/events";
 import { type ContentDump } from "../src/core/store";
 import { CourseRuntime, openSessionOf } from "../src/app/courseRuntime";
+import { MAX_SCHEMA_VERSION } from "../src/app/sqlStore";
 import { contentDb, NodeSqlDriver } from "./sqlHelpers";
 import { golden, TestClock } from "./helpers";
 
 const content = golden<ContentDump>("content.json");
 
-async function open(stateDb: DatabaseSync, clock: TestClock) {
+async function open(stateDb: DatabaseSync, clock: TestClock, dump: ContentDump = content) {
   let n = 0;
   return CourseRuntime.open({
-    content: new NodeSqlDriver(contentDb(content)),
+    content: new NodeSqlDriver(contentDb(dump)),
     state: new NodeSqlDriver(stateDb),
     slug: "demo",
     title: "Graph basics",
@@ -87,5 +88,53 @@ describe("SQLite state on the phone", () => {
     const rt = await open(new DatabaseSync(":memory:"), new TestClock());
     await expect(rt.request("/api/students/nobody")).rejects.toMatchObject({ status: 404 });
     expect(await rt.request("/api/students")).toEqual([]);
+  });
+
+  it("reads schema 5 packages (lectures, lessons.minutes) and still loads schema 4 ones", async () => {
+    expect(MAX_SCHEMA_VERSION).toBe(5);
+    expect(content.lectures!.length).toBeGreaterThan(0);
+    const v5 = await open(new DatabaseSync(":memory:"), new TestClock());
+    const list5: any[] = (await v5.request("/api/restudy/lessons")) as any[];
+    expect(list5.find((l) => l.id === "L01")).toMatchObject({ minutes: 30, has_lecture: true, lecture_minutes: 3 });
+    const lec5: any = await v5.request("/api/restudy/lessons/L01/lecture");
+    expect(lec5.fallback).toBe(false);
+    expect(lec5.parts.at(-1).heading).toBe("Recap");
+
+    // a v4 package: no lectures table, no lessons.minutes column
+    const v4dump = { ...content, lectures: undefined, lessons: content.lessons.map(({ minutes: _m, ...l }) => l) } as unknown as ContentDump;
+    const v4 = await open(new DatabaseSync(":memory:"), new TestClock(), v4dump);
+    const list4: any[] = (await v4.request("/api/restudy/lessons")) as any[];
+    expect(list4.length).toBe(list5.length);
+    expect(list4.every((l) => l.minutes === null && l.has_lecture === false)).toBe(true);
+    const lec4: any = await v4.request("/api/restudy/lessons/L01/lecture");
+    expect(lec4.fallback).toBe(true);
+    expect(lec4.parts.length).toBeGreaterThan(0);
+    await v4.request("/api/students", { method: "POST", body: JSON.stringify({ name: "Old" }) });
+    const s: any = await v4.request("/api/students/old/sessions", { method: "POST", body: "{}" });
+    expect(s.session_id).toBeGreaterThan(0);
+  });
+
+  it("keeps repetition settings and snoozes on the device across restarts", async () => {
+    const stateDb = new DatabaseSync(":memory:");
+    const clock = new TestClock("2026-11-02T09:00:00");
+    const rt = await open(stateDb, clock);
+    await rt.request("/api/students", { method: "POST", body: JSON.stringify({ name: "Ann" }) });
+    await rt.request("/api/students/ann/settings", { method: "PUT", body: JSON.stringify({ repetition_mode: "light", session_repetition_cap: 3 }) });
+    await rt.request("/api/students/ann/snooze", { method: "POST", body: JSON.stringify({ subtopic_id: "ST01", days: 3 }) });
+    await rt.request("/api/students/ann/snooze", { method: "POST", body: JSON.stringify({ subtopic_id: "ST02", days: 7 }) });
+    await rt.request("/api/students/ann/snooze/ST02", { method: "DELETE" });
+
+    const rt2 = await open(stateDb, clock);
+    const d: any = await rt2.request("/api/students/ann");
+    expect(d.repetition).toEqual({
+      repetition_mode: "light",
+      session_repetition_cap: 3,
+      block_new_when_struggling: false,
+      snoozed: [{ subtopic_id: "ST01", title: "Graphs: vertices and edges", until: "2026-11-05" }],
+    });
+    clock.t = "2026-11-05T09:00:00"; // until > today is false: back again
+    expect(((await rt2.request("/api/students/ann")) as any).repetition.snoozed).toEqual([]);
+    // none of this is part of the Drive event schema: the log has no event for it
+    expect(rt2.eventFiles().flatMap((f) => readJsonl(f.jsonl).events).map((e) => e.type)).toEqual([]);
   });
 });

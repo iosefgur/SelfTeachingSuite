@@ -80,9 +80,28 @@ def dump(name: str, obj, compact: bool = False) -> None:
 
 # ---------------------------------------------------------------- fixture topic
 
+# one lecture script (lesson L01); the other lessons use the fallback (their text as prose)
+LECTURE_L01 = """---
+id: L01
+title: "Graphs and degree, spoken"
+minutes: 3
+sources: [S001]
+---
+## What a graph is
+A graph is a set of vertices joined by edges [S001]. Think of **cities** and `roads` between them.
+
+Every edge joins exactly two vertices.
+
+## Recap
+Graphs have vertices and edges. The degree counts the edges at a vertex. Add up all degrees and you get twice the edges.
+"""
+
+
 def new_topic(tmp: Path) -> Topic:
     t = Topic(SLUG, tmp)
     shutil.copytree(FIXTURE_PLAN, t.plan)
+    (t.plan / "lectures").mkdir()
+    (t.plan / "lectures" / "L01-lecture.md").write_text(LECTURE_L01, encoding="utf-8")
     res = import_topic(t)
     assert res.problems == [], res.problems
     return t
@@ -90,7 +109,7 @@ def new_topic(tmp: Path) -> Topic:
 
 def content_dump(conn) -> dict:
     out = {}
-    for table in ("content_meta", "subtopics", "lessons", "exams", "plan_days", "questions"):
+    for table in ("content_meta", "subtopics", "lessons", "exams", "plan_days", "questions", "lectures"):
         out[table] = [dict(r) for r in conn.execute(f"SELECT * FROM {table} ORDER BY rowid")]
     out["plan_subtopics"] = [{"id": s["id"], "title": s["title"], "weight": s.get("weight", 1)}
                              for s in json.loads((FIXTURE_PLAN / "subtopics.json").read_text(encoding="utf-8"))["subtopics"]]
@@ -377,6 +396,21 @@ class Driver:
                 c.execute("INSERT INTO session_items (session_id, seq, kind, ref_id, origin) VALUES (?,?,?,?,?)",
                           (self.session["id"], step["seq"], step["kind"], step["ref"], step["origin"]))
             out = None
+        elif op == "settings":
+            pb.update_profile(c, self.student["slug"], step["changes"])
+            out = None
+        elif op == "snooze":
+            out = ss.snooze_subtopic(c, self.student, step["subtopic"], step["days"])
+        elif op == "unsnooze":
+            ss.unsnooze_subtopic(c, self.student, step["subtopic"])
+            out = None
+        elif op == "max_struggling":
+            ss.MAX_STRUGGLING_FOR_NEW = step["n"]
+            out = None
+        elif op == "due":
+            prog = pb.progress(self.topic, self.student["slug"])
+            out = {"settings": ss.repetition_settings(self.student), "snoozed": ss.snooze_list(c, self.student["id"]),
+                   "due": [[k, v["level"], v["repetitions_required"]] for k, v in ss.effective_due(c, self.student, prog)]}
         elif op == "progress":
             out = self.prog()
         elif op == "items":
@@ -588,13 +622,68 @@ def scenarios() -> list[dict]:
         d.do({"op": "progress"})
         d.do({"op": "mirror"})
 
+    @scenario
+    def repetition_control(d: Driver):
+        """Modes (off / cap / light), snooze + unsnooze, hold-back of new lessons; settings per student."""
+        d.day(2)
+        d.do({"op": "student", "name": "Gus"})
+        d.do({"op": "due"})
+        d.do({"op": "start"})
+        d.walk("wrong")
+        d.do({"op": "finish"})
+        d.do({"op": "due"})
+        d.day(3)
+        d.do({"op": "settings", "changes": {"repetition_mode": "off"}})
+        d.do({"op": "due"})
+        d.do({"op": "start", "ahead": True})        # no repetition items
+        d.walk("wrong")                              # two wrong in a row: no remedial insertion in off mode
+        d.do({"op": "items"})
+        d.do({"op": "finish"})
+        d.day(4)
+        d.do({"op": "settings", "changes": {"repetition_mode": "normal", "session_repetition_cap": 2}})
+        d.do({"op": "start", "ahead": True})
+        intros = [i["ref_id"] for i in d.items() if i["kind"] == "repetition_intro" and i["status"] == "todo" and i["origin"] == "repetition"]
+        if intros:
+            d.do({"op": "snooze", "subtopic": intros[0], "days": 1})
+            d.do({"op": "items"})
+            d.do({"op": "due"})
+        d.walk("alt")
+        d.do({"op": "finish"})
+        d.day(5)
+        d.do({"op": "settings", "changes": {"repetition_mode": "light", "session_repetition_cap": 0}})
+        d.do({"op": "due"})
+        d.do({"op": "start", "ahead": True})
+        d.walk("wrong")
+        d.do({"op": "finish"})
+        d.day(7)
+        d.do({"op": "due"})
+        d.do({"op": "start", "ahead": True})
+        d.walk("alt")
+        d.do({"op": "finish"})
+        d.day(8)
+        if intros:
+            d.do({"op": "snooze", "subtopic": intros[0], "days": 7})
+            d.do({"op": "due"})
+            d.do({"op": "unsnooze", "subtopic": intros[0]})
+        d.do({"op": "settings", "changes": {"repetition_mode": "normal", "block_new_when_struggling": True}})
+        d.do({"op": "max_struggling", "n": 0})
+        d.do({"op": "due"})
+        d.do({"op": "start", "ahead": True})        # struggling subtopics hold the new lessons back
+        d.do({"op": "items"})
+        d.walk("right")
+        d.do({"op": "finish"})
+        d.do({"op": "max_struggling", "n": 4})
+        d.do({"op": "progress"})
+
     out = []
     for name, fn in defs.items():
         with tempfile.TemporaryDirectory() as tmp:
             topic = new_topic(Path(tmp))
             conn = dbmod.connect(topic.db_path)
             drv_ = Driver(conn, topic)
+            ss.MAX_STRUGGLING_FOR_NEW = 4
             fn(drv_)
+            ss.MAX_STRUGGLING_FOR_NEW = 4
             conn.close()
             out.append({"name": name, "steps": drv_.steps})
     return out
@@ -712,6 +801,50 @@ def desktop_sync_golden() -> dict:
             "attempts": attempts, "hints": hints, "pending": pending_n}
 
 
+# ---------------------------------------------------------------- restudy text (lectures.py)
+
+SPOKEN_CASES = [
+    "A graph [S001] has **vertices** and *edges*, see [the docs](http://x.example/a_b) and `deg(v)`.",
+    "Cited twice [S001, S004] and [ S003 p.4 ] then <a href=\"#s\">linked</a> text .",
+    "snake_case_name and 2*3*4 and __dunder__ and _lead_ and *one* **two** ***three***",
+    "# Heading\n## Another ##\n- item one\n* item two\n1. numbered\n2) other\n> quoted line",
+    "▶ Check: L01-Q1 ✓ done ✗ no 🔊 listen 🎧 audio • dot",
+    "Code ```x = 1\nprint(x)``` inline and ![alt](img.png) image, space before comma , and period .",
+    "Привет, **мир**! Это [ссылка](http://a) и `код` [S002].",
+    "שלום עולם, זה **טקסט** [S003] עם `קוד`.",
+    "tabs\tand\u00a0nbsp and \u2003em space   multiple   spaces ;  ok ?",
+    "",
+    "   ",
+    "a",
+]
+LESSON_CASES = [
+    "## Theory\n### One\nSome *text* [S001].\n\n- bullet a\n- bullet b\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n```cpp\nint x;\n```\n\n▶ Check: Q1\n\n## Check questions\n### Q1\n- type: short\n\n## Summary\nDone.\n",
+    "Intro text without heading.\n\n#### Deep heading\nText after.\n\n~~~python\nprint(1)\n~~~\n\n    ► Check line indented\nLast.\n\n\n\n\nMany blanks.",
+    "## Questions\nQ list\n## Quiz\nQuiz stuff\n## After\nKept? Yes.\n",
+    "# Title #\n## הקדמה\nטקסט בעברית עם **הדגשה**.\n## Введение\nТекст на русском.\n1. first\n2. second\n",
+    "```\nunterminated fence\n## Check questions in code\n▶ not dropped\n",
+    "a\rb\u2028c\x0bd\n\n\nx",
+    "",
+]
+
+
+def restudy_cases() -> dict:
+    from apps.studyapp import lectures as lec
+    lessons = list(LESSON_CASES)
+    for rel in ("advanced-cpp_collection/plan/lessons/L01-move-and-forwarding.md",
+                "git_collection/plan/lessons/L01-what-is-version-control.md"):
+        f = ROOT / "topics" / rel
+        cands = [f] if f.exists() else sorted((ROOT / "topics" / rel.split("/")[0] / "plan" / "lessons").glob("L01*.md"))
+        if cands:                                     # real lessons (public courses only), cut at a line boundary
+            text = cands[0].read_text(encoding="utf-8")[:6000]
+            lessons.append(text[:text.rfind("\n")] + "\n")
+    return {
+        "spoken": [{"md": t, "out": lec.spoken_text(t)} for t in SPOKEN_CASES],
+        "lessons": [{"md": t, "restudy_md": lec.restudy_md(t), "restudy_html": lec.restudy_html(t),
+                     "parts": lec.lesson_prose_parts(t)} for t in lessons],
+    }
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         topic = new_topic(Path(tmp))
@@ -721,6 +854,7 @@ def main() -> int:
             dump("grading.json", grading_cases(conn), compact=True)
         finally:
             conn.close()
+    dump("restudy.json", restudy_cases(), compact=True)
     dump("progress.json", progress_cases())
     dump("sessions.json", scenarios(), compact=True)
     dump("drive_sim.json", drive_sim_golden())

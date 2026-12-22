@@ -41,6 +41,17 @@ export interface LessonRow {
   summary_html: string;
   is_remedial: number;
   retired: number;
+  /** lesson front matter `minutes` (migration 005; absent in older packages) */
+  minutes?: number | null;
+}
+/** plan/lectures/L##-lecture.md (migration 005; absent in older packages) */
+export interface LectureRow {
+  lesson_id: string;
+  title: string;
+  minutes: number | null;
+  sources: string; // JSON ["S001", …]
+  parts: string; // JSON [{heading, paragraphs:[{html, text}]}]
+  retired: number;
 }
 export interface ExamRow {
   id: string;
@@ -95,6 +106,8 @@ export interface ContentStore {
   questions(): QuestionRow[];
   /** ordered by day */
   planDays(): PlanDayRow[];
+  /** lecture scripts (empty for packages made before schema 5) */
+  lectures(): LectureRow[];
 }
 
 // ------------------------------------------------------------------ state rows
@@ -162,6 +175,13 @@ export interface TutorNoteRow {
   created_at: string;
   seen_at: string | null;
 }
+/** repetition_snooze: not served as a repetition while `until` > today */
+export interface SnoozeRow {
+  student_id: number;
+  subtopic_id: string;
+  until: string;
+  created_at: string;
+}
 export interface HintRow {
   student_id: number;
   session_id: number | null;
@@ -208,6 +228,12 @@ export interface StateStore {
   /** INSERT OR IGNORE on (student_id, session_id, question_id) */
   insertHint(row: HintRow): void;
 
+  /** per-device repetition snoozes (never sent to Drive) */
+  snoozes(studentId: number): SnoozeRow[];
+  /** insert or replace on (student_id, subtopic_id) */
+  setSnooze(row: SnoozeRow): void;
+  deleteSnooze(studentId: number, subtopicId: string): void;
+
   /** students/<slug>/answers.jsonl equivalent (append-only) */
   mirrorRecords(slug: string): AnswerRecord[];
   appendMirror(slug: string, rec: AnswerRecord): void;
@@ -227,6 +253,7 @@ export interface ContentDump {
   questions: QuestionRow[];
   /** plan/subtopics.json "subtopics" (optional; default = non-retired subtopics by ord) */
   plan_subtopics?: SubtopicMeta[];
+  lectures?: LectureRow[];
 }
 
 export class MemoryContentStore implements ContentStore {
@@ -276,6 +303,9 @@ export class MemoryContentStore implements ContentStore {
   planDays() {
     return [...this.d.plan_days].sort((a, b) => a.day - b.day);
   }
+  lectures() {
+    return this.d.lectures ?? [];
+  }
 }
 
 export class MemoryStateStore implements StateStore {
@@ -289,9 +319,20 @@ export class MemoryStateStore implements StateStore {
     notes: [] as TutorNoteRow[],
     hints: [] as HintRow[],
   };
+  private snooze: SnoozeRow[] = [];
   private mirror = new Map<string, AnswerRecord[]>();
   private lessons = new Map<string, string[]>();
 
+  snoozes(studentId: number) {
+    return this.snooze.filter((z) => z.student_id === studentId).map((z) => ({ ...z }));
+  }
+  setSnooze(row: SnoozeRow) {
+    this.snooze = this.snooze.filter((z) => !(z.student_id === row.student_id && z.subtopic_id === row.subtopic_id));
+    this.snooze.push({ ...row });
+  }
+  deleteSnooze(studentId: number, subtopicId: string) {
+    this.snooze = this.snooze.filter((z) => !(z.student_id === studentId && z.subtopic_id === subtopicId));
+  }
   students() {
     return this.t.students.map((r) => ({ ...r }));
   }

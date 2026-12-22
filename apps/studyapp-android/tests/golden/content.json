@@ -3,8 +3,8 @@
   {
    "id": 1,
    "topic": "demo-graph-basics",
-   "plan_hash": "bb11d361bc4a0cfe",
-   "imported_at": "2026-12-11T09:51:47",
+   "plan_hash": "2db50f439950b6ca",
+   "imported_at": "2026-12-22T13:06:58",
    "period_days": 7,
    "daily_minutes": 30,
    "level": "beginner"
@@ -57,7 +57,8 @@
    "chunks": "[{\"title\": \"Objectives\", \"html\": \"<p>By the end you can:\\n- describe a graph as a pair G = (V, E)\\n- compute the degree of a vertex\\n- apply the handshake lemma to count edges</p>\", \"questions\": []}, {\"title\": \"What is a graph\", \"html\": \"<p>A <strong>graph</strong> G = (V, E) consists of a set of <strong>vertices</strong> V and a set of <strong>edges</strong> E.\\nEach edge joins two vertices. In an <em>undirected</em> graph the edge {u, v} has no\\ndirection, so {u, v} and {v, u} are the same edge.</p>\\n<p>A <strong>simple graph</strong> has no loops (edges from a vertex to itself) and at most one\\nedge between any pair of vertices. A vertex may have no edges at all.</p>\\n<p>Example: V = {a, b, c}, E = {ab, bc} is a path a – b – c with two edges.</p>\\n<p>▶ Check: <a class=\\\"checklink\\\" role=\\\"button\\\" tabindex=\\\"0\\\" data-q=\\\"L01-Q1\\\" data-prompt=\\\"Which of these is **not** allowed in a simple graph?\\\" title=\\\"Show this check question\\\">L01-Q1</a>, <a class=\\\"checklink\\\" role=\\\"button\\\" tabindex=\\\"0\\\" data-q=\\\"L01-Q2\\\" data-prompt=\\\"G has V = {a, b, c} and E = {ab, bc}. How many edges does G have?\\\" title=\\\"Show this check question\\\">L01-Q2</a></p>\", \"questions\": [\"L01-Q1\", \"L01-Q2\"]}, {\"title\": \"Degree\", \"html\": \"<p>The <strong>degree</strong> deg(v) of a vertex is the number of edges incident to it.\\nA vertex of degree 0 is called <strong>isolated</strong>; a vertex of degree 1 is a <strong>leaf</strong>.</p>\\n<p>Example: with edges ab, ac, ad, bc the degrees are a: 3, b: 2, c: 2, d: 1.</p>\\n<p>▶ Check: <a class=\\\"checklink\\\" role=\\\"button\\\" tabindex=\\\"0\\\" data-q=\\\"L01-Q3\\\" data-prompt=\\\"In the graph with edges ab, ac, ad, bc, what is the degree of vertex a?\\\" title=\\\"Show this check question\\\">L01-Q3</a></p>\", \"questions\": [\"L01-Q3\"]}, {\"title\": \"The handshake lemma\", \"html\": \"<p>Every edge has two ends, so it adds 1 to the degree of <em>each</em> of its two\\nvertices. Summing all degrees therefore counts every edge twice:</p>\\n<blockquote>\\n<p>Σ deg(v) = 2 · |E|</p>\\n</blockquote>\\n<p>Consequences: the degree sum is always even, and the number of vertices with\\nodd degree is always even.</p>\\n<p>▶ Check: <a class=\\\"checklink\\\" role=\\\"button\\\" tabindex=\\\"0\\\" data-q=\\\"L01-Q4\\\" data-prompt=\\\"Explain why every graph has an even number of vertices of odd degree.\\\" title=\\\"Show this check question\\\">L01-Q4</a></p>\", \"questions\": [\"L01-Q4\"]}, {\"title\": \"Worked examples\", \"html\": \"<ol>\\n<li>Degrees 3, 3, 2, 2, 2 → sum 12 → 12 / 2 = <strong>6 edges</strong>.</li>\\n<li>Can degrees be 3, 3, 3? The sum is 9, which is odd — <strong>impossible</strong>.</li>\\n<li>A 4-regular graph (every vertex has degree 4) on 10 vertices has 4·10 / 2 = <strong>20 edges</strong>.</li>\\n</ol>\", \"questions\": []}, {\"title\": \"Common misconceptions\", \"html\": \"<ul>\\n<li>Counting each edge once when summing degrees — each edge contributes 2.</li>\\n<li>Thinking a vertex must have at least one edge.</li>\\n</ul>\", \"questions\": []}, {\"title\": \"Summary\", \"html\": \"<ul>\\n<li>A graph is G = (V, E).</li>\\n<li>Simple graphs have no loops and no multiple edges.</li>\\n<li>deg(v) = number of incident edges.</li>\\n<li>Σ deg(v) = 2|E| (handshake lemma).</li>\\n<li>The number of odd-degree vertices is even.</li>\\n</ul>\", \"questions\": []}]",
    "summary_html": "<ul>\n<li>A graph is G = (V, E).</li>\n<li>Simple graphs have no loops and no multiple edges.</li>\n<li>deg(v) = number of incident edges.</li>\n<li>Σ deg(v) = 2|E| (handshake lemma).</li>\n<li>The number of odd-degree vertices is even.</li>\n</ul>",
    "is_remedial": 0,
-   "retired": 0
+   "retired": 0,
+   "minutes": 30
   },
   {
    "id": "L01R",
@@ -67,7 +68,8 @@
    "chunks": "[{\"title\": \"Objectives\", \"html\": \"<ul>\\n<li>Count a vertex's degree confidently</li>\\n<li>See why the degree sum is twice the number of edges</li>\\n</ul>\", \"questions\": []}, {\"title\": \"Think of edge ends\", \"html\": \"<p>Picture every edge as a stick with <strong>two ends</strong>. Glue each end onto a vertex.\\nThe degree of a vertex is just <em>how many stick ends are glued to it</em>.</p>\\n<p>If there are 5 sticks, there are 10 ends in total — so the degrees add up to 10.\\nThat is the handshake lemma: Σ deg(v) = 2 · |E|.</p>\\n<p>▶ Check: <a class=\\\"checklink\\\" role=\\\"button\\\" tabindex=\\\"0\\\" data-q=\\\"L01R-Q1\\\" data-prompt=\\\"Vertex v has edges to u, w and x. What is deg(v)?\\\" title=\\\"Show this check question\\\">L01R-Q1</a>, <a class=\\\"checklink\\\" role=\\\"button\\\" tabindex=\\\"0\\\" data-q=\\\"L01R-Q2\\\" data-prompt=\\\"A graph has 5 edges. What is the sum of all vertex degrees?\\\" title=\\\"Show this check question\\\">L01R-Q2</a></p>\", \"questions\": [\"L01R-Q1\", \"L01R-Q2\"]}, {\"title\": \"Summary\", \"html\": \"<ul>\\n<li>Degree = number of edge ends at a vertex.</li>\\n<li>Every edge has 2 ends, so total degree = 2 × number of edges.</li>\\n</ul>\", \"questions\": []}]",
    "summary_html": "<ul>\n<li>Degree = number of edge ends at a vertex.</li>\n<li>Every edge has 2 ends, so total degree = 2 × number of edges.</li>\n</ul>",
    "is_remedial": 1,
-   "retired": 0
+   "retired": 0,
+   "minutes": 10
   },
   {
    "id": "L02",
@@ -77,7 +79,8 @@
    "chunks": "[{\"title\": \"Objectives\", \"html\": \"<p>By the end you can:\\n- distinguish walks, paths and cycles\\n- decide whether a graph is connected and find its components\\n- state the basic properties of trees</p>\", \"questions\": []}, {\"title\": \"Walks, paths and cycles\", \"html\": \"<p>A <strong>walk</strong> is a sequence of vertices where consecutive vertices are joined by\\nedges. A <strong>path</strong> is a walk with no repeated vertex. A <strong>cycle</strong> is a closed\\npath: it returns to its start, and in a simple graph it has at least 3 vertices.</p>\\n<p>▶ Check: <a class=\\\"checklink\\\" role=\\\"button\\\" tabindex=\\\"0\\\" data-q=\\\"L02-Q1\\\" data-prompt=\\\"A path is a walk in which…\\\" title=\\\"Show this check question\\\">L02-Q1</a></p>\", \"questions\": [\"L02-Q1\"]}, {\"title\": \"Connectivity\", \"html\": \"<p>A graph is <strong>connected</strong> when every pair of vertices is joined by a path. The\\nmaximal connected pieces of a graph are its <strong>connected components</strong>. An edge\\nwhose removal increases the number of components is a <strong>bridge</strong>.</p>\\n<p>A connected graph on n vertices needs at least n − 1 edges.</p>\\n<p>▶ Check: <a class=\\\"checklink\\\" role=\\\"button\\\" tabindex=\\\"0\\\" data-q=\\\"L02-Q2\\\" data-prompt=\\\"A graph on n vertices with fewer than n − 1 edges can be connected.\\\" title=\\\"Show this check question\\\">L02-Q2</a></p>\", \"questions\": [\"L02-Q2\"]}, {\"title\": \"Trees\", \"html\": \"<p>A <strong>tree</strong> is a connected graph with no cycles. For a graph with n vertices\\nthe following are equivalent:\\n- it is a tree;\\n- it is connected and has n − 1 edges;\\n- it has no cycles and has n − 1 edges;\\n- there is exactly one path between any two vertices.</p>\\n<p>Every tree with at least 2 vertices has at least two <strong>leaves</strong> (degree-1 vertices).\\nA <strong>forest</strong> is a graph whose components are trees.</p>\\n<p>▶ Check: <a class=\\\"checklink\\\" role=\\\"button\\\" tabindex=\\\"0\\\" data-q=\\\"L02-Q3\\\" data-prompt=\\\"How many edges does a tree with 10 vertices have?\\\" title=\\\"Show this check question\\\">L02-Q3</a>, <a class=\\\"checklink\\\" role=\\\"button\\\" tabindex=\\\"0\\\" data-q=\\\"L02-Q4\\\" data-prompt=\\\"Explain why adding any new edge uv to a tree creates exactly one cycle.\\\" title=\\\"Show this check question\\\">L02-Q4</a></p>\", \"questions\": [\"L02-Q3\", \"L02-Q4\"]}, {\"title\": \"Worked examples\", \"html\": \"<ol>\\n<li>V = {1,…,6}, E = {12, 23, 31, 45}: components {1,2,3}, {4,5}, {6}; adding 2 edges (e.g. 34 and 56) connects it.</li>\\n<li>A tree with 10 vertices has 9 edges; a forest with 12 vertices and 3 trees has 12 − 3 = 9 edges.</li>\\n</ol>\", \"questions\": []}, {\"title\": \"Common misconceptions\", \"html\": \"<ul>\\n<li>\\\"Path\\\" and \\\"walk\\\" are not the same — paths never repeat vertices.</li>\\n<li>n − 1 edges alone do not make a tree; the graph must also be connected (or acyclic).</li>\\n</ul>\", \"questions\": []}, {\"title\": \"Summary\", \"html\": \"<ul>\\n<li>Path = walk without repeated vertices; cycle = closed path.</li>\\n<li>Connected = a path between every pair of vertices.</li>\\n<li>Components are maximal connected subgraphs; bridges disconnect.</li>\\n<li>Tree = connected + acyclic; has n − 1 edges.</li>\\n<li>Trees with ≥ 2 vertices have ≥ 2 leaves.</li>\\n</ul>\", \"questions\": []}]",
    "summary_html": "<ul>\n<li>Path = walk without repeated vertices; cycle = closed path.</li>\n<li>Connected = a path between every pair of vertices.</li>\n<li>Components are maximal connected subgraphs; bridges disconnect.</li>\n<li>Tree = connected + acyclic; has n − 1 edges.</li>\n<li>Trees with ≥ 2 vertices have ≥ 2 leaves.</li>\n</ul>",
    "is_remedial": 0,
-   "retired": 0
+   "retired": 0,
+   "minutes": 30
   }
  ],
  "exams": [
@@ -861,6 +864,16 @@
    "starter": "",
    "expected": "",
    "solution": ""
+  }
+ ],
+ "lectures": [
+  {
+   "lesson_id": "L01",
+   "title": "Graphs and degree, spoken",
+   "minutes": 3,
+   "sources": "[\"S001\"]",
+   "parts": "[{\"heading\": \"What a graph is\", \"paragraphs\": [{\"html\": \"<p>A graph is a set of vertices joined by edges [S001]. Think of <strong>cities</strong> and <code>roads</code> between them.</p>\", \"text\": \"A graph is a set of vertices joined by edges. Think of cities and roads between them.\"}, {\"html\": \"<p>Every edge joins exactly two vertices.</p>\", \"text\": \"Every edge joins exactly two vertices.\"}]}, {\"heading\": \"Recap\", \"paragraphs\": [{\"html\": \"<p>Graphs have vertices and edges. The degree counts the edges at a vertex. Add up all degrees and you get twice the edges.</p>\", \"text\": \"Graphs have vertices and edges. The degree counts the edges at a vertex. Add up all degrees and you get twice the edges.\"}]}]",
+   "retired": 0
   }
  ],
  "plan_subtopics": [

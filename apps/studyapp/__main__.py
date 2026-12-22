@@ -9,6 +9,8 @@
   python -m apps.studyapp export  --topic <slug> --student <name>
   python -m apps.studyapp start   [--student <name>] [--topic <slug>] [--last]   # student launcher (study.cmd)
   python -m apps.studyapp init-demo                      # copy the sample plan to topics/demo-graph-basics_collection
+  python -m apps.studyapp lecture-audio --topic <slug> [--lessons L01,L02] [--out <dir>] [--voice <name>] [--fallback-lesson]
+                                                         # lecture scripts (plan/lectures/) → <out>/<slug>/L01-<lesson>.mp3, offline
   python -m apps.studyapp publish    --topic <slug> --drive <StudySuite folder>   # course package for the phones
   python -m apps.studyapp sync-drive --drive <StudySuite folder> [--topic <slug>] [--inbox <dir>]
                                                          # import inbox/ exports, merge, write feedback/
@@ -57,7 +59,7 @@ def cmd_import(topic: Topic) -> int:
     res = import_topic(topic)
     c = res.counts
     print(f"Imported {topic.slug}: {c['subtopics']} subtopics, {c['lessons']} lessons, {c['exams']} exams, "
-          f"{c['questions']} questions, {c['plan_days']} plan days (hash {res.plan_hash})")
+          f"{c['questions']} questions, {c['plan_days']} plan days, {c['lectures']} lectures (hash {res.plan_hash})")
     print(f"Problems: {len(res.problems)} — see {topic.suite / 'import_report.md'}")
     for f, n, m in res.problems[:15]:
         print(f"  - {f}{':' + str(n) if n else ''}: {m}")
@@ -79,8 +81,9 @@ def cmd_validate(topic: Topic, files: list[str] | None, run_code: bool) -> int:
     problems = [f"{f}{':' + str(n) if n else ''}: {m}" for f, n, m in res.problems]
     warnings: list[str] = []
     if only:
-        missing = only - {l["_file"] for l in pp.lessons} - {f"{e['id']}.md" for e in pp.exams}
-        problems += [f"{m}: file not found in plan/lessons or plan/exams" for m in sorted(missing)]
+        missing = only - {l["_file"] for l in pp.lessons} - {f"{e['id']}.md" for e in pp.exams} \
+            - {f.name for f in (topic.plan / "lectures").glob("*.md")}
+        problems += [f"{m}: file not found in plan/lessons, plan/exams or plan/lectures" for m in sorted(missing)]
     per_sub: dict[str, int] = {}
     for q in pp.questions:
         per_sub[q["subtopic_id"]] = per_sub.get(q["subtopic_id"], 0) + 1
@@ -125,7 +128,7 @@ def cmd_validate(topic: Topic, files: list[str] | None, run_code: bool) -> int:
                 elif r["compile_output"]:
                     warnings.append(f"{where}: compiler warnings\n    " + r["compile_output"][:400].replace("\n", "\n    "))
     print(f"Validated {topic.slug}: {len(pp.lessons)} lesson file(s), {len(pp.exams)} exam file(s), "
-          f"{len(pp.questions)} questions{f', {ran} program(s) compiled/run' if run_code else ''}")
+          f"{len(pp.questions)} questions, {len(pp.lectures)} lecture(s){f', {ran} program(s) compiled/run' if run_code else ''}")
     print("Questions per subtopic: " + ", ".join(f"{k} {v}" for k, v in sorted(per_sub.items())))
     for w in warnings:
         print(f"WARNING {w}")
@@ -346,6 +349,19 @@ def cmd_export(topic: Topic, student: str) -> int:
     return 0
 
 
+def cmd_lecture_audio(topic: Topic, lessons: str | None, out: str | None, voice: str | None, fallback: bool) -> int:
+    from . import audio
+    open_db(topic).close()
+    ids = [x.strip() for x in lessons.split(",") if x.strip()] if lessons else None
+    try:
+        made = audio.export(topic, ids, Path(out) if out else None, voice, fallback)
+    except audio.AudioError as e:
+        print(f"lecture-audio: {e}", file=sys.stderr)
+        return 1
+    print(f"{len(made)} MP3 file(s) written")
+    return 0
+
+
 def cmd_init_demo() -> int:
     topic = Topic.get(DEMO_SLUG)
     if topic.plan.exists():
@@ -394,6 +410,11 @@ def main(argv: list[str] | None = None) -> int:
     p = topic_arg(sub.add_parser("export", help="re-mirror DB answers to the student folder"))
     p.add_argument("--student", required=True)
     sub.add_parser("init-demo", help="install the sample topic and import it")
+    p = topic_arg(sub.add_parser("lecture-audio", help="export lecture scripts as MP3 files (offline, Windows voices)"))
+    p.add_argument("--lessons", help="comma-separated lesson IDs (default: every lesson with a script)")
+    p.add_argument("--out", help="output folder (default: topics/<slug>_collection/suite/audio)")
+    p.add_argument("--voice", help="voice name or part of it, e.g. Zira (default: by course language)")
+    p.add_argument("--fallback-lesson", action="store_true", help="read the lesson text when a lesson has no lecture script")
     p = topic_arg(sub.add_parser("publish", help="publish the course package to the shared Drive folder"))
     p.add_argument("--drive", required=True, help="the StudySuite folder (Google Drive for desktop path)")
     p.add_argument("--allow-local-only", action="store_true", help="also a .local-only course (local APK builds only)")
@@ -442,6 +463,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_note(topic, a.student, a.subtopic, a.file, a.text)
     if a.cmd == "export":
         return cmd_export(topic, a.student)
+    if a.cmd == "lecture-audio":
+        return cmd_lecture_audio(topic, a.lessons, a.out, a.voice, a.fallback_lesson)
     if a.cmd == "publish":
         return cmd_publish(topic, a.drive, a.allow_local_only)
     return 1

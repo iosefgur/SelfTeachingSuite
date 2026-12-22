@@ -10,8 +10,8 @@
  *  - MAX/MIN over TEXT compare by code point (BINARY collation)
  */
 import { applyHintCap, autoFeedback, autoGrade, VALID_SCORES } from "./grading";
-import { compute, dueList, type AnswerRecord, type Progress } from "./progress";
-import { cmpSqlText, cmpStr, daysBetween, sliceCp, slugify, splitWs, strip } from "./py";
+import { compute, dueList, INTERVAL_DAYS, LEVEL_ORDER, type AnswerRecord, type Progress, type SubtopicStats } from "./progress";
+import { addDays, cmpSqlText, cmpStr, cmpTuple, daysBetween, sliceCp, slugify, splitWs, strip } from "./py";
 import type {
   AnswerRow,
   ContentStore,
@@ -29,6 +29,70 @@ export const GRADERS = ["auto", "teacher", "self"] as const;
 /** progress_bridge.SELF_FEEDBACK */
 export const SELF_FEEDBACK: Record<string, string> = { "1": "Self-graded: got it.", "0.5": "Self-graded: partly.", "0": "Self-graded: missed." };
 export const REUSE_AFTER_SESSIONS = 3;
+
+// ---------------------------------------------------------------- repetition settings (sessions.py, student control)
+export const REPETITION_MODES = ["normal", "light", "off"] as const;
+export type RepetitionMode = (typeof REPETITION_MODES)[number];
+export interface RepetitionSettings {
+  repetition_mode: RepetitionMode;
+  session_repetition_cap: number;
+  block_new_when_struggling: boolean;
+}
+export const DEFAULT_SETTINGS: RepetitionSettings = { repetition_mode: "normal", session_repetition_cap: 8, block_new_when_struggling: false };
+export const LIGHT_MAX_QUESTIONS = 2;
+export const MAX_SNOOZE_DAYS = 30;
+
+/** Python truthiness of a JSON value */
+function pyBool(v: unknown): boolean {
+  if (Array.isArray(v)) return v.length > 0;
+  if (v && typeof v === "object") return Object.keys(v).length > 0;
+  return Boolean(v);
+}
+
+/** sessions.repetition_settings: the student's profile with defaults for anything missing or invalid. */
+export function repetitionSettings(student: StudentRow | null): RepetitionSettings {
+  let prof: Record<string, unknown> = {};
+  if (student) {
+    try {
+      const p = JSON.parse(student.profile || "{}");
+      if (p && typeof p === "object" && !Array.isArray(p)) prof = p;
+    } catch {
+      /* defaults */
+    }
+  }
+  const mode = prof.repetition_mode;
+  const cap = prof.session_repetition_cap;
+  return {
+    repetition_mode: (REPETITION_MODES as readonly unknown[]).includes(mode) ? (mode as RepetitionMode) : DEFAULT_SETTINGS.repetition_mode,
+    session_repetition_cap: typeof cap === "number" && Number.isInteger(cap) && cap >= 0 ? cap : DEFAULT_SETTINGS.session_repetition_cap,
+    // Python bool(): only truthy values count
+    block_new_when_struggling: pyBool(prof.block_new_when_struggling),
+  };
+}
+
+/** Light mode: review intervals doubled; a struggling subtopic every 2nd day instead of every session. */
+export function lightIntervalDays(level: string): number {
+  return level === "struggling" ? 2 : 2 * INTERVAL_DAYS[level];
+}
+
+/** Subtopics to repeat, worst first (same order as progress.dueList): off → none, normal → dueList, light → doubled intervals. */
+export function dueForMode(prog: Progress, mode: string, today: string): [string, SubtopicStats][] {
+  if (mode === "off") return [];
+  if (mode !== "light") return dueList(prog);
+  const items = Object.entries(prog.subtopics).filter(([, v]) => {
+    if (!v.last_attempt || !(v.level in INTERVAL_DAYS)) return false;
+    return addDays(v.last_attempt, lightIntervalDays(v.level)) <= today;
+  });
+  const key = (v: SubtopicStats) => [LEVEL_ORDER[v.level], -v.weight, v.recent_accuracy || 0];
+  return items.sort((a, b) => cmpTuple(key(a[1]), key(b[1])));
+}
+
+/** How many repetition questions one subtopic gets, given mode and what is left of the session cap (null = no cap). */
+export function questionsFor(required: number | null | undefined, mode: string, budget: number | null): number {
+  let n = Math.max(1, required || 1);
+  if (mode === "light") n = Math.min(n, LIGHT_MAX_QUESTIONS);
+  return budget === null ? n : Math.max(0, Math.min(n, budget));
+}
 
 export interface Clock {
   /** local time, ISO seconds: "2026-11-23T10:00:00" (Python db.now()) */
@@ -167,6 +231,54 @@ export class StudyEngine {
       l.push(lessonId);
       this.state.setLessonsCompleted(slug, l);
     }
+  }
+
+  // ---------------------------------------------------------------- repetition control (settings, snooze)
+
+  snoozedIds(studentId: number): Set<string> {
+    const today = this.clock.today();
+    return new Set(this.state.snoozes(studentId).filter((z) => z.until > today).map((z) => z.subtopic_id));
+  }
+
+  /** due list for the student's mode, without snoozed subtopics */
+  effectiveDue(student: StudentRow, prog: Progress): [string, SubtopicStats][] {
+    const due = dueForMode(prog, repetitionSettings(student).repetition_mode, this.clock.today());
+    const snoozed = this.snoozedIds(student.id);
+    return due.filter(([k]) => !snoozed.has(k));
+  }
+
+  snoozeList(studentId: number): { subtopic_id: string; title: string | null; until: string }[] {
+    const today = this.clock.today();
+    return this.state
+      .snoozes(studentId)
+      .filter((z) => z.until > today)
+      .sort((a, b) => cmpSqlText(a.until, b.until) || cmpSqlText(a.subtopic_id, b.subtopic_id))
+      .map((z) => ({ subtopic_id: z.subtopic_id, title: this.content.subtopic(z.subtopic_id)?.title ?? null, until: z.until }));
+  }
+
+  /** Do not serve this subtopic as a repetition for `days` days (1 = skip today); its unanswered repetition items leave the session. */
+  snoozeSubtopic(student: StudentRow, subtopicId: string, days: number): { subtopic_id: string; until: string; skipped_items: number } {
+    if (!this.content.subtopic(subtopicId)) throw new KeyError(`subtopic '${subtopicId}' not found`);
+    if (!Number.isInteger(days) || days < 1 || days > MAX_SNOOZE_DAYS) throw new ValueError(`days must be 1..${MAX_SNOOZE_DAYS}`);
+    const until = addDays(this.clock.today(), days);
+    this.state.setSnooze({ student_id: student.id, subtopic_id: subtopicId, until, created_at: this.clock.now() });
+    let skipped = 0;
+    const sess = this.activeSession(student.id);
+    if (sess) {
+      const subOf = (qid: string) => this.content.question(qid)?.subtopic_id;
+      for (const i of this.state.items(sess.id)) {
+        if (i.status !== "todo" || i.origin !== "repetition") continue;
+        if ((i.kind === "repetition_intro" && i.ref_id === subtopicId) || (i.kind === "question" && subOf(i.ref_id) === subtopicId)) {
+          this.state.updateItem(i.id, { status: "skipped" });
+          skipped++;
+        }
+      }
+    }
+    return { subtopic_id: subtopicId, until, skipped_items: skipped };
+  }
+
+  unsnoozeSubtopic(student: StudentRow, subtopicId: string): void {
+    this.state.deleteSnooze(student.id, subtopicId);
   }
 
   // ---------------------------------------------------------------- helpers
@@ -313,12 +425,18 @@ export class StudyEngine {
     }
     const recent = this.recentQuestionIds(student.id, number);
     const used = new Set<string>();
-    for (const [subId, v] of dueList(prog)) {
+    const cfg = repetitionSettings(student);
+    const cap = cfg.session_repetition_cap;
+    let budget: number | null = cap > 0 ? cap : null; // repetition questions still allowed in this session
+    for (const [subId, v] of this.effectiveDue(student, prog)) {
+      if (budget !== null && budget <= 0) break;
       const st = this.content.subtopic(subId);
       if (!st || st.retired) continue;
-      const qs = this.pickQuestions(student.id, subId, Math.max(1, v.repetitions_required || 1), v.level, new Set([...recent, ...used]));
+      const n = questionsFor(v.repetitions_required, cfg.repetition_mode, budget);
+      const qs = this.pickQuestions(student.id, subId, n, v.level, new Set([...recent, ...used]));
       if (!qs.length) continue;
       qs.forEach((q) => used.add(q));
+      if (budget !== null) budget -= qs.length;
       items.push(["repetition_intro", subId, "repetition"]);
       items.push(...qs.map((q): ItemTuple => ["question", q, "repetition"]));
     }
@@ -326,7 +444,7 @@ export class StudyEngine {
     const struggling = Object.values(prog.subtopics).filter((v) => v.level === "struggling").length;
     const completed = new Set(prog.lessons_completed ?? []);
     const submitted = this.submittedExams(student.id);
-    if (struggling <= this.maxStrugglingForNew) {
+    if (struggling <= this.maxStrugglingForNew || !cfg.block_new_when_struggling) {
       const lid = this.nextLesson(planDay, completed, ahead);
       if (lid) {
         items.push(...this.lessonItems(lid, "plan").filter((it) => !(it[0] === "question" && used.has(it[1]))));
@@ -528,7 +646,9 @@ export class StudyEngine {
     this.state.updateItem(itemId, { status: "done" });
     this.emit({ type: "answer", student: student.slug, session: session.number, data: { ...this.answerRecord(a), score: a.score, hint_used: Boolean(a.hint_used) } });
     let reteach = false;
-    if (a.score === 0) reteach = this.maybeInsertRemedial(session, student, q, item);
+    if (a.score === 0 && repetitionSettings(student).repetition_mode !== "off") {
+      reteach = this.maybeInsertRemedial(session, student, q, item);
+    }
     return {
       answer_id: a.id,
       status: a.score !== null ? "graded" : "pending",

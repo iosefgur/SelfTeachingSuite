@@ -238,3 +238,25 @@ the hosted-server option instead.
 - Parity: `golden/desktop_sync.json` (a PC scenario exported → the phone reproduces the PC's progress and
   mirror), `sessions.json` scenario `self_teaching`, `api.json` self-teaching flow. Tests:
   `tests/desktopSync.test.ts` (incl. a round trip through the real `sync-drive`), `tests/selfTeaching.test.ts`.
+
+## 14. As built (2026-12-22: repetition control, Restudy, lectures; package schema 5)
+- `MAX_SCHEMA_VERSION = 5` (`src/app/sqlStore.ts`). `loadContent` reads `lessons.minutes` and the `lectures` table when
+  present; schema 4 packages still load (minutes null, no lectures: Restudy falls back to the lesson text).
+- Session builder (`core/sessions.ts`, port of `sessions.py`): `repetitionSettings`, `lightIntervalDays`, `dueForMode`,
+  `questionsFor`, engine `effectiveDue` / `snoozeSubtopic` / `unsnoozeSubtopic` / `snoozeList`; session cap, light mode,
+  `off` (no repetitions, no in-session remedial insertion), `block_new_when_struggling`.
+- `LocalApi`: `PUT /settings` (any subset, returns all settings), `POST /snooze`, `DELETE /snooze/{id}`, `GET /restudy/lessons`,
+  `/restudy/lessons/{id}`, `/restudy/lessons/{id}/lecture`; dashboard `repetition` + effective `due`; `repetition_intro` carries
+  `can_snooze` / `snooze_days`. Text logic: `src/app/lectures.ts` (`restudyMd`, `spokenText`, `lessonProseParts`).
+- **Per device, not on Drive**: repetition settings live in the phone's `students.profile`, snoozes in the state table
+  `repetition_snooze`. Neither is in an event, an export zip or a feedback file, so event schema v1 is unchanged and the
+  PC's settings/snoozes and the phone's are independent (progress and answers still sync as before).
+- Lecture player = the desktop `createPlayer` over `window.STUDYAPP_TTS`. `platform/tts.ts` makes `speak()` wait for the
+  last native `stop()` (cancel + speak on every jump / part change / speed change), so a late stop never cuts the new
+  piece; pieces are sentence-sized (< 220 chars), so Android's per-utterance limit is never hit. Pause = stop, resume = the
+  piece again from its start. Not verified on a device: playback with the screen off.
+- Tests: `sessions.json` scenario `repetition_control` (modes, cap, snooze, unsnooze, block-new; steps `settings`, `snooze`,
+  `unsnooze`, `due`, `max_struggling`), `api.json` restudy/settings/snooze exchanges (422 bodies are only status-checked:
+  pydantic's detail differs), `restudy.json` (`tests/restudy.test.ts`), `tests/lecturePlayer.test.ts` (the real `createPlayer`
+  from app.js on the `tts.ts` adapter with a mocked plugin), `tests/sqlStore.test.ts` (v4 + v5 packages, persistence).
+  The fixture course gets one lecture script (L01) from `make_golden.LECTURE_L01`.

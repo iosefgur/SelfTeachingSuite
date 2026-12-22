@@ -33,7 +33,7 @@ topics/
   <slug>_collection/          # slug: lowercase-hyphenated
     index.md, research_requests.md
     sources/S###-<slug>.md    # one summary per source
-    plan/subtopics.json (ST##), teaching_plan.md, lessons/L##-<slug>.md,
+    plan/subtopics.json (ST##), teaching_plan.md, lessons/L##-<slug>.md, lectures/L##-lecture.md (optional),
          exams/{Q-L##, W#-review, final}.md
     suite/study.db, import_report.md, drive.json
     students/<name>/profile.md, answers.jsonl (append-only), progress.json (derived),
@@ -60,6 +60,7 @@ python -m apps.studyapp import   --topic <slug>                     # plan/ → 
 python -m apps.studyapp validate --topic <slug> [--files ...] [--run-code]
 python -m apps.studyapp serve    --topic <slug> --open [--no-run]   # one course, http://127.0.0.1:8765/
 python -m apps.studyapp status | pending | grade | note | export --topic <slug> ...
+python -m apps.studyapp lecture-audio --topic <slug> [--lessons L01,L02] [--out <dir>] [--voice <name>] [--fallback-lesson]  # plan/lectures → MP3s (offline)
 python -m apps.studyapp publish    --topic <slug> --drive <folder>  # courses/<slug>.study.zip for phones
 python -m apps.studyapp sync-drive --drive <folder> [--inbox <dir>] # import progress, write feedback/
 python tools/progress.py log|update|due|lesson-done <student_dir> ...
@@ -85,7 +86,9 @@ and `True`/`False` keys. Code questions: `language`, `starter`, `expected`, `sol
 3. **Every answer is logged** (`tools/progress.py log` or the app's `record_answer()`)
    before moving on; `progress.json` is derived — never hand-edit.
 4. **Repetition driven by correctness:** `repetitions_required = ceil(5 × (1 − recent_accuracy))`,
-   0 when mastered; due repetitions come before new material.
+   0 when mastered; due repetitions come before new material. The student may reduce what a session
+   serves (repetition mode normal/light/off, per-session cap, snooze per subtopic, unblock new lessons);
+   the formula and metrics never change.
 5. **Answer keys stay hidden** until the student has answered (or submitted the exam).
 6. **One folder per student**; never mix logs between students or topics.
 7. **Stable IDs** (`ST##`, `L##`, `L##-Q#`, `W1-Q#`, `F-Q#`, `S###`): add, never renumber.

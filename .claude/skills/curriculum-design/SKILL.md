@@ -141,6 +141,9 @@ a **Run** button that compiles and runs on the student's machine:
   adds a "Try it" button that lets the student edit and run them. Use
   fragments only when a full program would obscure the point.
 
+**Workflow order:** lessons → exams → `validate` → lecture scripts (§8, optional,
+written after the lessons they retell are final).
+
 ## 5. Exams — `plan/exams/`
 - `Q-L##.md` — 5–8 questions on that lesson's subtopics.
 - `W#-review.md` — 12–20 questions over everything taught so far, number of
@@ -164,3 +167,33 @@ then `## Answer Key` (ID → answer + grading notes). Question IDs: `Q-L03-1`,
 For `struggling`/`developing` subtopics: `L##R-<slug>.md` (new analogy,
 smaller steps, more worked examples, difficulty-1 checks first) plus
 `exams/R-ST##.md` with ≥ 6 new questions ordered easy → hard.
+
+## 8. Lecture scripts — `plan/lectures/L##-lecture.md`
+Optional audio retelling of a lesson for re-study without questions (one file
+per lesson, same ID; a lesson without one is fine). Written **after** the
+lesson is final.
+```markdown
+---
+id: L01            # the lesson ID it belongs to
+title: "<lesson title>"
+minutes: 25        # ~140 spoken words per minute; aim 15–30
+sources: [S001, S010]
+---
+## <part heading>
+Spoken prose paragraphs …
+## Recap
+3–5 spoken sentences.
+```
+- **Spoken prose only:** no tables, no code blocks, no bullet lists longer
+  than 4 items, no "see above/below" (the listener cannot look).
+- **Code in words:** say what it does and why; name at most a short
+  identifier or command inline in backticks.
+- **Citations** `[S###]` at sentence ends, as in lessons (shown as links on
+  screen, silent when spoken). Our own words; copyright rules unchanged
+  (quotes ≤ 2 sentences, never a book's problems or solutions).
+- **Content:** retell the lesson for listening, with examples; may weave in
+  material from the lesson's cited source summaries
+  (`sources/S###-*.md`) that the lesson only links to. Never introduce
+  unsourced or untested claims.
+- Ends with `## Recap`. Language = the course language. `minutes` ≈ word
+  count ÷ 140; `sources` lists every ID cited in the script.

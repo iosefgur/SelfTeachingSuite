@@ -38,7 +38,7 @@ def answer_until(client, conn, slug, sid, target, response, hint=False):
 def test_on_by_default_off_means_open_answers_wait_for_the_teacher(client, conn, capsys):
     slug = new_student(client)
     assert client.get(f"/api/students/{slug}").json()["self_teaching"] is True          # the default
-    assert client.put(f"/api/students/{slug}/settings", json={"self_teaching": False}).json() == {"self_teaching": False}
+    assert client.put(f"/api/students/{slug}/settings", json={"self_teaching": False}).json() ["self_teaching"] is False
     d = client.get(f"/api/students/{slug}").json()
     assert d["self_teaching"] is False and d["to_self_grade"] == []
     r = answer_until(client, conn, slug, start(client, slug)["session_id"], "L01-Q4", EXPLAIN)
@@ -50,7 +50,7 @@ def test_on_by_default_off_means_open_answers_wait_for_the_teacher(client, conn,
 
 def test_self_grade_scores_at_once(client, conn, topic, capsys):
     slug = new_student(client)
-    assert client.put(f"/api/students/{slug}/settings", json={"self_teaching": True}).json() == {"self_teaching": True}
+    assert client.put(f"/api/students/{slug}/settings", json={"self_teaching": True}).json()["self_teaching"] is True
     assert json.loads(pb.get_student(conn, slug)["profile"])["self_teaching"] is True
     before = client.get(f"/api/students/{slug}/progress").json()["summary"]["answers"]
     r = answer_until(client, conn, slug, start(client, slug)["session_id"], "L01-Q4", EXPLAIN)
@@ -77,7 +77,7 @@ def test_self_grade_scores_at_once(client, conn, topic, capsys):
     assert client.post(f"/api/answers/{r['answer_id']}/self-grade", json={"score": 1}).status_code == 400
 
     # off again → back to the teacher's queue for new answers
-    assert client.put(f"/api/students/{slug}/settings", json={"self_teaching": False}).json() == {"self_teaching": False}
+    assert client.put(f"/api/students/{slug}/settings", json={"self_teaching": False}).json() ["self_teaching"] is False
     assert json.loads(pb.get_student(conn, slug)["profile"])["self_teaching"] is False
 
 

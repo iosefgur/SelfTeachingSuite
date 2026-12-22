@@ -185,6 +185,7 @@ def test_too_many_struggling_skips_new_material(client, conn, monkeypatch):
     walk(client, conn, sid, answer=wrong_for)
     client.post(f"/api/sessions/{sid}/finish")
     monkeypatch.setattr(ss, "MAX_STRUGGLING_FOR_NEW", 0)
+    client.put(f"/api/students/{slug}/settings", json={"block_new_when_struggling": True})   # off by default
     sid2 = start(client, slug, ahead=True)["session_id"]
     kinds = {r[0] for r in conn.execute("SELECT kind FROM session_items WHERE session_id = ?", (sid2,))}
     assert "lesson_chunk" not in kinds and "repetition_intro" in kinds

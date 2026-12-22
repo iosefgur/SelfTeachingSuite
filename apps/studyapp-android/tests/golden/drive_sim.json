@@ -7,39 +7,39 @@
   "events": [
    {
     "v": 1,
-    "id": "93c6464c-d5b2-4210-beb1-82970f808ede",
+    "id": "104f205f-ffd3-48e1-8e52-21c7c8967df9",
     "ts": "2026-11-21T08:00:00Z",
     "device": "teacher",
     "seq": 1,
     "type": "grade",
     "course": "demo",
     "student": "ann-lee",
-    "session": "61698af7-6ba7-4760-82b0-1c11809142e6",
+    "session": "b3dedb82-26a0-47e8-986c-e1d025c782db",
     "data": {
-     "answer_event_id": "f9a132fe-3490-4378-9336-4a5aec7f3c49",
+     "answer_event_id": "b6e96b1d-86ca-4938-bcb4-6685fc88bafd",
      "score": 0.5,
      "feedback": "graded 0.5"
     }
    },
    {
     "v": 1,
-    "id": "6dcd01aa-4c17-452b-808c-092f6ad50fc0",
+    "id": "a12a0b84-811c-40a5-bdf2-45040c7fb0be",
     "ts": "2026-11-21T09:00:00Z",
     "device": "teacher",
     "seq": 2,
     "type": "grade",
     "course": "demo",
     "student": "ann-lee",
-    "session": "61698af7-6ba7-4760-82b0-1c11809142e6",
+    "session": "b3dedb82-26a0-47e8-986c-e1d025c782db",
     "data": {
-     "answer_event_id": "f9a132fe-3490-4378-9336-4a5aec7f3c49",
+     "answer_event_id": "b6e96b1d-86ca-4938-bcb4-6685fc88bafd",
      "score": 1.0,
      "feedback": "graded 1.0"
     }
    },
    {
     "v": 1,
-    "id": "07c17fd1-d8be-4a8d-b3ed-487c2e0933c5",
+    "id": "f4a5a4e0-4e58-4f27-a12d-ca6b8ae9a97e",
     "ts": "2026-11-21T09:30:00Z",
     "device": "teacher",
     "seq": 3,
@@ -61,14 +61,14 @@
   "events": [
    {
     "v": 1,
-    "id": "16130031-1e3d-4f80-b764-8f0bc2aac525",
+    "id": "bea96a61-3f08-4504-a687-70fb9dffaa75",
     "ts": "2026-11-20T08:00:30Z",
     "device": "phone-a",
     "seq": 1,
     "type": "session_start",
     "course": "demo",
     "student": "ann-lee",
-    "session": "b6e8a98f-a7ec-4793-aaac-750919a91dd6",
+    "session": "18702461-79c0-4dd8-a76f-512599ad8f79",
     "data": {
      "number": 1,
      "plan_day": 1
@@ -76,14 +76,14 @@
    },
    {
     "v": 1,
-    "id": "bdeb5ac0-2f6b-4520-ac6e-b39cb4d91925",
+    "id": "b8ccb961-7147-48c8-ae3d-58e2503d9d02",
     "ts": "2026-11-20T08:01:00Z",
     "device": "tablet-b",
     "seq": 1,
     "type": "session_start",
     "course": "demo",
     "student": "ann-lee",
-    "session": "61698af7-6ba7-4760-82b0-1c11809142e6",
+    "session": "b3dedb82-26a0-47e8-986c-e1d025c782db",
     "data": {
      "number": 1,
      "plan_day": 1
@@ -91,14 +91,14 @@
    },
    {
     "v": 1,
-    "id": "4a95bdf7-fcfa-437b-8265-4641536c9fba",
+    "id": "f0344bf2-e8c7-4fc2-898c-806e9eb6ac6a",
     "ts": "2026-11-20T08:01:30Z",
     "device": "phone-a",
     "seq": 2,
     "type": "answer",
     "course": "demo",
     "student": "ann-lee",
-    "session": "b6e8a98f-a7ec-4793-aaac-750919a91dd6",
+    "session": "18702461-79c0-4dd8-a76f-512599ad8f79",
     "data": {
      "subtopic": "ST01",
      "question_id": "L01-Q1",
@@ -114,14 +114,14 @@
    },
    {
     "v": 1,
-    "id": "addf7778-f7a6-4f68-b5b1-889b0946ea51",
+    "id": "6132dc6f-2fcd-4662-8997-750929de8548",
     "ts": "2026-11-20T08:02:00Z",
     "device": "tablet-b",
     "seq": 2,
     "type": "answer",
     "course": "demo",
     "student": "ann-lee",
-    "session": "61698af7-6ba7-4760-82b0-1c11809142e6",
+    "session": "b3dedb82-26a0-47e8-986c-e1d025c782db",
     "data": {
      "subtopic": "ST01",
      "question_id": "L01-Q2",
@@ -137,28 +137,28 @@
    },
    {
     "v": 1,
-    "id": "7a9ed86a-8728-4604-a7a6-0b8ff8633f96",
+    "id": "3d65d53b-075b-4dfb-afbd-a0616d75bb29",
     "ts": "2026-11-20T08:02:30Z",
     "device": "phone-a",
     "seq": 3,
     "type": "hint",
     "course": "demo",
     "student": "ann-lee",
-    "session": "b6e8a98f-a7ec-4793-aaac-750919a91dd6",
+    "session": "18702461-79c0-4dd8-a76f-512599ad8f79",
     "data": {
      "question_id": "L01-Q3"
     }
    },
    {
     "v": 1,
-    "id": "08f99bc6-cb58-4484-a0a9-89447b1378e8",
+    "id": "6677ff4e-0115-4915-a04f-50bb70d538c5",
     "ts": "2026-11-20T08:03:00Z",
     "device": "phone-a",
     "seq": 4,
     "type": "answer",
     "course": "demo",
     "student": "ann-lee",
-    "session": "b6e8a98f-a7ec-4793-aaac-750919a91dd6",
+    "session": "18702461-79c0-4dd8-a76f-512599ad8f79",
     "data": {
      "subtopic": "ST02",
      "question_id": "L01-Q3",
@@ -174,14 +174,14 @@
    },
    {
     "v": 1,
-    "id": "f9a132fe-3490-4378-9336-4a5aec7f3c49",
+    "id": "b6e96b1d-86ca-4938-bcb4-6685fc88bafd",
     "ts": "2026-11-20T08:03:30Z",
     "device": "tablet-b",
     "seq": 3,
     "type": "answer",
     "course": "demo",
     "student": "ann-lee",
-    "session": "61698af7-6ba7-4760-82b0-1c11809142e6",
+    "session": "b3dedb82-26a0-47e8-986c-e1d025c782db",
     "data": {
      "subtopic": "ST02",
      "question_id": "L01-Q4",
@@ -194,18 +194,18 @@
      "lesson": "L01",
      "hint_used": false
     },
-    "_grade": "6dcd01aa-4c17-452b-808c-092f6ad50fc0"
+    "_grade": "a12a0b84-811c-40a5-bdf2-45040c7fb0be"
    },
    {
     "v": 1,
-    "id": "5025da14-0c8d-4a96-80a8-d352c88830c1",
+    "id": "96e41e2a-a833-4206-a7a6-7c2f637bc6c1",
     "ts": "2026-11-20T08:04:00Z",
     "device": "phone-a",
     "seq": 5,
     "type": "run",
     "course": "demo",
     "student": "ann-lee",
-    "session": "b6e8a98f-a7ec-4793-aaac-750919a91dd6",
+    "session": "18702461-79c0-4dd8-a76f-512599ad8f79",
     "data": {
      "question_id": "L01-Q1",
      "status": "ok",
@@ -214,28 +214,28 @@
    },
    {
     "v": 1,
-    "id": "9d121def-e854-4d9c-8f1d-43eba8d3911e",
+    "id": "4fe4a11f-151b-44af-a801-3b70f2f7e7f7",
     "ts": "2026-11-20T08:04:30Z",
     "device": "phone-a",
     "seq": 6,
     "type": "lesson_done",
     "course": "demo",
     "student": "ann-lee",
-    "session": "b6e8a98f-a7ec-4793-aaac-750919a91dd6",
+    "session": "18702461-79c0-4dd8-a76f-512599ad8f79",
     "data": {
      "lesson": "L01"
     }
    },
    {
     "v": 1,
-    "id": "d0cfa4ae-d653-4461-a34e-c7926192cb7b",
+    "id": "11ddca73-754c-4480-8280-a1be06ca0584",
     "ts": "2026-11-20T08:05:00Z",
     "device": "phone-a",
     "seq": 7,
     "type": "answer",
     "course": "demo",
     "student": "ann-lee",
-    "session": "b6e8a98f-a7ec-4793-aaac-750919a91dd6",
+    "session": "18702461-79c0-4dd8-a76f-512599ad8f79",
     "data": {
      "subtopic": "ST01",
      "question_id": "Q-L01-1",
@@ -252,14 +252,14 @@
    },
    {
     "v": 1,
-    "id": "2d90bc57-9252-4c6f-a15b-ee8573a06b3f",
+    "id": "962820f4-580d-49e3-ba3e-ce1e949a8659",
     "ts": "2026-11-20T08:05:30Z",
     "device": "phone-a",
     "seq": 8,
     "type": "answer",
     "course": "demo",
     "student": "ann-lee",
-    "session": "b6e8a98f-a7ec-4793-aaac-750919a91dd6",
+    "session": "18702461-79c0-4dd8-a76f-512599ad8f79",
     "data": {
      "subtopic": "ST01",
      "question_id": "Q-L01-2",
@@ -276,14 +276,14 @@
    },
    {
     "v": 1,
-    "id": "11a5069e-b95d-4a41-a10c-50094a7102ee",
+    "id": "f4249770-a949-46b4-a4c0-5f579407ec34",
     "ts": "2026-11-20T08:06:00Z",
     "device": "phone-a",
     "seq": 9,
     "type": "answer",
     "course": "demo",
     "student": "ann-lee",
-    "session": "b6e8a98f-a7ec-4793-aaac-750919a91dd6",
+    "session": "18702461-79c0-4dd8-a76f-512599ad8f79",
     "data": {
      "subtopic": "ST02",
      "question_id": "Q-L01-3",
@@ -300,14 +300,14 @@
    },
    {
     "v": 1,
-    "id": "4cf43eb3-3a71-4c1d-86e2-955c536aa8aa",
+    "id": "6d68561e-8489-4ef9-858d-7ee0c69c0799",
     "ts": "2026-11-20T08:06:30Z",
     "device": "phone-a",
     "seq": 10,
     "type": "exam_submit",
     "course": "demo",
     "student": "ann-lee",
-    "session": "b6e8a98f-a7ec-4793-aaac-750919a91dd6",
+    "session": "18702461-79c0-4dd8-a76f-512599ad8f79",
     "data": {
      "exam_id": "Q-L01",
      "answers": [
@@ -320,28 +320,28 @@
    },
    {
     "v": 1,
-    "id": "c352ea1c-6345-4022-962a-0e56f57f3fc4",
+    "id": "395215c0-ca10-4ebe-88ca-0436480a39a9",
     "ts": "2026-11-20T08:07:00Z",
     "device": "phone-a",
     "seq": 11,
     "type": "session_finish",
     "course": "demo",
     "student": "ann-lee",
-    "session": "b6e8a98f-a7ec-4793-aaac-750919a91dd6",
+    "session": "18702461-79c0-4dd8-a76f-512599ad8f79",
     "data": {
      "summary": {}
     }
    },
    {
     "v": 1,
-    "id": "8c126399-35b1-44b5-a008-3236626b1a7c",
+    "id": "e7096fe6-7936-4aa6-a0e1-7555953fae04",
     "ts": "2026-11-20T08:07:30Z",
     "device": "tablet-b",
     "seq": 4,
     "type": "session_finish",
     "course": "demo",
     "student": "ann-lee",
-    "session": "61698af7-6ba7-4760-82b0-1c11809142e6",
+    "session": "b3dedb82-26a0-47e8-986c-e1d025c782db",
     "data": {
      "summary": {}
     }
@@ -395,7 +395,7 @@
    "feedback": "Correct.",
    "source": "drive",
    "answer_id": 1,
-   "event_id": "4a95bdf7-fcfa-437b-8265-4641536c9fba"
+   "event_id": "f0344bf2-e8c7-4fc2-898c-806e9eb6ac6a"
   },
   {
    "ts": "2026-11-20T08:02:00Z",
@@ -410,7 +410,7 @@
    "feedback": "Not quite.",
    "source": "drive",
    "answer_id": 2,
-   "event_id": "addf7778-f7a6-4f68-b5b1-889b0946ea51"
+   "event_id": "6132dc6f-2fcd-4662-8997-750929de8548"
   },
   {
    "ts": "2026-11-20T08:03:00Z",
@@ -425,7 +425,7 @@
    "feedback": "Not quite.",
    "source": "drive",
    "answer_id": 3,
-   "event_id": "08f99bc6-cb58-4484-a0a9-89447b1378e8"
+   "event_id": "6677ff4e-0115-4915-a04f-50bb70d538c5"
   },
   {
    "ts": "2026-11-20T08:03:30Z",
@@ -440,7 +440,7 @@
    "feedback": "graded 1.0",
    "source": "drive",
    "answer_id": 4,
-   "event_id": "f9a132fe-3490-4378-9336-4a5aec7f3c49"
+   "event_id": "b6e96b1d-86ca-4938-bcb4-6685fc88bafd"
   },
   {
    "ts": "2026-11-20T08:05:00Z",
@@ -455,7 +455,7 @@
    "feedback": "Correct.",
    "source": "drive",
    "answer_id": 5,
-   "event_id": "d0cfa4ae-d653-4461-a34e-c7926192cb7b"
+   "event_id": "11ddca73-754c-4480-8280-a1be06ca0584"
   },
   {
    "ts": "2026-11-20T08:05:30Z",
@@ -470,7 +470,7 @@
    "feedback": "Correct.",
    "source": "drive",
    "answer_id": 6,
-   "event_id": "2d90bc57-9252-4c6f-a15b-ee8573a06b3f"
+   "event_id": "962820f4-580d-49e3-ba3e-ce1e949a8659"
   },
   {
    "ts": "2026-11-20T08:06:00Z",
@@ -485,7 +485,7 @@
    "feedback": "Not quite.",
    "source": "drive",
    "answer_id": 7,
-   "event_id": "11a5069e-b95d-4a41-a10c-50094a7102ee"
+   "event_id": "f4249770-a949-46b4-a4c0-5f579407ec34"
   }
  ],
  "desktop_progress": {

@@ -21,6 +21,7 @@ import type {
   HintRow,
   SessionItemRow,
   SessionRow,
+  SnoozeRow,
   StateStore,
   StudentRow,
   TutorNoteRow,
@@ -38,7 +39,7 @@ export interface SqlDriver {
 }
 
 /** Newest content DB schema (apps/studyapp/migrations) this app can read. */
-export const MAX_SCHEMA_VERSION = 4;
+export const MAX_SCHEMA_VERSION = 5;
 
 // ---------------------------------------------------------------- content
 
@@ -50,6 +51,10 @@ export async function loadContent(db: SqlDriver): Promise<ContentDump> {
   const out: Record<string, unknown[]> = {};
   for (const t of CONTENT_TABLES) out[t] = await db.query(`SELECT * FROM ${t} ORDER BY rowid`);
   out.questions = (out.questions as Record<string, unknown>[]).map((q) => ({ ...QUESTION_DEFAULTS, ...q }));
+  // schema 5 (migration 005): lessons.minutes and the lectures table; older packages have neither
+  out.lessons = (out.lessons as Record<string, unknown>[]).map((l) => ({ minutes: null, ...l }));
+  const hasLectures = (await db.query("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'lectures'")).length > 0;
+  out.lectures = hasLectures ? await db.query("SELECT * FROM lectures ORDER BY rowid") : [];
   return out as unknown as ContentDump;
 }
 
@@ -80,6 +85,10 @@ export const STATE_SCHEMA: string[] = [
   `CREATE TABLE IF NOT EXISTS hint_requests (
     student_id INTEGER NOT NULL, session_id INTEGER, question_id TEXT NOT NULL, requested_at TEXT NOT NULL,
     PRIMARY KEY (student_id, session_id, question_id))`,
+  // migration 005 repetition_snooze: this device only (not part of the Drive event schema v1)
+  `CREATE TABLE IF NOT EXISTS repetition_snooze (
+    student_id INTEGER NOT NULL, subtopic_id TEXT NOT NULL, until TEXT NOT NULL, created_at TEXT NOT NULL,
+    PRIMARY KEY (student_id, subtopic_id))`,
   // students/<slug>/answers.jsonl and progress.json lessons_completed of the desktop
   `CREATE TABLE IF NOT EXISTS mirror (n INTEGER PRIMARY KEY, slug TEXT NOT NULL, record TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS lessons_completed (slug TEXT NOT NULL, ord INTEGER NOT NULL, lesson TEXT NOT NULL, PRIMARY KEY (slug, ord))`,
@@ -129,6 +138,7 @@ export class SqlStateStore implements StateStore {
     tutor_notes: [] as TutorNoteRow[],
     hints: [] as HintRow[],
   };
+  private snooze: SnoozeRow[] = [];
   private mirror = new Map<string, AnswerRecord[]>();
   private lessons = new Map<string, string[]>();
   private events = new Map<string, StudyEvent[]>();
@@ -149,6 +159,9 @@ export class SqlStateStore implements StateStore {
       (s.t[table] as unknown[]) = rows.map((r) => pick(r, COLS[table]));
     }
     s.t.hints = (await db.query("SELECT * FROM hint_requests ORDER BY rowid")).map((r) => pick<HintRow>(r, ["student_id", "session_id", "question_id", "requested_at"]));
+    s.snooze = (await db.query("SELECT * FROM repetition_snooze ORDER BY rowid")).map((r) =>
+      pick<SnoozeRow>(r, ["student_id", "subtopic_id", "until", "created_at"]),
+    );
     for (const r of await db.query("SELECT slug, record FROM mirror ORDER BY n")) {
       if (!s.mirror.has(r.slug)) s.mirror.set(r.slug, []);
       s.mirror.get(r.slug)!.push(JSON.parse(r.record));
@@ -301,6 +314,20 @@ export class SqlStateStore implements StateStore {
     this.q("INSERT OR IGNORE INTO hint_requests (student_id, session_id, question_id, requested_at) VALUES (?, ?, ?, ?)", [
       row.student_id, row.session_id, row.question_id, row.requested_at,
     ]);
+  }
+  snoozes(studentId: number) {
+    return this.snooze.filter((z) => z.student_id === studentId).map((z) => ({ ...z }));
+  }
+  setSnooze(row: SnoozeRow) {
+    this.snooze = this.snooze.filter((z) => !(z.student_id === row.student_id && z.subtopic_id === row.subtopic_id));
+    this.snooze.push({ ...row });
+    this.q("INSERT OR REPLACE INTO repetition_snooze (student_id, subtopic_id, until, created_at) VALUES (?, ?, ?, ?)", [
+      row.student_id, row.subtopic_id, row.until, row.created_at,
+    ]);
+  }
+  deleteSnooze(studentId: number, subtopicId: string) {
+    this.snooze = this.snooze.filter((z) => !(z.student_id === studentId && z.subtopic_id === subtopicId));
+    this.q("DELETE FROM repetition_snooze WHERE student_id = ? AND subtopic_id = ?", [studentId, subtopicId]);
   }
   mirrorRecords(slug: string) {
     return (this.mirror.get(slug) ?? []).map((r) => ({ ...r }));

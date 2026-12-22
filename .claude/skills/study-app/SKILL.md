@@ -31,6 +31,7 @@ apps/studyapp/
   importer.py          # plan/ → DB, writes suite/import_report.md
   sessions.py          # session builder (repetitions → lesson → assessment)
   grading.py           # auto-grading + pending queue
+  restudy.py / lectures.py / audio.py  # restudy + lecture mode (read-only), lecture parsing + spoken text, MP3 export
   progress_bridge.py   # record_answer(), mirror to student folder, calls tools/progress.py
   events.py            # Drive sync protocol v1 (android-app skill §4): build/validate, read, merge/dedupe, grades
   drive.py             # publish (course package), sync-drive (merge phone events), grade/note → teacher/*.jsonl
@@ -128,6 +129,43 @@ Two consecutive 0 scores on a subtopic → insert the remedial lesson chunk
 | POST /sessions/{id}/finish | close session, write session file, lesson-done |
 | GET /run/info | Run availability + toolchain per language |
 | POST /run {language, code, stdin, question_id?} | compile & run; `matches_expected` only for non-exam questions |
+
+## 7b. Repetition control, restudy and lectures (migration 005)
+**Repetition settings** (per student, in `students.profile` next to `self_teaching`; `PUT /students/{slug}/settings`
+accepts any subset, returns `{self_teaching, repetition_mode, session_repetition_cap, block_new_when_struggling}`;
+`GET /students/{slug}` returns them as `repetition` plus `snoozed: [{subtopic_id, title, until}]`, and `due` is the
+effective list). `tools/progress.py` and all metrics are unchanged; only what the session builder serves changes.
+| Setting | Values | Effect |
+|---|---|---|
+| `repetition_mode` | `normal` (default) / `light` / `off` | light: max 2 questions per subtopic, intervals doubled (struggling every 2nd day, developing 2, proficient 6, mastered 14); off: no repetition items, no in-session remedial insertion |
+| `session_repetition_cap` | int 0..100, default 8 | max repetition questions per session, weakest subtopics first (`due_list` order); 0 = no cap |
+| `block_new_when_struggling` | bool, default false | true: no new lessons while > `MAX_STRUGGLING_FOR_NEW` (4) subtopics are struggling |
+Pure functions to port (sessions.py): `repetition_settings`, `light_interval_days`, `due_for_mode`, `questions_for`,
+`snoozed_ids`/`effective_due`, `snooze_subtopic`.
+**Snooze** (table `repetition_snooze(student_id, subtopic_id, until)`): `POST /students/{slug}/snooze {subtopic_id, days 1..30}`
+(UI: Skip today = 1, Snooze 3 / 7 days on the `repetition_intro` card, which carries `can_snooze`, `snooze_days`) →
+`{subtopic_id, until, skipped_items}`; a subtopic is snoozed while `until > today`. Its unanswered `origin='repetition'`
+items in the active session become `skipped`. `DELETE /students/{slug}/snooze/{subtopic_id}` brings it back. No answers are touched.
+
+**Restudy** (read-only, no sessions/answers/progress change; screen `#/s/<slug>/restudy`, nav link + dashboard button):
+`GET /restudy/lessons?student=<slug>` → `[{id, title, minutes, done, has_lecture, lecture_minutes, remedial, day}]`;
+`GET /restudy/lessons/{id}` → `{id, title, minutes, html, has_lecture, ...}` (`html` = lesson without `## Check questions`,
+`▶ Check` lines; citations and code "Try it" keep working);
+`GET /restudy/lessons/{id}/lecture` → `{lesson_id, title, minutes, sources, fallback, note?, parts:[{heading, paragraphs:[{html, text}]}]}`;
+`text` is the spoken form (no `[S###]`, no markdown). No script → `fallback: true` with the lesson prose (code/tables skipped).
+The lecture player (`createPlayer` in app.js's readAloud block; play/pause/stop/speed, previous/next part, highlight,
+continues across parts) uses the same voices as 🔊 Listen (`STUDYAPP_TTS` on the phone).
+
+**Lecture scripts**: `plan/lectures/L##-lecture.md`, one per lesson, optional. Front matter `id` (lesson ID), `title`, `minutes`
+(~140 spoken words/min), `sources: [S001]`; `## part` sections of spoken prose, last part `## Recap`; no tables, code blocks,
+bullet lists > 4, "see above/below". Imported into table `lectures(lesson_id, title, minutes, sources, parts JSON, retired)`;
+`validate`/`import` report bad front matter, unknown lesson ID, file name vs id, code/tables/long lists, missing Recap.
+`lessons.minutes` is imported from the lesson front matter.
+**MP3 export**: `python -m apps.studyapp lecture-audio --topic <slug> [--lessons L01,L02] [--out <dir>] [--voice <name>] [--fallback-lesson]`
+→ `<out>/<slug>/L01-<title-slug>.mp3` (default `topics/<slug>_collection/suite/audio/`, git-ignored). Offline: Windows System.Speech
+voice chosen by the script's language (en/ru/he/ar from its letters; fails naming the language when no voice is installed) via PowerShell
+to WAV, then `lameenc` (64 kbit/s MP3). Lessons without a script are skipped unless `--fallback-lesson`.
+Note: the course package `schema_version` is now 5; the phone's `MAX_SCHEMA_VERSION` must be raised to 5 before publishing.
 
 ## 7a. Run button (`runner.py`)
 - Languages: `cpp` (C++20), `c` (C17), `python`, `rust` (alias `rs`; edition 2024). Toolchain order:
@@ -249,6 +287,7 @@ browser at `#/s/<student>`. `--last`, `--student/--topic`, `--no-open`, `--no-ru
 only names and course slugs — progress always comes from each course's DB.
 
 ## 10. Required tests (`pytest apps/studyapp/tests`)
+`test_repetition_restudy.py` covers repetition modes/cap/snooze/unblocking, restudy (no key leaks, no progress change), lecture import/validate and MP3 text prep (speech mocked).
 - Importer: sample plan → expected counts; malformed question reported; re-import keeps answers.
 - Key hiding: `/next` and `/answer` (before submit) never contain `answer_key`/`grading_notes`; exam items hide feedback until submit.
 - Grading: mcq/tf/short auto cases, hint cap, pending queue + `grade`.

@@ -13,10 +13,10 @@
  * StudyEngine.onEvent (wired by the caller with engineEventSink), plus `run` events here.
  */
 import type { DeviceLog } from "../core/events";
-import { dueList } from "../core/progress";
 import { cmpSqlText, strip } from "../core/py";
-import { KeyError, StudyEngine, ValueError } from "../core/sessions";
+import { KeyError, REPETITION_MODES, repetitionSettings, StudyEngine, ValueError } from "../core/sessions";
 import type { ContentStore, QuestionRow, SessionRow, StateStore, StudentRow } from "../core/store";
+import { lessonProseParts, restudyHtml } from "./lectures";
 import { mdToHtml } from "./markdown";
 
 export class ApiError extends Error {
@@ -92,6 +92,11 @@ export class LocalApi {
     r("GET", "/api/students/{slug}/notes", (m) => this.notes(m[1]));
     r("POST", "/api/answers/{id}/feedback-seen", (m) => this.feedbackSeen(int(m[1])));
     r("PUT", "/api/students/{slug}/settings", (m, req) => this.settings(m[1], req.body));
+    r("POST", "/api/students/{slug}/snooze", (m, req) => this.snooze(m[1], req.body));
+    r("DELETE", "/api/students/{slug}/snooze/{sub}", (m) => this.unsnooze(m[1], m[2]));
+    r("GET", "/api/restudy/lessons", (_m, _req, q) => this.restudyLessons(q.get("student")));
+    r("GET", "/api/restudy/lessons/{id}", (m) => this.restudyLesson(m[1]));
+    r("GET", "/api/restudy/lessons/{id}/lecture", (m) => this.restudyLecture(m[1]));
     r("POST", "/api/answers/{id}/self-grade", (m, req) => this.selfGrade(int(m[1]), req.body));
     r("GET", "/api/answers/{id}", (m) => this.answerStatus(int(m[1])));
     r("POST", "/api/notes/{id}/seen", (m) => this.noteSeen(int(m[1])));
@@ -254,7 +259,7 @@ export class LocalApi {
       this.engine.nextLesson(day, completed, false) !== null ||
       this.engine.dueExam(day, completed, this.engine.submittedExams(s.id), false) !== null;
     const hasAhead = this.engine.nextLesson(10_000, completed, true) !== null;
-    const due = dueList(prog);
+    const due = this.engine.effectiveDue(s, prog);
     return {
       student: { name: s.name, slug: s.slug, start_date: s.start_date },
       plan_day: day,
@@ -262,6 +267,7 @@ export class LocalApi {
       today: today ? { type: today.type, lessons: JSON.parse(today.lessons), exam_id: today.exam_id } : null,
       progress: prog,
       due: due.map(([k, v]) => ({ id: k, ...v })),
+      repetition: { ...repetitionSettings(s), snoozed: this.engine.snoozeList(s.id) },
       active_session: active ? { ...active, event_id: null } : null,
       pending_grading: pending,
       unseen_notes: notes,
@@ -310,19 +316,127 @@ export class LocalApi {
   }
 
   settings(slug: string, body: unknown) {
+    let s = this.studentOr404(slug);
+    const b = obj(body);
+    const optType = (k: string, ok: (v: unknown) => boolean, what: string) => {
+      if (b[k] !== undefined && b[k] !== null && !ok(b[k])) throw new ApiError(422, `${k} must be ${what}`);
+    };
+    optType("self_teaching", (v) => typeof v === "boolean", "true or false");
+    optType("repetition_mode", (v) => typeof v === "string", "a string");
+    optType("session_repetition_cap", (v) => Number.isInteger(v), "a whole number");
+    optType("block_new_when_struggling", (v) => typeof v === "boolean", "true or false");
+    const patchProfile = (changes: Record<string, unknown>) => {
+      let prof: Record<string, unknown> = {};
+      try {
+        const p = JSON.parse(s.profile || "{}");
+        if (p && typeof p === "object" && !Array.isArray(p)) prof = p;
+      } catch {
+        /* replaced */
+      }
+      this.state.updateStudent?.(s.id, { profile: JSON.stringify({ ...prof, ...changes }) });
+      s = this.studentOr404(slug);
+    };
+    if (b.self_teaching !== undefined && b.self_teaching !== null) {
+      if (this.opts.selfTeaching !== undefined) throw new ApiError(400, "Change self-teaching in the app's Settings.");
+      patchProfile({ self_teaching: b.self_teaching }); // stored either way: a missing key means on
+    }
+    const changes: Record<string, unknown> = {};
+    if (b.repetition_mode !== undefined && b.repetition_mode !== null) {
+      if (!(REPETITION_MODES as readonly unknown[]).includes(b.repetition_mode)) {
+        throw new ValueError(`repetition_mode must be one of ${REPETITION_MODES.join(", ")}`);
+      }
+      changes.repetition_mode = b.repetition_mode;
+    }
+    if (b.session_repetition_cap !== undefined && b.session_repetition_cap !== null) {
+      const cap = b.session_repetition_cap as number;
+      if (!(cap >= 0 && cap <= 100)) throw new ValueError("session_repetition_cap must be 0 (no cap) to 100");
+      changes.session_repetition_cap = cap;
+    }
+    if (b.block_new_when_struggling !== undefined && b.block_new_when_struggling !== null) changes.block_new_when_struggling = b.block_new_when_struggling;
+    if (Object.keys(changes).length) patchProfile(changes);
+    return { self_teaching: this.isSelf(s), ...repetitionSettings(s) };
+  }
+
+  // ---------------------------------------------------------------- snooze (repetition control)
+
+  snooze(slug: string, body: unknown) {
     const s = this.studentOr404(slug);
     const b = obj(body);
-    if (typeof b.self_teaching !== "boolean") throw new ApiError(422, "self_teaching (true/false) is required");
-    if (this.opts.selfTeaching !== undefined) throw new ApiError(400, "Change self-teaching in the app's Settings.");
-    let prof: Record<string, unknown> = {};
-    try {
-      prof = JSON.parse(s.profile || "{}");
-    } catch {
-      /* replaced */
+    if (typeof b.subtopic_id !== "string") throw new ApiError(422, "subtopic_id is required");
+    if (b.days !== undefined && !Number.isInteger(b.days)) throw new ApiError(422, "days must be a whole number");
+    return this.engine.snoozeSubtopic(s, b.subtopic_id, (b.days as number | undefined) ?? 1);
+  }
+
+  unsnooze(slug: string, subtopicId: string) {
+    this.engine.unsnoozeSubtopic(this.studentOr404(slug), subtopicId);
+    return { ok: true };
+  }
+
+  // ---------------------------------------------------------------- restudy + lectures (read-only)
+
+  restudyLessons(student: string | null) {
+    let done = new Set<string>();
+    if (student) {
+      this.studentOr404(student);
+      done = new Set(this.engine.progress(student).lessons_completed ?? []);
     }
-    prof.self_teaching = b.self_teaching; // stored either way: a missing key means on
-    this.state.updateStudent?.(s.id, { profile: JSON.stringify(prof) });
-    return { self_teaching: this.isSelf(this.studentOr404(slug)) };
+    const lec = new Map(this.content.lectures().filter((l) => !l.retired).map((l) => [l.lesson_id, l.minutes]));
+    const order = new Map<string, number>();
+    for (const d of this.content.planDays()) for (const lid of JSON.parse(d.lessons) as string[]) if (!order.has(lid)) order.set(lid, d.day);
+    const rows = this.content
+      .lessons()
+      .filter((l) => !l.retired)
+      .map((l) => ({
+        id: l.id,
+        title: l.title,
+        minutes: l.minutes ?? null,
+        done: done.has(l.id),
+        has_lecture: lec.has(l.id),
+        lecture_minutes: lec.has(l.id) ? lec.get(l.id)! : null,
+        remedial: Boolean(l.is_remedial),
+        day: order.has(l.id) ? order.get(l.id)! : null,
+      }));
+    return rows.sort(
+      (a, b) => Number(a.remedial) - Number(b.remedial) || (a.day ?? 10_000) - (b.day ?? 10_000) || cmpSqlText(a.id, b.id),
+    );
+  }
+
+  private activeLesson(lessonId: string) {
+    const l = this.content.lesson(lessonId);
+    if (!l || l.retired) throw new KeyError(`lesson '${lessonId}' not found`);
+    return l;
+  }
+
+  restudyLesson(lessonId: string) {
+    const l = this.activeLesson(lessonId);
+    const lec = this.content.lectures().find((x) => x.lesson_id === lessonId && !x.retired);
+    return {
+      id: l.id,
+      title: l.title,
+      minutes: l.minutes ?? null,
+      remedial: Boolean(l.is_remedial),
+      html: restudyHtml(l.body_md),
+      has_lecture: lec !== undefined,
+      lecture_minutes: lec ? lec.minutes : null,
+    };
+  }
+
+  /** The lesson's lecture script, or (no script) the lesson theory as continuous prose with `fallback: true`. */
+  restudyLecture(lessonId: string) {
+    const l = this.activeLesson(lessonId);
+    const lec = this.content.lectures().find((x) => x.lesson_id === lessonId && !x.retired);
+    if (lec) {
+      return { lesson_id: lessonId, title: lec.title, minutes: lec.minutes, sources: JSON.parse(lec.sources), fallback: false, parts: JSON.parse(lec.parts) };
+    }
+    return {
+      lesson_id: lessonId,
+      title: l.title,
+      minutes: l.minutes ?? null,
+      sources: [],
+      fallback: true,
+      note: "No lecture script for this lesson yet \u2014 reading the lesson text instead (code is skipped).",
+      parts: lessonProseParts(l.body_md),
+    };
   }
 
   selfGrade(answerId: number, body: unknown) {
@@ -468,6 +582,8 @@ export class LocalApi {
           questions: v ? v.repetitions_required : null,
           lesson_title: lesson ? lesson.title : null,
           html: lesson ? lesson.summary_html : "",
+          can_snooze: item.origin === "repetition",
+          snooze_days: [1, 3, 7],
         };
       }
       case "lesson_chunk": {

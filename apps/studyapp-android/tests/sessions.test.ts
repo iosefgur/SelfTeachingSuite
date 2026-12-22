@@ -3,7 +3,7 @@
  * progress_bridge.py over the fixture course) and compares every output and the next item.
  */
 import { describe, expect, it } from "vitest";
-import { type EngineEvent, StudyEngine, sqlLike } from "../src/core/sessions";
+import { type EngineEvent, repetitionSettings, StudyEngine, sqlLike } from "../src/core/sessions";
 import { type ContentDump, MemoryContentStore, MemoryStateStore, type SessionItemRow, type SessionRow, type StudentRow } from "../src/core/store";
 import { golden, TestClock } from "./helpers";
 
@@ -24,6 +24,7 @@ function replay(steps: { step: any; out: any; next: any }[], events: EngineEvent
   steps.forEach(({ step, out, next }, i) => {
     const where = `step ${i} ${JSON.stringify(step)}`;
     let got: unknown = null;
+    if (student) student = eng.getStudent(student.slug); // settings may have changed the profile
     switch (step.op) {
       case "clock":
         clock.t = step.now;
@@ -92,6 +93,29 @@ function replay(steps: { step: any; out: any; next: any }[], events: EngineEvent
       case "insert_item":
         state.insertItems([{ session_id: session!.id, seq: step.seq, kind: step.kind, ref_id: step.ref, status: "todo", origin: step.origin }]);
         break;
+      case "settings": {
+        const prof = { ...JSON.parse(student!.profile || "{}"), ...step.changes };
+        state.updateStudent(student!.id, { profile: JSON.stringify(prof) });
+        break;
+      }
+      case "snooze":
+        got = eng.snoozeSubtopic(student!, step.subtopic, step.days);
+        break;
+      case "unsnooze":
+        eng.unsnoozeSubtopic(student!, step.subtopic);
+        break;
+      case "max_struggling":
+        (eng as { maxStrugglingForNew: number }).maxStrugglingForNew = step.n;
+        break;
+      case "due": {
+        const p = eng.progress(student!.slug);
+        got = {
+          settings: repetitionSettings(student),
+          snoozed: eng.snoozeList(student!.id),
+          due: eng.effectiveDue(student!, p).map(([k, v]) => [k, v.level, v.repetitions_required]),
+        };
+        break;
+      }
       case "progress": {
         const p = eng.progress(student!.slug);
         got = { lessons_completed: p.lessons_completed, summary: p.summary, subtopics: p.subtopics, updated: p.updated };

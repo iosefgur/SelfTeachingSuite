@@ -74,6 +74,17 @@ def set_self_teaching(conn, slug: str, on: bool):
     return get_student(conn, slug)
 
 
+def update_profile(conn, slug: str, changes: dict):
+    """Merge keys into students.profile (settings such as repetition_mode live there)."""
+    s = get_student(conn, slug)
+    if s is None:
+        raise KeyError(f"student '{slug}' not found")
+    prof = {**profile_of(s), **changes}
+    with conn:
+        conn.execute("UPDATE students SET profile = ? WHERE id = ?", (json.dumps(prof, ensure_ascii=False), s["id"]))
+    return get_student(conn, slug)
+
+
 def progress(topic: Topic, slug: str) -> dict:
     return P.cmd_update(topic.student_dir(slug))
 
