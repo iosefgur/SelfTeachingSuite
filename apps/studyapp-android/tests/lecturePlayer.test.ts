@@ -44,7 +44,7 @@ function loadPlayer(tts: unknown) {
   const win = { STUDYAPP_TTS: tts };
   const ls = { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => void (store[k] = v) };
   return new Function("window", "localStorage", "toast", "document", body)(win, ls, () => undefined, {}) as {
-    createPlayer: (paras: { el?: unknown; text: string; part: number }[], onChange: (s: string, i: number) => void) => any;
+    createPlayer: (paras: { el?: unknown; text: string; part: number }[], onChange: (s: string, i: number) => void, onEnd?: () => void) => any;
   };
 }
 
@@ -158,5 +158,133 @@ describe("lecture player on the Android TTS adapter", () => {
     expect(spoken.length).toBeGreaterThan(2);
     expect(spoken.every((p) => p.length < 230)).toBe(true);
     expect(spoken.join(" ")).toBe(`${long} The end.`);
+  });
+
+  describe("time line, jumps, loop and play-all", () => {
+    const sent = (n: number) => `Sentence ${n} is written with a fair number of plain words to give it some length.`;
+    const para = (a: number, part: number) => ({ text: `${sent(a)} ${sent(a + 1)} ${sent(a + 2)} ${sent(a + 3)}`, part });
+    const LONG = [para(1, 0), para(5, 0), para(9, 0), para(13, 1), para(17, 1)];
+    const make = (onEnd?: () => void) => {
+      const tts = createTts();
+      const player = loadPlayer(tts).createPlayer(LONG, () => undefined, onEnd);
+      return player;
+    };
+    const lastSpoken = () => calls.filter((c) => c.startsWith("speak:")).at(-1)!;
+    const spokenCount = () => calls.filter((c) => c.startsWith("speak:")).length;
+
+    it("position() estimates total time from word counts and part marks start at 0 and the second part", async () => {
+      const player = make();
+      const pos = player.position();
+      const words = LONG.reduce((n, p) => n + p.text.split(/\s+/).length, 0);
+      expect(pos.totalSec).toBeCloseTo((words * 60) / 140, 5);
+      expect(pos.elapsedSec).toBe(0);
+      const marks = player.partMarks();
+      expect(marks.map((m: any) => m.part)).toEqual([0, 1]);
+      expect(marks[0].fraction).toBe(0);
+      expect(marks[1].fraction).toBeCloseTo(3 / 5, 1);
+    });
+
+    it("seekTo(fraction) jumps to the piece at that position, the paragraph follows, and play continues from there", async () => {
+      const player = make();
+      player.play();
+      await flush();
+      player.seekTo(0.7);
+      await flush();
+      expect(player.index).toBeGreaterThanOrEqual(3);
+      const pos = player.position();
+      expect(pos.fraction).toBeGreaterThan(0.5);
+      expect(pos.fraction).toBeLessThanOrEqual(0.72);
+      expect(pos.part).toBe(1);
+      const before = spokenCount();
+      pending.splice(0, pending.length - 1);
+      await finishOne();
+      expect(spokenCount()).toBe(before + 1);
+    });
+
+    it("skip(+15)/(-15) move by about 15 s snapped to a piece start; skip(60) goes further", async () => {
+      const player = make();
+      player.play();
+      await flush();
+      const u0 = player.unit;
+      player.skip(15);
+      await flush();
+      const e1 = player.position().elapsedSec;
+      expect(player.unit).toBeGreaterThan(u0);
+      expect(e1).toBeGreaterThan(5);
+      expect(e1).toBeLessThanOrEqual(16);
+      player.skip(60);
+      await flush();
+      const u2 = player.unit;
+      expect(player.position().elapsedSec).toBeGreaterThan(e1 + 30);
+      player.skip(-15);
+      await flush();
+      expect(player.unit).toBeLessThan(u2);
+      player.skip(-600);
+      await flush();
+      expect(player.unit).toBe(0);
+    });
+
+    it("repeatPiece and repeatParagraph say the current piece / the start of the paragraph again", async () => {
+      const player = make();
+      player.play();
+      await flush();
+      await finishOne();
+      await finishOne(); // now inside paragraph 2 (index 1) or its first piece
+      const here = lastSpoken();
+      player.repeatPiece();
+      await flush();
+      expect(lastSpoken()).toBe(here);
+      expect(player.state).toBe("playing");
+      // go to the second piece of a paragraph, then repeat the paragraph
+      while (player.index < 2) await finishOne();
+      const firstOfPara = lastSpoken();
+      await finishOne();
+      const second = lastSpoken();
+      if (second.startsWith("speak:Sentence") && player.index === 2 && second !== firstOfPara) {
+        player.repeatParagraph();
+        await flush();
+        expect(lastSpoken()).toBe(firstOfPara);
+      }
+      expect(player.index).toBeGreaterThanOrEqual(1);
+    });
+
+    it("loop part repeats the part until switched off, then goes on to the next part", async () => {
+      const player = make();
+      player.setLoopPart(true);
+      expect(player.loopPart).toBe(true);
+      player.play();
+      await flush();
+      const first = lastSpoken();
+      let wrapped = false;
+      for (let i = 0; i < 12 && !wrapped; i++) {
+        await finishOne();
+        if (calls.filter((c) => c === first).length === 2) wrapped = true;
+        expect(player.index).toBeLessThanOrEqual(2);
+      }
+      expect(wrapped).toBe(true);
+      player.setLoopPart(false);
+      for (let i = 0; i < 12 && player.index < 3; i++) await finishOne();
+      expect(player.index).toBeGreaterThanOrEqual(3);
+    });
+
+    it("onEnd fires once when the lecture runs out (play-all advance), not on stop()", async () => {
+      let ended = 0;
+      const player = make(() => ended++);
+      player.play();
+      await flush();
+      for (let i = 0; i < 40 && pending.length; i++) await finishOne();
+      expect(player.state).toBe("idle");
+      expect(ended).toBe(1);
+      player.play();
+      await flush();
+      player.stop();
+      await flush();
+      expect(ended).toBe(1);
+      player.play();
+      await flush();
+      player.skip(100000); // past the end counts as the end
+      await flush();
+      expect(ended).toBe(2);
+    });
   });
 });

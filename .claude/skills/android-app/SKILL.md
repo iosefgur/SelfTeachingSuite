@@ -260,3 +260,9 @@ the hosted-server option instead.
   pydantic's detail differs), `restudy.json` (`tests/restudy.test.ts`), `tests/lecturePlayer.test.ts` (the real `createPlayer`
   from app.js on the `tts.ts` adapter with a mocked plugin), `tests/sqlStore.test.ts` (v4 + v5 packages, persistence).
   The fixture course gets one lecture script (L01) from `make_golden.LECTURE_L01`.
+
+## 15. Listening while driving (2026-12-22)
+- Screen on: MainActivity exposes `window.StudyKeepAwake.set(bool)` (FLAG_KEEP_SCREEN_ON); `ui/course.ts` wraps it as `window.STUDYAPP_KEEP_AWAKE` {acquire, release}, which app.js `wake()` prefers over `navigator.wakeLock`. Released on pause/stop/leave (label() -> unwake) and on pagehide.
+- Auto-continue: native TTS speak() is not subject to WebView autoplay rules; the chain (last piece -> onend -> announce "Next: ..." -> hash change -> autoplay) only uses tts.ts speak/onend, so no gesture is needed while the app is in the foreground.
+- Media/headset/car buttons: LIMITATION. `navigator.mediaSession` in the WebView only gets buttons when the WebView plays an audio/video element; native TTS does not, so buttons do nothing. A real fix needs a native MediaSession plus foreground service (FOREGROUND_SERVICE_MEDIA_PLAYBACK); not built.
+- Screen off/background: LIMITATION (not verified on a device). Google TTS speaks in its own process, but the next piece is started from WebView JS, which Android may throttle or freeze in the background, so speech can stop after the current sentence. Hence the screen-on design; no foreground service.

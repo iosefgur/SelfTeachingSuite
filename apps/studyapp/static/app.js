@@ -261,47 +261,110 @@ const readAloudApi = (function readAloud() {
   }
 
   // Lecture player: one continuous queue over paragraphs [{el, text, part}], continues across parts.
-  // createPlayer(paras, onChange(state, index)) → { play, pause, stop, nextPart, prevPart, jump, restart, state, destroy }
-  function createPlayer(paras, onChange) {
-    let idx = 0, st = "idle", tok = 0, pcs = [], pi = 0, lastEl = null;
-    const setState = (s) => { st = s; onChange(s, idx); };
+  // The text is cut into sentence-sized pieces ("units"); positions/seeks work on units. Times are estimated
+  // from word counts (140 words/min at 1x, divided by the speed).
+  // createPlayer(paras, onChange(state, paraIndex, unit), onEnd | {onEnd}) →
+  //   { play, pause, stop, nextPart, prevPart, jump(paraIdx), restart, seekTo(fraction), skip(seconds),
+  //     repeatPiece, repeatParagraph, setLoopPart(bool), loopPart, position(), partMarks(),
+  //     onEnd, state, index, unit, destroy }
+  function createPlayer(paras, onChange, opts) {
+    const WPM = 140;
+    let idx = 0, u = 0, st = "idle", tok = 0, lastEl = null, markedPa = -1, loop = false, t0 = 0, pausedAt = 0;
+    const units = [];
+    let totalWords = 0;
+    paras.forEach((p, pa) => {
+      for (const text of pieces(p.text)) {
+        const w = Math.max(1, text.split(/\s+/).filter(Boolean).length);
+        units.push({ pa, part: p.part, text, w, c: totalWords });
+        totalWords += w;
+      }
+    });
+    const rate = () => Number(load("studyapp-tts-rate") || 1) || 1;
+    const secOf = (words) => words * 60 / (WPM * rate());
+    const lastU = () => units.length - 1;
+    const setState = (s) => { st = s; onChange(s, idx, u); };
     const unmark = () => { lastEl?.classList.remove("reading"); lastEl = null; };
     function mark() {
       unmark();
       lastEl = paras[idx]?.el || null;
       if (lastEl) { lastEl.classList.add("reading"); lastEl.scrollIntoView({ block: "center", behavior: "smooth" }); }
     }
+    function finish() {                       // ran off the end: back to idle, then tell play-all
+      tok++; synth.cancel(); unmark(); idx = 0; u = 0; markedPa = -1;
+      setState("idle");
+      if (typeof player.onEnd === "function") player.onEnd();
+    }
     function step() {
       if (st !== "playing") return;
-      if (idx >= paras.length) { player.stop(); return; }
-      if (!pcs.length) { pcs = pieces(paras[idx].text); pi = 0; mark(); onChange(st, idx); }
-      if (pi >= pcs.length) { idx++; pcs = []; step(); return; }
-      const my = tok, text = pcs[pi++];
-      const u = utterance(text, langOf(text));
-      u.onend = () => { if (my === tok) step(); };
-      u.onerror = (e) => { if (my === tok && e.error !== "interrupted" && e.error !== "canceled") step(); };
-      synth.speak(u);
+      if (u >= units.length) { finish(); return; }
+      const un = units[u];
+      idx = un.pa;
+      if (markedPa !== un.pa) { markedPa = un.pa; mark(); }
+      t0 = Date.now();
+      onChange(st, idx, u);
+      const my = tok, cur = u;
+      const ut = utterance(un.text, langOf(un.text));
+      const next = () => {
+        if (my !== tok) return;
+        let n = cur + 1;
+        if (loop && (n >= units.length || units[n].part !== un.part)) n = units.findIndex(x => x.part === un.part);
+        u = n; step();
+      };
+      ut.onend = next;
+      ut.onerror = (e) => { if (e.error !== "interrupted" && e.error !== "canceled") next(); };
+      synth.speak(ut);
     }
+    function seekUnit(n) {
+      if (!units.length) return;
+      tok++; synth.cancel();
+      u = Math.max(0, Math.min(n, lastU()));
+      idx = units[u].pa; markedPa = idx; mark();
+      if (st === "paused") { st = "playing"; synth.resume?.(); }
+      onChange(st, idx, u);
+      if (st === "playing") step();
+    }
+    const unitAt = (sec) => {                 // last unit starting at or before sec
+      let n = 0;
+      while (n + 1 < units.length && secOf(units[n + 1].c) <= sec) n++;
+      return n;
+    };
+    const firstUnitOfPara = (pa) => { const n = units.findIndex(x => x.pa >= pa); return n < 0 ? lastU() : n; };
     const partStart = (part) => paras.findIndex(p => p.part === part);
     const player = {
+      onEnd: typeof opts === "function" ? opts : opts && opts.onEnd,
       get state() { return st; },
       get index() { return idx; },
+      get unit() { return u; },
+      get loopPart() { return loop; },
+      setLoopPart(b) { loop = !!b; },
       play() {
         if (st === "playing") return;
-        if (st === "paused") { synth.resume(); setState("playing"); return; }
-        tok++; synth.cancel(); st = "playing"; pcs = []; onChange(st, idx); step();
+        if (st === "paused") { t0 += Date.now() - pausedAt; synth.resume(); setState("playing"); return; }
+        tok++; synth.cancel(); st = "playing"; onChange(st, idx, u); step();
       },
-      pause() { if (st === "playing") { synth.pause(); setState("paused"); } },
-      stop() { tok++; synth.cancel(); unmark(); idx = 0; pcs = []; setState("idle"); },
-      jump(i) {
-        tok++; synth.cancel(); pcs = [];
-        idx = Math.max(0, Math.min(i, paras.length - 1));
-        mark();
-        if (st === "paused") { st = "playing"; synth.resume?.(); }
-        onChange(st, idx);
-        if (st === "playing") step();
+      pause() { if (st === "playing") { pausedAt = Date.now(); synth.pause(); setState("paused"); } },
+      stop() { tok++; synth.cancel(); unmark(); idx = 0; u = 0; markedPa = -1; setState("idle"); },
+      jump(i) { seekUnit(firstUnitOfPara(Math.max(0, Math.min(i, paras.length - 1)))); },
+      restart() { if (st === "playing") seekUnit(u); },                 // new speed: say this piece again
+      seekTo(fraction) {
+        if (!units.length) return;
+        const f = Math.max(0, Math.min(1, Number(fraction) || 0));
+        seekUnit(unitAt(f * secOf(totalWords)));
       },
-      restart() { if (st === "playing") player.jump(idx); },          // new speed: re-read this paragraph
+      skip(seconds) {
+        if (!units.length) return;
+        const target = secOf(units[u].c) + seconds;
+        if (seconds > 0 && (u >= lastU() || target >= secOf(totalWords))) { if (st !== "idle") finish(); return; }
+        let n = unitAt(Math.max(0, target));
+        if (seconds > 0 && n <= u) n = u + 1;
+        if (seconds < 0 && n >= u) n = u - 1;
+        seekUnit(Math.max(0, n));
+      },
+      repeatPiece() { if (!units.length) return; seekUnit(u); if (st === "idle") player.play(); },
+      repeatParagraph() {
+        if (!units.length) return;
+        seekUnit(firstUnitOfPara(units[u].pa)); if (st === "idle") player.play();
+      },
       nextPart() {
         const cur = paras[idx].part, n = paras.findIndex(p => p.part > cur);
         if (n < 0) player.stop(); else player.jump(n);
@@ -310,9 +373,32 @@ const readAloudApi = (function readAloud() {
         const cur = paras[idx].part, start = partStart(cur);
         player.jump(idx > start + 1 ? start : partStart(Math.max(0, cur - 1)));
       },
+      position() {
+        const totalSec = secOf(totalWords), un = units[u];
+        let elapsedSec = un ? secOf(un.c) : 0;
+        if (un && st !== "idle") elapsedSec += Math.max(0, Math.min(secOf(un.w), ((st === "paused" ? pausedAt : Date.now()) - t0) / 1000));
+        return { elapsedSec, totalSec, fraction: totalSec ? Math.min(1, elapsedSec / totalSec) : 0,
+          part: un ? un.part : 0, index: idx, unit: u };
+      },
+      partMarks() {                           // [{part, fraction}] start of every part on the time line
+        const out = [];
+        for (const x of units) if (!out.length || out[out.length - 1].part !== x.part) out.push({ part: x.part, fraction: totalWords ? x.c / totalWords : 0 });
+        return out;
+      },
       destroy() { tok++; synth.cancel(); unmark(); st = "idle"; },
     };
     return player;
+  }
+  // Say a short sentence (e.g. "Next: ...") in the right voice, then call done (also when speech fails).
+  function announce(text, done) {
+    let fired = false;
+    const fin = () => { if (!fired) { fired = true; done && done(); } };
+    try {
+      const ut = utterance(text, langOf(text));
+      ut.onend = fin; ut.onerror = fin;
+      synth.speak(ut);
+      setTimeout(fin, 8000);
+    } catch (_) { fin(); }
   }
 
   function speakNext() {
@@ -382,7 +468,7 @@ const readAloudApi = (function readAloud() {
   window.addEventListener("hashchange", stop);
   window.addEventListener("pagehide", () => synth.cancel());
   scan(main);
-  return { createPlayer };
+  return { createPlayer, announce };
 })();
 
 /* ---------------------------------------------------------------- hub links */
@@ -591,11 +677,24 @@ function wireRepetitionCard(d) {
 }
 
 /* ---------------------------------------------------------------- restudy + lecture (no questions, no progress change) */
+const lsGet = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (_) { /* ignore */ } };
+const LEC_AUTO = "studyapp-lec-auto", LEC_NOSCRIPT = "studyapp-lec-noscript", LEC_DRIVE = "studyapp-lec-drive";
+const lecPosKey = (id) => `studyapp-lec-pos:${BASE}:${state.slug}:${id}`;
+const lecLastKey = () => `studyapp-lec-last:${BASE}:${state.slug}`;
+const fmtTime = (s) => { s = Math.max(0, Math.round(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+const readPos = (id) => { try { return JSON.parse(lsGet(lecPosKey(id)) || "null"); } catch (_) { return null; } };
+
 async function viewRestudyList() {
   const lessons = await api(`/api/restudy/lessons?student=${encodeURIComponent(state.slug)}`);
   const base = `#/s/${encodeURIComponent(state.slug)}/restudy`;
+  const last = lessons.find(l => l.id === lsGet(lecLastKey()));
+  const lastPos = last && readPos(last.id);
   render(`<h1>Restudy</h1>
     <p class="muted">Read any lesson again, or listen to it as a lecture. No questions, no exams, and nothing here changes your progress. You can open lessons ahead of the plan too.</p>
+    ${lastPos ? `<p><a class="btn primary" href="${base}/${encodeURIComponent(last.id)}/lecture" data-resume-last>▶ Resume ${esc(last.id)} · ${esc(last.title)} at ${fmtTime(lastPos.sec)}</a></p>` : ""}
+    ${readAloudApi ? `<label class="small row" style="gap:6px;margin:6px 0"><input type="checkbox" data-noscript ${lsGet(LEC_NOSCRIPT) === "1" ? "checked" : ""}>
+      Include lessons without a script when playing all (reads their text)</label>` : ""}
     <ul class="restudy-list" style="list-style:none;padding:0">${lessons.map(l => `
       <li class="card" style="margin:8px 0"><div class="row spread" style="gap:12px">
         <div><strong>${esc(l.id)} · ${esc(l.title)}</strong>
@@ -603,7 +702,17 @@ async function viewRestudyList() {
         <div class="row" style="gap:8px">
           <a class="btn small" href="${base}/${encodeURIComponent(l.id)}">Read</a>
           <a class="btn small ghost" href="${base}/${encodeURIComponent(l.id)}/lecture" title="${l.has_lecture ? "Listen to the lecture" : "No lecture script: reads the lesson text"}">🎧${l.has_lecture ? " Lecture" : ""}</a>
+          ${readAloudApi ? `<button class="btn small ghost" type="button" data-playall="${esc(l.id)}" title="Play this lecture, then every following lesson in order">▶ Play all from here</button>` : ""}
         </div></div></li>`).join("")}</ul>`);
+  $main.querySelector("[data-noscript]")?.addEventListener("change", e => lsSet(LEC_NOSCRIPT, e.target.checked ? "1" : "0"));
+  for (const b of $main.querySelectorAll("[data-playall]")) {
+    b.addEventListener("click", () => {
+      lsSet(LEC_AUTO, "1");
+      state.autoplay = true;
+      location.hash = `${base}/${encodeURIComponent(b.dataset.playall)}/lecture`;
+    });
+  }
+  $main.querySelector("[data-resume-last]")?.addEventListener("click", () => { state.resumeSaved = true; });
 }
 
 async function viewRestudyLesson(lessonId) {
@@ -625,20 +734,35 @@ async function viewLecture(lessonId) {
       ${p.heading ? `<h2 data-h>${esc(p.heading)}</h2>` : ""}
       ${p.paragraphs.map(q => `<div class="content lecpara" data-p>${q.html}</div>`).join("")}</section>`).join("");
   const can = !!readAloudApi;
-  render(`<section class="card lecture"><div class="eyebrow">🎧 Lecture${lec.minutes ? " · about " + lec.minutes + " min" : ""}</div>
+  const autoOn = lsGet(LEC_AUTO) === "1", noScriptOn = lsGet(LEC_NOSCRIPT) === "1", driveOn = lsGet(LEC_DRIVE) === "1";
+  render(`<section class="card lecture${driveOn ? " driving" : ""}"><div class="eyebrow nodrive">🎧 Lecture${lec.minutes ? " · about " + lec.minutes + " min" : ""}</div>
     <h1>${esc(lec.title)}</h1>
-    ${lec.fallback ? `<p class="notice" role="note">${esc(lec.note)}</p>` : ""}
-    ${can ? `<div class="lecbar row" role="group" aria-label="Lecture player" style="gap:6px;position:sticky;top:0;background:var(--surface);padding:8px 0;z-index:2">
-      <button class="btn small" type="button" data-prev aria-label="Previous part">⏮</button>
-      <button class="btn small primary" type="button" data-play aria-pressed="false">▶ Play</button>
-      <button class="btn small" type="button" data-stop aria-label="Stop">■</button>
-      <button class="btn small" type="button" data-next aria-label="Next part">⏭</button>
-      <label class="small" for="lecrate">Speed</label>
-      <select id="lecrate" style="width:auto">${["0.75", "1", "1.25", "1.5", "2"].map(r => `<option value="${r}">${r}×</option>`).join("")}</select>
-      <span class="small muted" data-pos aria-live="off"></span></div>`
+    ${lec.fallback ? `<p class="notice nodrive" role="note">${esc(lec.note)}</p>` : ""}
+    ${can ? `<div class="lecbar" role="group" aria-label="Lecture player">
+      <div class="lecinfo"><span class="small muted" data-queue></span> <strong class="lecpart-title" data-ptitle></strong></div>
+      <div class="timeline"><div class="ticks" data-ticks aria-hidden="true"></div>
+        <input type="range" min="0" max="1000" value="0" step="1" data-seek aria-label="Position in the lecture"></div>
+      <div class="lectimes small"><span data-elapsed>0:00</span> / <span data-total>0:00</span></div>
+      <div class="lecbtns row">
+        <button class="btn small nodrive" type="button" data-prev aria-label="Previous part" title="Previous part (Page Up)">⏮</button>
+        <button class="btn small" type="button" data-back aria-label="Back 15 seconds" title="Back 15 s (Left arrow); hold or Shift for 60 s">⏪ 15</button>
+        <button class="btn small primary" type="button" data-play aria-pressed="false" title="Play / pause (Space)">▶ Play</button>
+        <button class="btn small" type="button" data-fwd aria-label="Forward 15 seconds" title="Forward 15 s (Right arrow); hold or Shift for 60 s">15 ⏩</button>
+        <button class="btn small" type="button" data-next aria-label="Next part" title="Next part (Page Down)">⏭</button>
+        <button class="btn small" type="button" data-rep title="Repeat this sentence (R)">↺ Sentence</button>
+        <button class="btn small nodrive" type="button" data-repp title="Repeat this paragraph">↺ Paragraph</button>
+        <button class="btn small nodrive" type="button" data-loop aria-pressed="false" title="Repeat the current part until turned off">🔁 Loop part</button>
+        <button class="btn small ghost nodrive" type="button" data-stop aria-label="Stop">■</button></div>
+      <div class="lecopts row small nodrive">
+        <label for="lecrate">Speed</label>
+        <select id="lecrate" style="width:auto">${["0.75", "1", "1.25", "1.5", "2"].map(r => `<option value="${r}">${r}×</option>`).join("")}</select>
+        <label><input type="checkbox" data-auto ${autoOn ? "checked" : ""}> Auto-continue to next lesson</label>
+        <label><input type="checkbox" data-noscript ${noScriptOn ? "checked" : ""}> Include lessons without a script</label>
+        <span data-resume-box></span></div>
+      <div class="row"><button class="btn small ghost" type="button" data-drive aria-pressed="${driveOn}">🚗 Driving mode</button></div></div>`
       : `<p class="notice">This browser cannot speak. Open the app in Microsoft Edge or Chrome to listen; you can still read the script below.</p>`}
-    <div class="lecbody">${body}</div>
-    <p><a class="btn ghost" href="${base}/${encodeURIComponent(lessonId)}">Read the lesson</a> <a class="btn ghost" href="${base}">← All lessons</a></p></section>`);
+    <div class="lecbody nodrive">${body}</div>
+    <p class="nodrive"><a class="btn ghost" href="${base}/${encodeURIComponent(lessonId)}">Read the lesson</a> <a class="btn ghost" href="${base}">← All lessons</a></p></section>`);
   if (!can) return;
   // one queue: every part's heading, then its paragraphs; the paragraph being read is highlighted
   const paras = [];
@@ -649,27 +773,169 @@ async function viewLecture(lessonId) {
     sec.querySelectorAll("[data-p]").forEach((el, j) => paras.push({ el, text: part.paragraphs[j].text, part: i }));
   }
   if (!paras.length) return;
+  const card = $main.querySelector(".lecture");
   const bar = $main.querySelector(".lecbar");
-  const play = bar.querySelector("[data-play]");
-  const rate = bar.querySelector("#lecrate");
-  try { rate.value = localStorage.getItem("studyapp-tts-rate") || "1"; } catch (_) { /* default */ }
+  const q = (s) => bar.querySelector(s);
+  const play = q("[data-play]"), rate = q("#lecrate"), seek = q("[data-seek]");
+  rate.value = lsGet("studyapp-tts-rate") || "1";
   if (!rate.value) rate.value = "1";
+  let dragging = false, destroyed = false, lock = null;
+  const partTitle = (p) => (lec.parts[p] && lec.parts[p].heading) || `Part ${p + 1}`;
+  const savedAtStart = readPos(lessonId);
+
+  function refresh() {
+    const pos = player.position();
+    if (!dragging) seek.value = String(Math.round(pos.fraction * 1000));
+    q("[data-elapsed]").textContent = fmtTime(dragging ? Number(seek.value) / 1000 * pos.totalSec : pos.elapsedSec);
+    q("[data-total]").textContent = fmtTime(pos.totalSec);
+    q("[data-ptitle]").textContent = `${partTitle(pos.part)} (${pos.part + 1}/${lec.parts.length})`;
+    seek.setAttribute("aria-valuetext", `${fmtTime(pos.elapsedSec)} of ${fmtTime(pos.totalSec)}`);
+  }
+  /* screen wake lock + media session */
+  async function wake() {
+    const ka = window.STUDYAPP_KEEP_AWAKE;   // phone: native FLAG_KEEP_SCREEN_ON bridge
+    if (ka) { if (!destroyed) { try { ka.acquire(); lock = { release() { ka.release(); } }; } catch (_) { lock = null; } } return; }
+    if (!navigator.wakeLock || lock || destroyed) return;
+    try { lock = await navigator.wakeLock.request("screen"); lock.addEventListener?.("release", () => { lock = null; }); } catch (_) { lock = null; }
+  }
+  function unwake() { try { const l = lock; lock = null; l && Promise.resolve(l.release()).catch(() => {}); } catch (_) { /* ignore */ } }
+  const onVis = () => { if (document.visibilityState === "visible" && player.state === "playing") wake(); };
+  const ms = navigator.mediaSession;
+  function setMeta() {
+    if (!ms || typeof MediaMetadata === "undefined") return;
+    try { ms.metadata = new MediaMetadata({ title: lec.title, artist: partTitle(player.position().part), album: "Lecture" }); } catch (_) { /* ignore */ }
+  }
   const label = (st, i) => {
     play.textContent = st === "playing" ? "⏸ Pause" : st === "paused" ? "▶ Resume" : "▶ Play";
     play.setAttribute("aria-pressed", String(st === "playing"));
-    bar.querySelector("[data-pos]").textContent = st === "idle" ? "" : `part ${paras[Math.min(i, paras.length - 1)].part + 1} of ${lec.parts.length}`;
+    refresh();
+    if (st === "playing") wake(); else unwake();
+    if (ms) { try { ms.playbackState = st === "playing" ? "playing" : st === "paused" ? "paused" : "none"; } catch (_) { /* ignore */ } setMeta(); }
+    if (st !== "idle") {                       // remember where we are (per student, course and lesson)
+      const pos = player.position();
+      if (pos.elapsedSec >= 5) { lsSet(lecPosKey(lessonId), JSON.stringify({ f: pos.fraction, sec: Math.round(pos.elapsedSec) })); lsSet(lecLastKey(), lessonId); }
+    }
   };
-  const player = readAloudApi.createPlayer(paras, label);
+
+  /* play all: at the end announce the next lesson and continue without a tap */
+  const lessonList = () => api(`/api/restudy/lessons?student=${encodeURIComponent(state.slug)}`);
+  const eligible = (list) => list.filter(l => l.has_lecture || lsGet(LEC_NOSCRIPT) === "1" || l.id === lessonId);
+  async function onEnd() {
+    lsSet(lecPosKey(lessonId), null);
+    if (destroyed || lsGet(LEC_AUTO) !== "1") return;
+    try {
+      const list = await lessonList();
+      const i = list.findIndex(l => l.id === lessonId);
+      const nxt = list.slice(i + 1).find(l => l.has_lecture || lsGet(LEC_NOSCRIPT) === "1");
+      if (!nxt) { readAloudApi.announce("That was the last lecture.", null); return; }
+      readAloudApi.announce(`Next: ${nxt.title}`, () => {
+        if (destroyed) return;
+        state.autoplay = true;
+        location.hash = `${base}/${encodeURIComponent(nxt.id)}/lecture`;
+      });
+    } catch (_) { /* offline: stay on this lecture */ }
+  }
+  const player = readAloudApi.createPlayer(paras, label, () => { onEnd(); });
   state.player = player;
-  play.addEventListener("click", () => (player.state === "playing" ? player.pause() : player.play()));
-  bar.querySelector("[data-stop]").addEventListener("click", () => player.stop());
-  bar.querySelector("[data-next]").addEventListener("click", () => player.nextPart());
-  bar.querySelector("[data-prev]").addEventListener("click", () => player.prevPart());
-  rate.addEventListener("change", () => {
-    try { localStorage.setItem("studyapp-tts-rate", rate.value); } catch (_) { /* ignore */ }
-    player.restart();
+  const baseDestroy = player.destroy;
+  const onKey = (e) => {
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    const t = e.target;
+    if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+    const k = e.key;
+    if (k === " " || k === "Spacebar") { if (t && t.tagName === "BUTTON") return; togglePlay(); }
+    else if (k === "ArrowLeft") player.skip(e.shiftKey ? -60 : -15);
+    else if (k === "ArrowRight") player.skip(e.shiftKey ? 60 : 15);
+    else if (k === "PageUp") player.prevPart();
+    else if (k === "PageDown") player.nextPart();
+    else if (k === "r" || k === "R") player.repeatPiece();
+    else return;
+    e.preventDefault();
+  };
+  document.addEventListener("keydown", onKey);
+  document.addEventListener("visibilitychange", onVis);
+  const timer = setInterval(() => { if (player.state === "playing") refresh(); }, 500);
+  player.destroy = () => {
+    destroyed = true; clearInterval(timer); unwake();
+    document.removeEventListener("keydown", onKey); document.removeEventListener("visibilitychange", onVis);
+    if (ms) for (const a of ["play", "pause", "seekbackward", "seekforward", "previoustrack", "nexttrack"]) { try { ms.setActionHandler(a, null); } catch (_) { /* ignore */ } }
+    if (ms) { try { ms.playbackState = "none"; } catch (_) { /* ignore */ } }
+    baseDestroy();
+  };
+  const togglePlay = () => (player.state === "playing" ? player.pause() : player.play());
+  if (ms) {
+    const acts = { play: () => player.play(), pause: () => player.pause(), seekbackward: () => player.skip(-15), seekforward: () => player.skip(15),
+      previoustrack: () => player.prevPart(), nexttrack: () => player.nextPart() };
+    for (const [a, f] of Object.entries(acts)) { try { ms.setActionHandler(a, f); } catch (_) { /* unsupported action */ } }
+  }
+
+  /* controls */
+  play.addEventListener("click", togglePlay);
+  q("[data-stop]").addEventListener("click", () => player.stop());
+  q("[data-next]").addEventListener("click", () => player.nextPart());
+  q("[data-prev]").addEventListener("click", () => player.prevPart());
+  q("[data-rep]").addEventListener("click", () => player.repeatPiece());
+  q("[data-repp]").addEventListener("click", () => player.repeatParagraph());
+  const loopBtn = q("[data-loop]");
+  loopBtn.addEventListener("click", () => {
+    player.setLoopPart(!player.loopPart);
+    loopBtn.setAttribute("aria-pressed", String(player.loopPart));
+    loopBtn.classList.toggle("on", player.loopPart);
   });
+  const skipBtn = (btn, sec) => {             // click: 15 s; long-press or Shift+click: 60 s
+    let tm = null, long = false;
+    btn.addEventListener("pointerdown", () => { long = false; tm = setTimeout(() => { long = true; player.skip(sec * 4); }, 600); });
+    for (const ev of ["pointerup", "pointerleave", "pointercancel"]) btn.addEventListener(ev, () => clearTimeout(tm));
+    btn.addEventListener("click", (e) => { if (long) { long = false; return; } player.skip(e.shiftKey ? sec * 4 : sec); });
+  };
+  skipBtn(q("[data-back]"), -15);
+  skipBtn(q("[data-fwd]"), 15);
+  seek.addEventListener("input", () => { dragging = true; refresh(); });
+  seek.addEventListener("change", () => { dragging = false; player.seekTo(Number(seek.value) / 1000); refresh(); });
+  rate.addEventListener("change", () => { lsSet("studyapp-tts-rate", rate.value); player.restart(); refresh(); });
+  q("[data-auto]").addEventListener("change", e => lsSet(LEC_AUTO, e.target.checked ? "1" : "0"));
+  q("[data-noscript]").addEventListener("change", e => { lsSet(LEC_NOSCRIPT, e.target.checked ? "1" : "0"); showQueue(); });
+  const driveBtn = q("[data-drive]");
+  driveBtn.addEventListener("click", () => {
+    const on = !card.classList.contains("driving");
+    card.classList.toggle("driving", on);
+    lsSet(LEC_DRIVE, on ? "1" : "0");
+    driveBtn.setAttribute("aria-pressed", String(on));
+    driveBtn.textContent = on ? "✕ Exit driving mode" : "🚗 Driving mode";
+    setBarTop();
+    if (on) window.scrollTo(0, 0);
+  });
+  // keep the sticky player bar below the sticky app header (hidden in driving mode)
+  function setBarTop() {
+    const tb = document.querySelector(".topbar");
+    bar.style.top = (card.classList.contains("driving") || !tb ? 0 : tb.offsetHeight) + "px";
+  }
+  setBarTop();
+  window.addEventListener("resize", setBarTop);
+  if (driveOn) driveBtn.textContent = "✕ Exit driving mode";
   paras.forEach((p, i) => p.el.addEventListener("dblclick", () => { player.jump(i); if (player.state === "idle") player.play(); }));
+
+  /* time line ticks, queue indicator, resume */
+  q("[data-ticks]").innerHTML = player.partMarks().map(m => `<span style="left:${(m.fraction * 100).toFixed(2)}%" title="${esc(partTitle(m.part))}"></span>`).join("");
+  let listCache = null;
+  async function showQueue() {
+    try {
+      listCache = listCache || await lessonList();
+      if (destroyed) return;
+      const el = eligible(listCache), i = el.findIndex(l => l.id === lessonId);
+      q("[data-queue]").textContent = i >= 0 ? `Lesson ${i + 1} of ${el.length}` : "";
+    } catch (_) { /* ignore */ }
+  }
+  showQueue();
+  refresh(); setMeta();
+  if (state.autoplay) { state.autoplay = false; state.resumeSaved = false; player.play(); }
+  else if (savedAtStart && savedAtStart.sec >= 5 && savedAtStart.f < 0.98) {
+    const box = q("[data-resume-box]");
+    box.innerHTML = `<button class="btn small" type="button">▶ Continue from ${fmtTime(savedAtStart.sec)}</button>`;
+    const go = () => { player.seekTo(savedAtStart.f); player.play(); box.innerHTML = ""; };
+    box.firstChild.addEventListener("click", go);
+    if (state.resumeSaved) { state.resumeSaved = false; go(); }
+  }
 }
 
 function describeDay(t) {

@@ -255,3 +255,32 @@ a.checklink { cursor: pointer; }
 .lecture .lecpara { margin: 8px 0; padding: 2px 6px; line-height: 1.6; }
 .lecture .lecbar { flex-wrap: wrap; border-bottom: 1px solid var(--border); }
 .snooze { flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* lecture player: time line, jumps, driving mode */
+.lecture .lecbar { position: sticky; top: 0; background: var(--surface); padding: 8px 0; z-index: 2; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+.lecture .lecinfo { display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+.lecture .timeline { position: relative; height: 28px; }
+.lecture .timeline input[type=range] { position: absolute; inset: 0; width: 100%; margin: 0; background: transparent; }
+.lecture .ticks { position: absolute; left: 8px; right: 8px; top: 50%; height: 12px; transform: translateY(-50%); pointer-events: none; }
+.lecture .ticks span { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--muted, #888); opacity: .7; }
+.lecture .lecbtns, .lecture .lecopts { flex-wrap: wrap; gap: 6px; align-items: center; }
+.lecture .btn.on, .lecture .btn[aria-pressed="true"].toggle { outline: 2px solid var(--accent, #36c); }
+.lecture .lecbtns .btn { min-height: 40px; }
+.lecture.driving { background: #000; color: #fff; --surface: #000; border-color: #fff; }
+.lecture.driving .nodrive { display: none !important; }
+.lecture.driving h1 { font-size: 1.3rem; }
+.lecture.driving .lecbar { border: 0; gap: 16px; }
+.lecture.driving .lecpart-title { font-size: 1.5rem; color: #ff0; }
+.lecture.driving .timeline { height: 56px; }
+.lecture.driving .timeline input[type=range] { height: 56px; }
+.lecture.driving .lectimes { font-size: 1.6rem; text-align: center; }
+.lecture.driving .lecbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.lecture.driving .lecbtns .btn { font-size: 1.6rem; min-height: 96px; background: #222; color: #fff; border: 2px solid #fff; }
+.lecture.driving .lecbtns [data-play] { grid-column: 1 / -1; min-height: 140px; background: #fff; color: #000; font-size: 2.2rem; }
+body:has(.lecture.driving) .topbar { display: none; }
+.lecture.driving .lecbtns [data-back] { order: 1; }
+.lecture.driving .lecbtns [data-fwd] { order: 2; }
+.lecture.driving .lecbtns [data-play] { order: 3; }
+.lecture.driving .lecbtns [data-next] { order: 4; }
+.lecture.driving .lecbtns [data-rep] { order: 5; }
+.lecture.driving [data-drive] { min-height: 56px; font-size: 1.2rem; color: #fff; border-color: #fff; }

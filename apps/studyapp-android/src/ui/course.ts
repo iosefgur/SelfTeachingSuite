@@ -11,6 +11,8 @@ declare global {
   interface Window {
     STUDYAPP_TRANSPORT?: (path: string, init: { method?: string; body?: unknown }) => Promise<unknown>;
     STUDYAPP_TTS?: unknown;
+    STUDYAPP_KEEP_AWAKE?: unknown;
+    StudyKeepAwake?: { set(on: boolean): void };
   }
 }
 
@@ -38,6 +40,12 @@ export function startCourse(): void {
     }
   };
   window.STUDYAPP_TTS = createTts();
+  // Screen stays on while a lecture plays: native FLAG_KEEP_SCREEN_ON (the WebView may lack navigator.wakeLock).
+  const nativeAwake = window.StudyKeepAwake;
+  if (nativeAwake) {
+    window.STUDYAPP_KEEP_AWAKE = { acquire: () => nativeAwake.set(true), release: () => nativeAwake.set(false) };
+    window.addEventListener("pagehide", () => nativeAwake.set(false));
+  }
 
   // Back to the phone's start screen instead of the course's own student list.
   const brand = document.getElementById("brand") as HTMLAnchorElement | null;

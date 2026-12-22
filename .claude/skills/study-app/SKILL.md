@@ -155,6 +155,19 @@ items in the active session become `skipped`. `DELETE /students/{slug}/snooze/{s
 `text` is the spoken form (no `[S###]`, no markdown). No script → `fallback: true` with the lesson prose (code/tables skipped).
 The lecture player (`createPlayer` in app.js's readAloud block; play/pause/stop/speed, previous/next part, highlight,
 continues across parts) uses the same voices as 🔊 Listen (`STUDYAPP_TTS` on the phone).
+**Lecture player controls** (app.js + app.css only; no server/API change): `createPlayer(paras, onChange(state, paraIdx, unit), onEnd)`
+cuts text into sentence-sized pieces ("units"); times are estimated from words (140 words/min / speed, recomputed on speed change).
+API: `seekTo(fraction)`, `skip(±seconds)` (snaps to a piece start; past the end = end), `repeatPiece()`, `repeatParagraph()`,
+`setLoopPart(bool)`/`loopPart`, `position()` → `{elapsedSec,totalSec,fraction,part,index,unit}`, `partMarks()`, `onEnd`
+(fires only when the lecture runs out, not on stop); old methods unchanged. `readAloudApi.announce(text, done)` speaks "Next: ...".
+UI (viewLecture): time line slider with part ticks, elapsed / total, current part title; ⏪15 / 15⏩ (long-press or Shift = 60 s),
+↺ Sentence, ↺ Paragraph, 🔁 Loop part; keys Space, ←/→ 15 s, Shift+←/→ 60 s, PageUp/PageDown part, R (ignored in inputs).
+Play all: Restudy list "▶ Play all from here" per lesson; lecture toggles "Auto-continue to next lesson" and "Include lessons
+without a script" (localStorage `studyapp-lec-auto` / `-noscript`), "Lesson i of N"; position per student+course+lesson in
+`studyapp-lec-pos:<base>:<student>:<lesson>` ("Continue from m:ss"), last lesson `studyapp-lec-last:...` (Resume on the Restudy list).
+Driving mode (`studyapp-lec-drive`): `.lecture.driving` big high-contrast buttons, everything else hidden. Screen Wake Lock while
+playing (re-acquired on visibilitychange) and Media Session metadata/handlers (play, pause, seekbackward/forward, previous/next
+track = part) when the browser has them. Tests: `apps/studyapp-android/tests/lecturePlayer.test.ts` runs the real player.
 
 **Lecture scripts**: `plan/lectures/L##-lecture.md`, one per lesson, optional. Front matter `id` (lesson ID), `title`, `minutes`
 (~140 spoken words/min), `sources: [S001]`; `## part` sections of spoken prose, last part `## Recap`; no tables, code blocks,

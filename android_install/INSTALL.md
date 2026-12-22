@@ -10,6 +10,8 @@ previous/next part, using the phone's text-to-speech voices), and **repetition s
 Repetition settings and snoozes stay on the phone; they are not sent to the PC. Courses published by the
 current PC app (package schema 5) carry lecture scripts (every lesson of every bundled course has one in this build); a lesson without one is read from the lesson text. Older course files still open.
 
+**Lecture player and driving mode.** Controls: Play/Pause, previous/next part, jump back/forward, repeat, speed, a seek bar with elapsed/total time, and Play all (at the end it says "Next: <title>" and starts the next lecture without a tap). While a lecture plays the screen stays on (mount the phone and plug in power). Limits: the headset, car and notification media buttons do not control the lecture (the phone speaks through the text-to-speech engine, not a media player), and with the screen off or the app in the background speech may stop after the current sentence. Keep the app open and the screen on.
+
 > This APK contains **bava-kamma**, which is private. Install it only on your own phone, and never
 > put the APK on Drive or share it. The APK is git-ignored.
 
